@@ -534,6 +534,7 @@
   .tu-btn:focus { outline: none; }   /* no white focus ring when the card opens (Mac, Dec 3, 2026) */
   .tu-btn svg { width: 26px; height: 26px; }
   .tu-next { background: #4a9be0; --e: #3479b8; }
+  @media (max-width: 600px) { .tu-row { flex-direction: column; gap: 10px; } .tu-dots button { width: 24px; padding: 8px 6px; } .tu-btn { white-space: nowrap; } }   /* phones: the button sits under the dots, inside the card (Mac, Dec 26, 2026) */
   .tu-go { background: #5fae7a; --e: #468a5e; }
   /* a bigger tutorial card (Mac, Nov 29, 2026) */
   .tu-card { width: min(840px, 100%); padding: 28px 28px 24px; }
