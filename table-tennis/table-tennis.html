@@ -867,12 +867,12 @@
     { id: 'food-roll', name: 'Cinnamon Roll', kind: 'food', diet: 'dessert', price: 4, about: 'A cinnamon roll with white icing from the Community Cafe. Yum!' },
     { id: 'food-cake', name: 'Strawberry Cake', kind: 'food', diet: 'cake', price: 8, about: 'A chocolate cake with strawberries from the Community Cafe. Yum!' },
     // the Restaurant's menu (Mac, Dec 17, 2026), pictures from tools/restaurant_food.py; at: sold only there. Its desserts count like the cafe's cupcake and cookie
-    { id: 'food-salmon', name: 'Grilled Salmon', kind: 'food', at: 'restaurant', diet: 'meal-healthy', price: 10, about: 'Grilled salmon with brown rice and broccoli from the Restaurant. Yum!' },
-    { id: 'food-grillchicken', name: 'Chicken Salad', kind: 'food', at: 'restaurant', diet: 'meal-healthy', price: 9, about: 'Grilled chicken salad with vinaigrette from the Restaurant. Yum!' },
-    { id: 'food-tofu', name: 'Tofu Stir-Fry', kind: 'food', at: 'restaurant', diet: 'meal-healthy', price: 9, about: 'Vegetable and tofu stir-fry with brown rice from the Restaurant. Yum!' },
-    { id: 'food-burrito', name: 'Chicken Burrito', kind: 'food', at: 'restaurant', diet: 'meal-ok', price: 8, about: 'A chicken burrito with rice, beans, cheese and salsa from the Restaurant. Yum!' },
+    { id: 'food-salmon', name: 'Grilled Salmon', kind: 'food', at: 'restaurant', diet: 'meal-healthy', greens: 1, price: 10, about: 'Grilled salmon with brown rice and broccoli from the Restaurant. Yum!' },
+    { id: 'food-grillchicken', name: 'Chicken Salad', kind: 'food', at: 'restaurant', diet: 'meal-healthy', greens: 1, price: 9, about: 'Grilled chicken salad with vinaigrette from the Restaurant. Yum!' },
+    { id: 'food-tofu', name: 'Tofu Stir-Fry', kind: 'food', at: 'restaurant', diet: 'meal-healthy', greens: 1, price: 9, about: 'Vegetable and tofu stir-fry with brown rice from the Restaurant. Yum!' },
+    { id: 'food-burrito', name: 'Chicken Burrito', kind: 'food', at: 'restaurant', diet: 'meal-ok', greens: .5, price: 8, about: 'A chicken burrito with rice, beans, cheese and salsa from the Restaurant. Yum!' },
     { id: 'food-spaghetti', name: 'Spaghetti', kind: 'food', at: 'restaurant', diet: 'meal-ok', price: 8, about: 'Spaghetti with meatballs and marinara sauce from the Restaurant. Yum!' },
-    { id: 'food-turkeyburger', name: 'Turkey Burger', kind: 'food', at: 'restaurant', diet: 'meal-ok', price: 8, about: 'A turkey burger with sweet potato fries from the Restaurant. Yum!' },
+    { id: 'food-turkeyburger', name: 'Turkey Burger', kind: 'food', at: 'restaurant', diet: 'meal-ok', greens: .5, price: 8, about: 'A turkey burger with sweet potato fries from the Restaurant. Yum!' },
     { id: 'food-baconburger', name: 'Bacon Cheeseburger', kind: 'food', at: 'restaurant', diet: 'meal-unhealthy', price: 8, about: 'A bacon cheeseburger with french fries from the Restaurant. Yum!' },
     { id: 'food-tenders', name: 'Chicken Tenders', kind: 'food', at: 'restaurant', diet: 'meal-unhealthy', price: 7, about: 'Fried chicken tenders with macaroni and cheese from the Restaurant. Yum!' },
     { id: 'food-pizza', name: 'Pepperoni Pizza', kind: 'food', at: 'restaurant', diet: 'meal-unhealthy', price: 7, about: 'Pepperoni pizza with garlic bread from the Restaurant. Yum!' },
@@ -955,6 +955,7 @@
   const GONE = /^(dog-disc|toy-car-(classic|bat|red|race)|sport-boxing-gloves)$/;   // taken out of town: the flying disc and the model cars (Mac, Dec 7, 2026), the boxing gloves (Dec 22, 2026)
   if (data.outfit && GONE.test(data.outfit.hold || '')) { data.outfit.hold = null; tbSave(); }
   const SWAP = { 'cat-zoom-ball': 'cat-balls', 'cat-bell-ball': 'cat-mouse', 'cat-yarn-ball': 'cat-mouse', 'cat-feather-ball': 'cat-mouse', 'cat-feather-wand': 'cat-mouse' };   // old cat toys turn into the new ones (Mac, Dec 17, 2026)
+  if ((data.closet || []).includes('hoodie_pullover')) { data.closet = [...new Set(data.closet.map(p => p === 'hoodie_pullover' ? 'hoodie_pocket_charcoalgray' : p))]; tbSave(); }   // the Pullover Hoodie's new id (Dec 25, 2026)
   if (data.backpack.some(id => SWAP[id]) || (data.shelf || []).some(id => SWAP[id])) { data.backpack = data.backpack.map(id => SWAP[id] || id); if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => SWAP[id] || id); tbSave(); }
   if (data.backpack.some(id => GONE.test(id)) || (data.shelf || []).some(id => GONE.test(id))) { data.backpack = data.backpack.filter(id => !GONE.test(id)); if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => GONE.test(id) ? null : id); tbSave(); }
   // games and puzzles you own (Mac, Nov 29, 2026): kept at the Arcade, not in the backpack; old saves move theirs out of the backpack
@@ -1245,7 +1246,7 @@
   const giveUniform = room => { const L = data.closet = data.closet || []; ((UNIFORMS[room] || [])[2] || []).forEach(p => { if (!L.includes(p)) L.push(p); }); };
   window.tbMeetOutfit = () => {};   // meeting a career no longer gives its outfit (Mac, Dec 17, 2026)
   window.tbCareerPieces = [...new Set(Object.values(UNIFORMS).flatMap(u => u[2]))];   // the opening Dress Up hides these: they can't be bought (Mac, Dec 17, 2026)
-  window.tbNotSold = id => tbCareerPieces.includes(id) || tbCareerSets.includes(id);   // the Department Store never sells anything a career doll wears, in that color (Mac, Dec 18, 2026; a game rule)
+  window.tbNotSold = id => id !== 'shoe_work' && (tbCareerPieces.includes(id) || tbCareerSets.includes(id));   // Work Boots are the one exception (Mac, Dec 25, 2026)   // the Department Store never sells anything a career doll wears, in that color (Mac, Dec 18, 2026; a game rule)
   window.tbCareerSets = Object.values(UNIFORMS).map(u => u[1]);   // the Department Store never shows these: you get them by meeting the career
   window.tbCareerOutfits = () => { const n = (data.closet || []).length; CAREERS.filter(helped).forEach(j => giveUniform(j.room)); if ((data.closet || []).length > n) tbSave();   // no message (Mac, Dec 17, 2026), only the first career's tutorial (Dec 24, 2026)
     if (!data.careerTut) { const j = CAREERS.find(helped); if (j) { data.careerTut = j.id; tbSave(); } } };
@@ -1296,9 +1297,11 @@
     const plants = !p ? 0 : PLANTS - .9 * Math.max(0, goal - p) - .35 * Math.max(0, goal - kinds) - (goal >= 3 && !(fruit && veg) ? .4 : 0);
     const good = count('meal-healthy'), ok = count('meal-ok'), badMeals = count('meal-unhealthy');
     const meal = good ? 1.8 + .5 * (good - 1) + .25 * ok : ok ? .9 + .25 * (ok - 1) : 0;
+    // restaurant meals with vegetables in them help a little more (Mac, Dec 26, 2026), but never replace the fruits and vegetables a top rating needs
+    const greens = foods.reduce((t, id, i) => t + (item(id).greens || 0) * (foods.indexOf(id) === i ? .5 : .25), 0), base = plants + meal, both = Math.max(base, Math.min(5, base + greens));
     const load = count('dessert') + .5 * count('muffin') + 1.5 * count('cake');   // a muffin and a cake are the same as two other desserts
     const sweets = load <= 1 ? 0 : load <= 1.5 ? 2 * (load - 1) : load - .5;      // a cake in a balanced diet takes away exactly 1
-    const raw = Math.min(FOOD_MAX, plants + meal) - (sweets + .8 * Math.max(0, badMeals - 1)) * 5 / n;
+    const raw = Math.min(FOOD_MAX, both) - (sweets + .8 * Math.max(0, badMeals - 1)) * 5 / n;
     const full = Math.max(0, raw >= 1 ? raw : .125 * (raw + 7));                   // the very low end is squeezed together so five cakes is still below five cupcakes
     return { food: full * n / 5 + 3.2 * (1 - n / 5), plants, sweets, meal, veg, fruit, kinds };
   }

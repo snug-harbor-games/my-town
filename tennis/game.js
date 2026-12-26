@@ -70,28 +70,38 @@ function drawRoom() {
   flash = el('text', { x: 1000, y: 600, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 110, fill: '#5fae7a', stroke: '#fff', 'stroke-width': 14, 'paint-order': 'stroke', opacity: 0, class: 'flash' }, room);
 }
 // a racket: its head is the top 390 of the picture, centered at (178, 196); the hand holds it at (178, 610).
-// the swing (Mac, Dec 24, 2026: swatted, not bounced off a stiff board): a is how far it has swung, -1 pulled back, 0 at the ball, 1 swung through
-// (times its direction). It turns from the hand, comes closer when pulled back, reaches away into the court when swung, and its face turns a little.
-function placeRacket(img, p, a, back, lean) {
-  const sc = RACKET * size(p.k) / 356, n = Math.min(1.2, Math.abs(a)), z = 1 + (back ? .1 : -.13) * n, turn = 1 - .24 * n;
-  img.setAttribute('transform', `translate(${p.x} ${p.y - (back ? -14 : 26) * n * size(p.k)}) scale(${sc}) translate(0 414) rotate(${a * (back ? 38 : 56) + lean}) scale(${z * turn} ${z}) translate(-178 -610)`);
+// the swing (Mac, Dec 24, 2026: swatted, not bounced off a stiff board): it turns from the hand, comes closer when pulled back, reaches away into the court when swung, and its face turns a little.
+// m.rot: how far it is turned; m.near: above 0 closer to you (pulled back), below 0 reaching into the court
+function placeRacket(img, p, m, lean) {
+  const sc = RACKET * size(p.k) / 356, z = 1 + m.near, turn = 1 - .24 * Math.min(1.2, Math.abs(m.rot) / 56);
+  img.setAttribute('transform', `translate(${p.x} ${p.y + (m.near > 0 ? 140 : 200) * m.near * size(p.k)}) scale(${sc}) translate(0 414) rotate(${m.rot + lean}) scale(${z * turn} ${z}) translate(-178 -610)`);
 }
-const ease = v => v * v * (3 - 2 * v), WIND = .52, SWAT = .13;
-const windUp = t => t > WIND ? 0 : t > SWAT ? -ease((WIND - t) / (WIND - SWAT)) : -Math.max(0, t / SWAT);   // t: seconds until the ball is there
+// one smooth motion (Mac, Dec 26, 2026: it wobbled before the hit): the racket eases back a little to one side, stays there, and swings
+// through the ball. The side is picked once for each ball (m.side) and never flips while it waits.
+const ease = v => v * v * (3 - 2 * v), WIND = .6, SWAT = .09;
+const windUp = t => t > WIND ? 0 : t > .3 ? ease((WIND - t) / (WIND - .3)) : t > SWAT ? 1 : t > 0 ? ease(t / SWAT) : 0;   // t: seconds until the ball is there; 1 is pulled back
 const swingOn = t => t < .1 ? 1 - (1 - t / .1) ** 2 : t < .2 ? 1 : t < .55 ? 1 - ease((t - .2) / .35) : 0;   // t: seconds since the hit
 function swing(m, dt, until, dir) {   // m: you or the computer
-  if (m.stop > 0) { m.a += (0 - m.a) * Math.min(1, dt * 60); return; }   // the ball is on the strings: the head meets it
-  m.fw += dt;
-  const on = m.fw < .55, want = on ? swingOn(m.fw) * m.dir * m.amp : windUp(until) * dir;
-  m.a += (want - m.a) * Math.min(1, dt * (on ? 40 : 26)); m.back = !on && m.a * dir < 0;
+  let rot = 0, near = 0, quick = 60;   // while the ball is on the strings (m.stop) the head meets it
+  if (!(m.stop > 0)) {
+    m.fw += dt; const on = m.fw < .55;
+    if (on) { const s = swingOn(m.fw) * m.amp; rot = 56 * s * m.dir; near = -.13 * s; quick = 40; m.side = 0; }
+    else {
+      if (until > WIND) m.side = 0; else if (!m.side) m.side = dir;
+      const s = windUp(until); rot = -22 * s * m.side; near = .06 * s; quick = 26;
+    }
+  }
+  const q = 1 - Math.exp(-dt * quick); m.rot += (rot - m.rot) * q; m.near += (near - m.near) * q;
 }
 const ghosts = [], past = [];
-function draw(t) {
-  const c = scr(cpu.X, cpu.Y, CD); placeRacket(cpuImg, c, cpu.a, cpu.back, cpu.X / U * 6);
+function draw(dt) {
+  const c = scr(cpu.X, cpu.Y, CD); placeRacket(cpuImg, c, cpu, cpu.X / U * 6);
   const m = scr(me.X, me.Y, PD); 
   // the head trails a little behind a quick hand, like a loose wrist; a fast swing leaves a soft blur of the racket behind it
-  const loose = Math.max(-1, Math.min(1, me.px / 2200)) * (me.fw < .55 ? 0 : -13);
-  me.lean += (loose - me.lean) * .3; placeRacket(meImg, m, me.a, me.back, me.X / U * -10 + me.lean);
+  // (from how the racket itself moves, not the hand's uneven signals, and only a little, so it never shakes)
+  const v = (m.x - (me.sx === undefined ? m.x : me.sx)) / Math.max(dt, .004); me.sx = m.x;
+  const loose = Math.max(-1, Math.min(1, v / 2600)) * (me.fw < .55 ? 0 : -8);
+  me.lean += (loose - me.lean) * (1 - Math.exp(-dt * 9)); placeRacket(meImg, m, me, me.X / U * -10 + me.lean);
   past.unshift(meImg.getAttribute('transform')); past.length = Math.min(past.length, 4);
   const fast = me.fw < .16 ? me.amp : 0; ghosts.forEach((g, i) => { g.setAttribute('opacity', fast * (.26 - i * .07)); if (past[i + 1]) g.setAttribute('transform', past[i + 1]); });
   ring.setAttribute('opacity', ringOn);
@@ -161,7 +171,7 @@ function meHit(dx) {
   const b = ball;
   // how hard you swing: a quick swipe is a fast, long shot, a gentle one an easy return
   const hard = Math.max(0, Math.min(1, (Math.hypot(me.sw, me.py) - 350) / 1900));
-  me.fw = 0; me.amp = .7 + hard * .5; me.stop = .055 + hard * .03;   // the ball sits on the strings for a blink
+  me.fw = 0; me.amp = .7 + hard * .5; me.stop = .035 + hard * .02;   // the ball sits on the strings for a blink
   hits++; setTasks(); beep([[700 - hard * 180, 0, .05], [230 - hard * 50, 0, .07 + hard * .04]], 'triangle');
   b.aim = soft(me.sw, 420, 1500); me.sw = 0; me.on = 9; b.from = b.X / U * .3 + Math.max(-1, Math.min(1, dx / RW)) * .1; b.tx0 = me.tx; b.since = 0;
   const up = Math.max(-1, Math.min(1, soft(me.py, 300, 1600) + hard * .25));
@@ -177,7 +187,7 @@ function steer(dt) {   // the follow-through turns the ball toward where you kee
   const more = soft((me.tx - b.tx0) * KME, 50, 260);
   if (Math.abs(more) > Math.abs(b.aim) || more * b.aim < 0 && Math.abs(more) > .5) b.aim += (more - b.aim) * Math.min(1, dt * 14);
   const X = U * land(b), left = (b.Dt - b.D) / b.vd; if (left > .1) b.vx = (X - b.X) / left;
-  me.dir = Math.abs(b.aim) > .1 ? Math.sign(b.aim) : b.X > 0 ? -1 : 1;   // no swipe: it swings toward the middle
+  if (b.since < .1) me.dir = Math.abs(b.aim) > .1 ? Math.sign(b.aim) : me.side || me.dir;   // no swipe: it swings on from the side it was pulled back to
   const q = scr(X, 0, b.Dt), r = 62 * size(q.k); ring.setAttribute('cx', q.x); ring.setAttribute('cy', q.y); ring.setAttribute('rx', r); ring.setAttribute('ry', r * .3); ringOn = .95;
 }
 
@@ -192,21 +202,25 @@ function tick(t) {
     const q = Math.min(1, dt * 18); me.px += (((me.tx - me.lx) * KME) / Math.max(dt, .001) - me.px) * q; me.py += (((me.ty - me.ly) * KME) / Math.max(dt, .001) - me.py) * q; me.lx = me.tx; me.ly = me.ty;
     // help reaching the ball (Mac, Dec 24, 2026): as it comes over the net your racket leans toward where the ball will be, when you are on the right side of it
     // a swipe that starts a little early still counts: it is remembered for a moment, and a racket that was just at the ball stays with it
-    let gx = me.tx, gy = me.ty; me.sw *= Math.exp(-dt * 3.5); me.on += dt;
+    let gx = me.tx, gy = me.ty, helpX = 0, helpY = 0; me.sw *= Math.exp(-dt * 3.5); me.on += dt;
     if (ball && ball.vd < 0) { const v = me.px - slide(ball); if (Math.abs(v) > Math.abs(me.sw)) me.sw = v; }
     if (ball && state === 'play' && ball.vd < 0 && ball.D < NETD + 1) {
       const D = Math.min(ball.D, PD + C.REACH * .6), wait = (D - ball.D) / ball.vd, X = ball.X + ball.vx * wait;
       if (Math.min(Math.abs(X - gx), Math.abs(ball.X - gx)) < RW * 1.2) me.on = 0;
       const stay = me.on < .3, near = stay ? 1 : Math.max(0, 1 - Math.max(0, Math.abs(X - gx) / RW - 1.6) / 1.4), soon = Math.min(1, (NETD + 1 - ball.D) / (NETD - PD) * 1.6);
       const late = ball.D < PD + C.REACH ? scr(ball.X, ball.Y, ball.D) : null;
-      gx += (X - gx) * near * (stay ? Math.min(1, soon * 1.3) * .9 : soon * .75);
-      if (late) gy += (C.CAM - (late.y - C.HOR) / KME - gy) * near * .8;
+      helpX = near * (stay ? Math.min(1, soon * 1.3) * .9 : soon * .75); me.ballX = X;
+      if (late) { helpY = near * .8; me.ballY = C.CAM - (late.y - C.HOR) / KME; }
     }
+    // the help comes and goes little by little, so the racket glides to the ball and back to your hand and never jumps (Mac, Dec 26, 2026)
+    me.hx += (helpX - me.hx) * (1 - Math.exp(-dt * 12)); me.hy += (helpY - me.hy) * (1 - Math.exp(-dt * (helpY ? 22 : 12)));
+    gx += (me.ballX - gx) * me.hx; gy += (me.ballY - gy) * me.hy;
     if (me.stop > 0 && ball) { const q = scr(ball.X, ball.Y, ball.D); gx = (q.x - 1000) / KME; gy = C.CAM - (q.y - C.HOR) / KME; }   // held on the ball while they touch
-    me.X += (gx - me.X) * Math.min(1, dt * 22); me.Y += (gy - me.Y) * Math.min(1, dt * 22);
+    { const q = 1 - Math.exp(-dt * 22); me.X += (gx - me.X) * q; me.Y += (gy - me.Y) * q; }
     {   // pull back as the ball comes, swat as it gets there; away from your swipe, or from the middle of the court
-      const b = ball, on = b && state === 'play' && b.vd < 0, v = on ? me.px - slide(b) : 0, dir = Math.abs(v) > 450 ? Math.sign(v) : on && b.X > 0 ? -1 : 1;
-      swing(me, dt, on && Math.abs(b.X - me.X) < RW * 3 ? (b.D - PD - C.REACH) / -b.vd : 9, dir);
+      const b = ball, on = b && state === 'play' && b.vd < 0, dir = Math.abs(me.sw) > 450 ? Math.sign(me.sw) : on && b.X > 0 ? -1 : 1;
+      me.ready = on && (me.ready || Math.abs(b.X - me.X) < RW * 3);   // once it is ready for this ball it stays ready
+      swing(me, dt, me.ready ? (b.D - PD - C.REACH) / -b.vd : 9, dir);
     }
     if (ball && state === 'play' && ball.vd > 0 && ball.since !== undefined && ball.since < FOLLOW && !ball.bounced) steer(dt);
     if (!(ball && ball.vd > 0 && !ball.bounced)) ringOn = Math.max(0, ringOn - dt * 3);
@@ -218,7 +232,7 @@ function tick(t) {
   }
   if (me && me.stop > 0) me.stop -= dt;
   else if (ball && (state === 'play' || state === 'point')) for (let i = 0; i < 4; i++) if (ball) step(dt / 4);
-  if (me) draw(t);
+  if (me) draw(dt);
   requestAnimationFrame(tick);
 }
 function step(dt) {
@@ -280,8 +294,8 @@ function openOverlay(o) { o.classList.add('open'); o.setAttribute('aria-hidden',
 function closeOverlay(o) { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); }
 function newGame() {
   you = 0; them = 0; hits = 0; wonPoint = false; ball = null; state = 'hello'; ringOn = 0; flight = SLOWEST;
-  me = me || { X: 0, Y: C.REST, tx: 0, ty: C.REST, px: 0, py: 0, sw: 0, on: 9, lx: 0, ly: C.REST, fw: 9, a: 0, dir: 1, amp: 1, lean: 0, stop: 0 };
-  cpu = { X: 0, Y: C.CY, speed: .85 * U, wait: 0, err: 0, fw: 9, a: 0, dir: 1, amp: .9 };
+  me = me || { X: 0, Y: C.REST, tx: 0, ty: C.REST, px: 0, py: 0, sw: 0, on: 9, lx: 0, ly: C.REST, fw: 9, rot: 0, near: 0, side: 0, dir: 1, amp: 1, lean: 0, stop: 0, hx: 0, hy: 0, ballX: 0, ballY: C.REST };
+  cpu = { X: 0, Y: C.CY, speed: .85 * U, wait: 0, err: 0, fw: 9, rot: 0, near: 0, side: 0, dir: 1, amp: .9 };
   if (numYou) { numYou.textContent = '0'; numThem.textContent = '0'; }
   $('tasks').dataset.s = ''; setTasks();
 }
