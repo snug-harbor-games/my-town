@@ -232,6 +232,7 @@
   html.tutorial #tb > *:not(#tbMe) { display: none !important; }   /* the first outfit: only the doll button shows (Mac, Dec 3, 2026) */
   .sw.locked .lockcov svg { top: 1px; right: 1px; width: 16px; height: 16px; }
   .closet-empty { grid-column: 1 / -1; padding: 22px 12px; text-align: center; color: #6b5a80; font-size: 16px; }
+  .closet-empty.under { padding: 0 2px; text-align: left; }   /* the grid's own gap is the space above it; starts at the first thumbnail, so the toolbar doll never covers it */
   /* tutorial: one cream direction bubble and a soft yellow ring on what to tap next */
   #coach { position: absolute; left: 50%; top: 10px; z-index: 8; width: max-content; max-width: 92%; box-sizing: border-box; transform: translate(-50%, -16px) scale(.8); opacity: 0; pointer-events: none;
     background: #fffaf5; color: #4a3b5c; border-radius: 22px; padding: 10px 20px 10px 12px; font: bold 18px Verdana, Geneva, sans-serif;
@@ -3874,7 +3875,7 @@ function renderTray() {
     else b.addEventListener('pointerdown', e => startDrag(e, b.dataset.id, b, null));
     itemsEl.appendChild(b);
   });
-  if (!itemsEl.children.length) itemsEl.innerHTML = '<div class="closet-empty">Buy more at the Department Store.</div>';
+  itemsEl.insertAdjacentHTML('beforeend', '<div class="closet-empty' + (itemsEl.children.length ? ' under' : '') + '">Buy more at the Department Store.</div>');   // on its own row under what you own (Mac, Dec 26, 2026)
   if (openGroup) showSwatches(itemsEl.querySelector('.thumb[data-group="' + CSS.escape(openGroup) + '"]') ? openGroup : null);
 }
 
