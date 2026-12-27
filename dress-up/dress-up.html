@@ -3056,11 +3056,11 @@ const PIECES = [
   { id: 'hoodie_zip_green', cat: 'top', name: 'Forest Green Zip-Up Hoodie' },
   { id: 'hoodie_zip_purple', cat: 'top', name: 'Purple Zip-Up Hoodie' },
   { id: 'hoodie_zip_yellow', cat: 'top', name: 'Yellow Zip-Up Hoodie' },
+  { id: 'tee_slimstripe_pink', cat: 'top', name: 'Pink Stripe Slim Tee' },
+  { id: 'tee_slimstripe_berry', cat: 'top', name: 'Berry Stripe Slim Tee' },
   { id: 'tee_widestripe', cat: 'top', name: 'Wide Stripe Tee' },
   { id: 'tee_multistripe', cat: 'top', name: 'Multi Stripe Tee' },
   { id: 'tee_retrostripe', cat: 'top', name: 'Retro Stripe Tee' },
-  { id: 'tee_slimstripe_pink', cat: 'top', name: 'Pink Stripe Slim Tee' },
-  { id: 'tee_slimstripe_berry', cat: 'top', name: 'Berry Stripe Slim Tee' },
   { id: 'shirt_stripedlong', cat: 'top', name: 'Retro Striped Long Sleeve Shirt' },
   { id: 'shirt_stripedlong_navy', cat: 'top', name: 'Navy and Rust Striped Long Sleeve Shirt' },
   { id: 'shirt_stripedlong_blue', cat: 'top', name: 'Blue and Cream Striped Long Sleeve Shirt' },
@@ -3697,7 +3697,8 @@ const HAIR_LOCKED = !TUTORIAL && !SALON;
 const STARTER = ['Cami', 'Tank Top', 'Cropped Tee', 'Slim Tee', 'Tee', 'Relaxed Tee', 'Pocket Tee', 'Ringer Tee', 'Long Sleeve Tee', 'Sweatshirt', 'Fleece',
   'Short Chino Shorts', 'Classic Shorts', 'Short Sweat Shorts', 'Relaxed Sweat Shorts', 'Pull-On Pants', 'Pants', 'Wide Leg Pants', 'Rolled Cargo Pants', 'Wide Leg Sweatpants', 'Cuffed Sweatpants',
   'Suit',
-  'Canvas Sneakers', 'Blue Style Sneakers', 'Tan Style Sneakers', 'Gray Style Sneakers', 'Strap Sneakers', 'Velcro Sneakers', 'High-Tops', 'Basketball Sneakers', 'Rain Boots', 'Work Boots'];
+  'Canvas Sneakers', 'Blue Style Sneakers', 'Tan Style Sneakers', 'Gray Style Sneakers', 'Strap Sneakers', 'Velcro Sneakers', 'High-Tops', 'Basketball Sneakers',
+  'Dress Shoes', 'Black Dress Shoes', 'Tan Brown Dress Shoes', 'Bow Mary Janes', 'Rain Boots', 'Work Boots', 'Chelsea Boots', 'Charcoal Gray Chelsea Boots', 'Dark Brown Chelsea Boots'];
 const trayAt = p => p.group === 'Cuffed Sweatpants' ? STARTER.length + 1 : startAt(p);   // the Cuffed Sweatpants come last of all the bottoms (Mac, Dec 26, 2026)
 const startAt = p => { const i = STARTER.indexOf(p.group || p.name); return i < 0 ? STARTER.length : i; };
 const OWN = new Set();
