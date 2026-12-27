@@ -412,6 +412,7 @@
   .sh-close:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
   .sh-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 12px; padding: 8px 6px 6px; }
   .sh-card { touch-action: none; position: relative; min-height: 0; border: none; border-radius: 22px; background: #fdeee2; display: flex; align-items: center; justify-content: center; padding: 12px 12px 50px; cursor: pointer; font-family: inherit; transition: transform .15s, box-shadow .15s; }
+  .dept-shop .sh-card, .dept-shop .by-pic { background: #dae8f5; }   /* Department Store cards are soft blue, so cream and white soles show (Mac, Dec 26, 2026) */
   .sh-card img { max-width: 86%; max-height: 100%; object-fit: contain; pointer-events: none; transition: transform .2s; }
   .sh-card:hover, .sh-card:focus-visible { transform: translateY(-4px); box-shadow: 0 0 0 5px #ffe970, 0 8px 18px rgba(63, 85, 115, .2); outline: none; }
   .sh-card:hover::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 8px; }   /* the card lifts 4px: this keeps the pointer on it at the bottom edge, so it never shakes (Mac, Dec 25, 2026) */
@@ -4708,6 +4709,7 @@ function buyClothes(card) {
 // Tap an item to buy it: the money comes off the debit card and the item flies into the backpack (6 spaces).
 function openShop(sp) {
   const el = document.getElementById('shop'), items = (window.tbItems || []).filter(i => i.price && [].concat(sp.shop).includes(i.kind) && (i.at || '') === (sp.at || '')), cl = sp.shop === 'clothing';
+  document.body.classList.toggle('dept-shop', roomId === 'department');   // blue cards here only, not at the cafe, restaurant or Arcade
   document.getElementById('shTitle').textContent = sp.name.charAt(0).toUpperCase() + sp.name.slice(1);
   document.getElementById('shTabs').hidden = !cl; document.getElementById('shGrid').classList.toggle('clothes', cl);
   if (cl) { renderClothes(); document.getElementById('shGrid').scrollTop = 0; } else document.getElementById('shFilters').hidden = true;
