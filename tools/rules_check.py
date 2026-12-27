@@ -57,5 +57,10 @@ if 'const TOPMASKS = ' in src:
     import subprocess
     r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'dress-up', 'tools', 'gap_check.py'), os.path.abspath(sys.argv[1])], capture_output=True, text=True)
     if r.returncode: bad.append('a gap between the hem and the pants (remake its tuck shape with cut.topmask): ' + (r.stdout or r.stderr)[-600:].strip())
+# a changed store picture must get a new version, or browsers keep showing the old one (Mac, Dec 26, 2026)
+if 'const CLOTHES = ' in src or 'const TOPMASKS = ' in src:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import clothes_versions
+    old = clothes_versions.problems()
+    if old: bad.append('store pictures changed without a new version (run tools/clothes_versions.py): ' + ', '.join(old[:8]))
 print('\n'.join(bad) if bad else 'rules check: ok')
 sys.exit(1 if bad else 0)
