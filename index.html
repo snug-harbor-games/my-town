@@ -4645,7 +4645,7 @@ const CL_GROUP = {"set_soccer":["Soccer Uniform","#2e2d30"],"set_soccer_gold":["
 const CL_FILTERS = { top: [], bottom: [], dress: [], hat: [], shoes: [] };   // one list per tab, no sub-filters (Mac, Nov 26, 2026)
 const TOP_ORDER = ['shirts', 'sweaters', 'blouses', 'coats', 'other'];   // tops stay grouped by kind in the one list
 // these blouses come first in the store, and the graphic tees last (Mac, Dec 26, 2026)
-const TOP_FIRST = ['Peplum Blouse', 'Tie Blouse', 'Bow Blouse', 'Wrap Blouse', 'Sweetheart Blouse'];
+const TOP_FIRST = ['Peplum Blouse', 'Tie Blouse', 'Bow Blouse', 'Wrap Blouse', 'Sweetheart Blouse', 'Tie Strap Blouse', 'Daisy Collar Blouse'];
 const GRAPHIC_TEES = new Set(Object.keys(CL_GROUP).filter(k => CL_GROUP[k][0] === 'Graphic Tee'));
 const STRIPED = /^(flannel_|tee_(slim|wide|multi|retro)stripe|shirt_stripedlong)/;   // flannels and striped shirts come before the blouses (Mac, Dec 26, 2026)
 const topAt = c => STRIPED.test(c[0]) ? -2 : TOP_FIRST.some(g => c[1].endsWith(g)) ? -1 : GRAPHIC_TEES.has(c[0]) ? 99 : TOP_ORDER.indexOf(c[3]);
