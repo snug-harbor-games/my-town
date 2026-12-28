@@ -335,6 +335,7 @@ const HOW_CSS = `
   #lapClock[hidden], #lapClock span[hidden] { display: none; }
   #lapClock b { display: block; font-variant-numeric: tabular-nums; } #lapClock span { display: block; font-size: .56em; font-weight: bold; color: #7a6b8d; }
   .lap-time { display: block; font-size: 1.7em; font-weight: bold; color: #4a3b5c; line-height: 1.3; }
+  html body #game .taskbar { box-sizing: content-box; min-height: 58px; } @media (max-height: 600px) { html body #game .taskbar { min-height: 44px; } }   /* one height, even when the steps shrink: a changing bar resized the frame, which resized the steps, forever (Mac, Dec 28, 2026) */
   html.driving body #tb { display: none !important; }   /* no toolbar while you drive (Mac, Dec 18, 2026) */
 `;
 document.head.insertAdjacentHTML('beforeend', `<style>${HOW_CSS}</style>`);
