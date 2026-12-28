@@ -159,6 +159,7 @@ Every one of these came from Mac. Run `python3 tools/rules_check.py <game file>`
 - **Only the thing moves.** Never move the whole screen or a copied piece of the room picture. Don't add moves that don't fit the picture (closing a truck whose doors are open in the picture).
 - **No taps that do nothing.** When a step's goal is reached it finishes by itself (the box shuts by itself when everything is in). Never ask for taps that just move a picture along.
 - **Plain words for what you do:** "Tape the box closed", "Put frosting on the cake". Never "rub" unless you really rub (washing, drying).
+- **Food goes into the mouth** (Mac, Dec 28, 2026): food an animal eats disappears behind its own upper lip, never at a straight line. Each dog's lip is traced in `LIP` in vet-clinic/game-parts.txt; a new dog needs its own.
 - **A moving belt keeps moving** (Mac, Dec 16, 2026): it waits only for the first two things, to show how. Recycling you miss comes around again.
 
 ### Food and baking
@@ -256,7 +257,9 @@ The **health button** in the toolbar opens My health: the meter, the last 5 food
 - **No trash can in the tutorial** (Mac, Dec 18, 2026): the trash button appears once the game starts.
 - **Demos match the game** (Mac, Dec 18, 2026): a tutorial animation copies the game's own (the flying bills, the store's shirts, colors and Buy button).
 - **Back to town** (Mac, Dec 24, 2026): the card just before getting dressed shows the real Back to town button, lit at the toolbar's far left, and the mouse tapping it in a building.
-- **The first career** (Mac, Dec 24, 2026): after the first career you finish, a short tutorial shows its outfit going into your closet, the closet closes (Mac, Dec 28, 2026), then you tap Careers, its check pops on, the page rolls past the other careers and says to find them all.
+- **The first career** (Mac, Dec 24, 2026): after the first career you finish, a short tutorial shows it off. The order (Mac, Dec 28, 2026): the trophy first (if you won one), then you tap Careers, its check pops on, the page rolls past the other careers and says to find them all, and last its outfit goes into your closet and the closet closes. My Closet is lit on that last card and can be tapped right then.
+- **The first job** (Mac, Dec 28, 2026): the tutorial ends with picking Doctor or Veterinarian (not Chef: that building also lets you just eat). Until one job is finished there is no Back to town, and My Closet and the trophies' Go to say to finish the first job. Reloading comes back to the job. Saved as `firstJob` (tools/toolbar.html).
+- **What a new player starts with** (Mac, Dec 28, 2026): $20 and a succulent in the backpack, so the hand in My Closet has a real thing to put on the shelf.
 - **The first trophy** (Mac, Dec 24, 2026): after Yay!, you tap the lit Trophies button and see the trophy in color, then it lands in its real place on your closet shelf. Both show once, never in the middle of a game (`ftStart` in tools/toolbar.html). A new career needs its outfit picture as `items/first-<outfit>.webp`.
 - **Don't give away goals:** the Trophies card only shows tapping the button and the screen of trophies not won yet (gray). The Careers card shows a few roomy career cards, not every one squeezed in.
 

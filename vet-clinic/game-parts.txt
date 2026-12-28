@@ -2104,29 +2104,44 @@ function playDone() {
 // ---------- Treat (dogs, after the bath; Mac, Dec 21, 2026): drag a biscuit from the pile to the dog's mouth and it eats it, bite by bite ----------
 // Mac's biscuits, cut by vet-clinic/treat_art.py: the pile (392 x 247) without its front biscuit, and that biscuit (198 x 130, at 116, 117 in the pile)
 const BISC = { x: 610, y: 897, k: 166 * .95 / 392 };        // the pile on the rug, left of the dog; the treats 5% smaller (Mac, Dec 28, 2026)
-const BISC_HOME = [BISC.x + 215 * BISC.k, BISC.y + 182 * BISC.k], BISC_IN = [198 * BISC.k * .96, -198 * BISC.k * .27];   // the way it goes into the mouth: along the biscuit, from the left and a little up (it never covers the name tag)
+const BISC_HOME = [BISC.x + 215 * BISC.k, BISC.y + 182 * BISC.k], BISC_L = 192 * BISC.k, BISC_UP = 52, BISC_TURN = 14 - BISC_UP;   // the biscuit's length; it goes into the mouth end first, slanting up from the left (the picture is already tilted 14 degrees)
 const MOUTH = { bella: [.42, .305], ralphie: [.5, .465], zuzu: [.43, .417], spud: [.447, .397], milly: [.4, .317], suzy: [.473, .368], willow: [.487, .418], roxy: [.5, .377], griffin: [.37, .437] };   // where the open mouth is in each dog's happy picture (new dog: add it here)
+// the bottom edge of each dog's upper lip in its happy picture, corner to corner (parts of the picture's width and height): the biscuit disappears behind this line,
+// so it goes into the mouth (Mac, Dec 28, 2026). New dog: trace its lip here too
+const LIP = { bella: [[0.3,0.25],[0.319,0.271],[0.341,0.286],[0.368,0.294],[0.392,0.292],[0.419,0.281],[0.445,0.292],[0.469,0.294],[0.497,0.286],[0.519,0.27],[0.535,0.25]],
+  ralphie: [[0.36,0.396],[0.391,0.419],[0.415,0.432],[0.443,0.437],[0.472,0.432],[0.492,0.422],[0.499,0.417],[0.506,0.422],[0.528,0.432],[0.557,0.437],[0.585,0.429],[0.61,0.414],[0.626,0.399]],
+  zuzu: [[0.342,0.389],[0.354,0.4],[0.374,0.405],[0.398,0.405],[0.418,0.397],[0.429,0.392],[0.44,0.397],[0.463,0.405],[0.487,0.405],[0.507,0.4],[0.519,0.389]],
+  spud: [[0.329,0.348],[0.345,0.361],[0.366,0.366],[0.394,0.364],[0.423,0.356],[0.447,0.345],[0.471,0.356],[0.5,0.364],[0.528,0.366],[0.548,0.361],[0.565,0.348]],
+  milly: [[0.291,0.281],[0.311,0.298],[0.336,0.311],[0.36,0.317],[0.38,0.315],[0.395,0.307],[0.41,0.315],[0.429,0.317],[0.453,0.311],[0.477,0.298],[0.502,0.281]],
+  suzy: [[0.415,0.336],[0.429,0.347],[0.449,0.355],[0.465,0.354],[0.474,0.349],[0.483,0.354],[0.499,0.355],[0.518,0.347],[0.532,0.336]],
+  willow: [[0.398,0.375],[0.418,0.388],[0.442,0.394],[0.466,0.392],[0.487,0.382],[0.509,0.392],[0.531,0.394],[0.558,0.388],[0.578,0.375]],
+  roxy: [[0.338,0.324],[0.366,0.346],[0.403,0.359],[0.435,0.356],[0.468,0.343],[0.498,0.332],[0.528,0.343],[0.561,0.356],[0.593,0.361],[0.63,0.345],[0.666,0.319]],
+  griffin: [[0.292,0.388],[0.305,0.404],[0.325,0.417],[0.345,0.421],[0.37,0.415],[0.394,0.421],[0.414,0.417],[0.434,0.404],[0.451,0.388]] };
 let td = null;
 function mouthAt() {
   const b = poseBox('done', RUG.cx, RUG.bottom, rugH()), m = MOUTH[pet.id] || [.45, .4];
   return [b.x + b.w * m[0], b.y + b.h * m[1]];
 }
-const biscEnd = () => { const [x, y] = mouthAt(); return [x - BISC_IN[0] / 2 + 8, y - BISC_IN[1] / 2]; };   // the biscuit's middle when its right end is in the mouth
+const lipAt = () => { const b = poseBox('done', RUG.cx, RUG.bottom, rugH()); return (LIP[pet.id] || [[-.12, -.03], [-.06, 0], [0, -.015], [.06, 0], [.12, -.03]].map(p => [p[0] + (MOUTH[pet.id] || [.45, .4])[0], p[1] + (MOUTH[pet.id] || [.45, .4])[1]])).map(p => [b.x + b.w * p[0], b.y + b.h * p[1]]); };
+const biscSize = () => { const L = lipAt(); return Math.min(1, (L[L.length - 1][0] - L[0][0]) * .8 / (97 * BISC.k / Math.sin(BISC_UP * Math.PI / 180))); };   // a little mouth: the biscuit gets smaller on the way, so it fits between the corners
+const biscWay = d => [Math.cos(BISC_UP * Math.PI / 180) * d, -Math.sin(BISC_UP * Math.PI / 180) * d];
+const biscEnd = () => { const L = lipAt(), low = Math.max(...L.slice(2, -2).map(p => p[1])), [dx, dy] = biscWay(BISC_L * biscSize() / 2); return [L[L.length >> 1][0] - 9 * biscSize() - dx, low + 9 * biscSize() - dy]; };   // the biscuit's middle when its end is on the tongue
 function treatTime() {
   const w = 198 * BISC.k, h = 130 * BISC.k, P = 40 * BISC.k;
   document.getElementById('petLayer').insertAdjacentHTML('beforeend', `<g id="bisc" class="bisc drag" role="button" tabindex="0" aria-label="Dog biscuits, drag one to ${pet.name}">
     <rect x="${BISC.x - 14}" y="${BISC.y - 14}" width="194" height="133" fill="rgba(255,255,255,0)"/>
     <image class="ring" href="${ART.biscuitsGlow}" x="${BISC.x - P}" y="${BISC.y - P}" width="${472 * BISC.k}" height="${327 * BISC.k}"/>
     <image href="${ART.biscuits}" x="${BISC.x}" y="${BISC.y}" width="${392 * BISC.k}" height="${247 * BISC.k}"/>
-    <clipPath id="biscClip"><rect x="0" y="0" width="1984" height="1116"/></clipPath>
+    <clipPath id="biscClip"><path d="M0 0H1984V1116H0Z"/></clipPath>
     <g clip-path="url(#biscClip)"><g id="biscMove"><image href="${ART.biscuit}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/></g></g></g>`);
   biscMove(...BISC_HOME, 0);
   guide(`Drag a biscuit to ${pet.name}.`);
 }
-function biscMove(x, y, ms_) {
+function biscMove(x, y, ms_) {   // it turns and changes size little by little as it gets close to the mouth
   const g = document.getElementById('biscMove'); if (!g) return;
+  const [tx, ty] = biscEnd(), near = y < ty && x > tx ? 1 : Math.max(0, Math.min(1, 1 - (Math.hypot(tx - x, ty - y) - 40) / 200));
   g.style.transition = ms_ ? `transform ${ms_}ms ease-in-out` : 'none';
-  g.style.transform = `translate(${x}px, ${y}px)`;
+  g.style.transform = `translate(${x}px, ${y}px) rotate(${BISC_TURN * near}deg) scale(${1 + (biscSize() - 1) * near})`;
 }
 room.addEventListener('pointerdown', e => {
   const g = e.target.closest('.bisc.drag');
@@ -2148,11 +2163,11 @@ function eatTreat(ms_) {
   if (busy || !g || document.querySelector('.petg').dataset.toy) return;
   busy = true; td = null; g.classList.remove('drag', 'held'); guideEl.classList.add('hide');
   petImg('done', RUG.cx, RUG.bottom, rugH());
-  const [tx, ty] = biscEnd(), mx = mouthAt()[0], pg = document.querySelector('.petg'), r = document.querySelector('#biscClip rect');
+  const [tx, ty] = biscEnd(), L = lipAt(), way = biscWay(BISC_L * biscSize() + 38), pg = document.querySelector('.petg'), r = document.querySelector('#biscClip path');
   biscMove(tx, ty, ms_);
   const bite = i => {   // each bite, a third of the biscuit goes into the mouth
-    r.setAttribute('width', mx + 9);
-    biscMove(tx + BISC_IN[0] * i / 3, ty + BISC_IN[1] * i / 3, 150);
+    r.setAttribute('d', `M0 ${L[0][1]}L${L.map(p => p.join(' ')).join('L')}V1116H0Z`);   // everything past the upper lip and the far corner is hidden
+    biscMove(tx + way[0] * i / 3, ty + way[1] * i / 3, 150);
     pg.classList.remove('munch'); void pg.getBBox(); pg.classList.add('munch');
     toyBeep([[210, 0, .05], [160, .05, .06]], 'square');   // crunch
   };

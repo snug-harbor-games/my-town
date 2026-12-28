@@ -343,6 +343,7 @@
   @media (prefers-reduced-motion: reduce) { #tb .ft-lit, #tbFtPtr.on, #tbJobs .tj-check.ft-pop { animation: none; } #tbFirst .ft-thing { transition: none; } }
   /* Trash (Mac, Dec 15, 2026): drag a thing onto it */
   #tb .tb-trash .tb-plain { width: 100%; height: 100%; display: block; object-fit: contain; filter: drop-shadow(0 2px 1px rgba(43, 35, 64, .28)); pointer-events: none; -webkit-user-drag: none; transition: transform .21s; }
+  html.first-job :is(#backMap, .backtown) { display: none !important; }   /* no going back to town until the first job is done (Mac, Dec 28, 2026) */
   html.tutoring #tbTrash { display: none; }   /* the trash appears once the opening tutorial is done (Mac, Dec 18, 2026) */
   #tb .tb-trash.over { transform: scale(1.18); filter: brightness(1.15); }
   .tb-hand { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 140; pointer-events: none; }   /* the guided hand, over everything (tbGuide) */
@@ -694,7 +695,7 @@
     { id: 'plant-sunflower', name: 'Sunflower', kind: 'plant', about: 'You grew this with compost.' },
     { id: 'plant-daisy', name: 'Purple Daisy', kind: 'plant', about: 'You grew this with compost.' },
     { id: 'plant-tulip', name: 'Pink Tulip', kind: 'plant', about: 'You grew this with compost.' },
-    { id: 'plant-succulent', name: 'Succulent', kind: 'plant', about: 'You grew this with compost.' },
+    { id: 'plant-succulent', name: 'Succulent', kind: 'plant', about: 'A little plant for your closet shelf.' },
   ];
   window.tbItems = ITEMS;
   const PEEL = 'banana-peel';
@@ -705,8 +706,8 @@
   const item = id => ITEMS.find(i => i.id === id) || { id, name: artKey(id) ? ARTS[artKey(id)] : id };
 
   // ---- money: start with $20; every change is a line in the list ----
-  if (typeof data.money !== 'number') { data.money = 500; data.ledger = [{ w: 'Starting money', a: 500 }]; tbSave(); }   // TEMPORARY: 500 for testing (Mac, Dec 3, 2026); was 20
-  if (!data.testMoney && data.money < 500) { data.ledger.push({ w: 'Test money', a: 500 - data.money }); data.money = 500; data.testMoney = 1; tbSave(); }   // TEMPORARY: a one-time top-up to 500 for testing (Mac, Dec 3, 2026)
+  // a new player also starts with a succulent in the backpack, so there is something to put on the shelf the first time in My Closet (Mac, Dec 28, 2026)
+  if (typeof data.money !== 'number') { data.money = 20; data.ledger = [{ w: 'Starting money', a: 20 }]; if (!(data.backpack || []).length) data.backpack = ['plant-succulent']; tbSave(); }
   data.ledger = data.ledger || [];
   data.backpack = (data.backpack || []).slice(0, 6);
   const GONE = /^(dog-disc|toy-car-(classic|bat|red|race)|sport-boxing-gloves|cat-tunnel)$/;   // taken out of town: the flying disc and the model cars (Mac, Dec 7, 2026), the boxing gloves (Dec 22, 2026), the Cat Tunnel (Dec 28, 2026)
@@ -810,6 +811,7 @@
   window.tbEarn = (amount, words, place) => {   // place (optional): { p: 'the Vet Clinic', u: 'animals' } groups lines in a row from the same place
     data.money += amount; data.ledger.push(Object.assign({ w: words, a: amount }, place || {})); tbSave(); actByMoney(words, place); hlNow = true; renderMoney(); bump();
     if (window.tbCareerOutfits) tbCareerOutfits();   // finishing a career's job puts its outfit in your closet (Mac, Dec 17, 2026)
+    if (data.firstJob && CAREERS.some(helped)) { delete data.firstJob; tbSave(); document.documentElement.classList.remove('first-job'); }   // the first job is done: the town opens up
     if (data.careerTut && data.careerTut !== 'done') ftNow.job = true;   // paid: the first career's tutorial can show right over the thanks card
     tbSparkle($('tbCard'), 16); beep([[784, 0, .1], [988, .08, .1], [1319, .16, .25]]);
   };
@@ -1013,11 +1015,17 @@
       data.closet = (data.closet || []).filter(p => !/^outfit_/.test(p) || keep.has(p) || p === 'outfit_engineer' || !tbCareerPieces.includes(p)).filter(p => p !== 'outfit_scrubs'); data.outfitRule2 = 1; tbSave(); }
     tbCareerOutfits();
   }
+  // The first job (Mac, Dec 28, 2026; activity-rules.md 14): the one picked at the end of the opening tutorial (data.firstJob, 'hospital' or 'vet'). Until it is
+  // finished there is no Back to town, and My Closet and the trophies' Go to wait, so the player always finishes one job first.
+  if (data.firstJob && CAREERS.some(helped)) { delete data.firstJob; tbSave(); }
+  document.documentElement.classList.toggle('first-job', !!data.firstJob);
+  if (data.firstJob && ROOT && !(data.firstJob === 'vet' && /vet-clinic/.test(location.pathname)) && !/[?&]mode=tutorial\b/.test(location.search)) location.replace(ROOT + 'index.html#' + data.firstJob);
+  const jobFirst = () => { if (!data.firstJob) return false; beep([[330, 0, .15], [262, .12, .2]], 'sine'); tbToast('Finish your first job, then you can go there!'); return true; };
   const CHECK_ON = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="25" r="20" fill="#468a5e"/><circle cx="23" cy="22" r="20" fill="#5fae7a"/><path d="M13 22 L20 29 L33 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
     $('tbJobsGrid').innerHTML = CAREERS.map(j => `<div class="tj-card" role="group" style="--c:${j.c};--e:${j.e}" aria-label="${j.both || j.name}${helped(j) ? ', helped' : ''}">
-      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1234" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
+      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1235" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
   }
   function openJobs(open) {
     const el = $('tbJobs'); if (open) renderJobs();
@@ -1271,7 +1279,7 @@
   $('tbTroPopX').onclick = () => { closeTroPop(); beep([[660, 0, .1], [440, .07, .15]]); };
   $('tbTroPop').addEventListener('click', e => { if (!e.target.closest('.tp-box')) closeTroPop(); });
   $('tbTroGo').onclick = () => {
-    if (!troAt) return; beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); closeTroPop(); openTro(false);
+    if (!troAt || jobFirst()) return; beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); closeTroPop(); openTro(false);
     const u = new URL(ROOT + 'index.html#' + troAt.room, location.href);
     if (u.pathname === location.pathname) { if (location.hash === u.hash) location.reload(); else location.hash = u.hash; } else location.href = u.href;
   };
@@ -1308,7 +1316,8 @@
   $('tbWonOk').onclick = () => { beep([[659, 0, .08], [784, .07, .12]]); troFly(); showWon(); if (data.troTut !== 'done') ftNow.tro = true; };
 
   // ---- The first career and the first trophy (Mac, Dec 24, 2026; activity-rules.md 14). Each shows once.
-  // Career: its outfit goes into your closet, then you tap Careers, its check pops on, the page rolls by and you hear to find the rest.
+  // Career: you tap Careers, its check pops on, the page rolls by and you hear to find the rest; last, its outfit goes into your closet and the My Closet button is
+  // lit, ready to tap (Mac, Dec 28, 2026: trophy first, then the career dashboard, then the outfit).
   // Trophy: you tap Trophies and see it there, then it lands on your closet shelf. Saved as careerTut and troTut: the id while it waits, then 'done'.
   // Right after earning it, it shows at once. If you left before that, it waits for a quiet moment in the town.
   const ftPtr = hlPtr.cloneNode(true); ftPtr.id = 'tbFtPtr'; document.body.appendChild(ftPtr);
@@ -1349,17 +1358,20 @@
     const id = data[kind === 'job' ? 'careerTut' : 'troTut'], j = CAREERS.find(c => c.id === id), t = TROPHIES.find(x => x.id === id);
     ftKind = kind; if (!(kind === 'job' ? j : t)) { ftDone(kind); return; }
     closePanels(); document.documentElement.classList.add('tb-first');
-    if (kind === 'job') {
-      const u = UNIFORMS[j.room];
-      ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1233`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, false, () => { ftClear(); ftTap = $('tbJobsBtn'); ftLight(ftTap, true); });
-    } else { ftTap = $('tbTroBtn'); ftLight(ftTap, true); }
+    ftTap = $(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn'); ftLight(ftTap, true);
   }
+  function ftOutfit() {   // the last card: the outfit goes into the closet; OK closes it, or the lit My Closet button goes right there
+    const u = UNIFORMS[CAREERS.find(c => c.id === data.careerTut).room]; ftClear(); openJobs(false);
+    ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1233`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, true, () => ftDone('job'));
+    ftTap = $('tbMe');
+  }
+  $('tbMe').addEventListener('click', () => { if (ftKind === 'job' && ftTap === $('tbMe')) ftDone('job'); }, true);
   function ftJobs() {   // Careers is open: the check pops onto the career you finished
     ftClear(); const box = $('tbJobs').querySelector('.tj-box'), n = CAREERS.findIndex(c => c.id === data.careerTut), card = $('tbJobsGrid').children[n];
     card.querySelector('.tj-check').outerHTML = CHECK_OFF; card.classList.add('ft-on'); ftBring(box, card);
     ftLater(() => { card.querySelector('.tj-check').outerHTML = CHECK_ON; const c = card.querySelector('.tj-check'); c.classList.add('ft-pop'); beep([[659, 0, .1], [880, .1, .1], [1175, .2, .3]]); tbSparkle(c, 18); }, 900);
     ftLater(() => ftTip('You finished this career, so it gets a check!', false, () => {
-      ftClear(); ftTip('Find all of the careers around town!', true, () => ftDone('job'));
+      ftClear(); ftTip('Find all of the careers around town!', false, ftOutfit);
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) { box.scrollTop = 0; return; }
       const from = box.scrollTop, end = box.scrollHeight - box.clientHeight, up = Math.min(900, from * 1.2), down = Math.max(2500, end * 2.2), t0 = performance.now();   // back to the top, then slowly down past every career
       const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
@@ -1484,7 +1496,7 @@
     rd.readAsText(f);
   };
 
-  $('tbMe').onclick = () => { beep([[659, 0, .12], [988, .08, .2]]); if (window.tbOnMe && tbOnMe()) return;
+  $('tbMe').onclick = () => { if (jobFirst()) return; beep([[659, 0, .12], [988, .08, .2]]); if (window.tbOnMe && tbOnMe()) return;
     // the doll opens Dress Up from anywhere; All Done brings you back to this screen (the Boutique's wardrobe does not)
     location.href = ROOT + 'dress-up/dress-up.html?back=' + encodeURIComponent(location.href); };
 
