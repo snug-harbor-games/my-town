@@ -1205,7 +1205,7 @@
   // or OK! on the card for careers with no job (Mac, Dec 17, 2026; a game rule). By the card's room: [name, its set id in the store's CLOTHES list, pieces].
   // Only the outfit and its shoes: never a hat, mask or gloves (Mac, Dec 17, 2026; a game rule). Every new career gets a line here.
   const UNIFORMS = {
-    hospital: ['Doctor Lab Coat', 'set_labcoat', ['outfit_labcoat', 'shoe_blue_skyblue']], hospitalOR: ['Surgeon Scrubs', 'set_surgeon', ['outfit_surgeon', 'shoe_foam_blue']],
+    hospital: ['Doctor Lab Coat', 'set_labcoat', ['outfit_labcoat', 'shoe_blue_skyblue']], hospitalOR: ['Surgeon Scrubs', 'set_surgeon', ['outfit_surgeon', 'shoe_blue_green']],
     vet: ['Veterinarian Uniform', 'set_vet', ['outfit_vet', 'shoe_blue_teal']], cafeKitchen: ['Baker Outfit', 'set_baker', ['outfit_baker', 'shoe_dress_tanbrown']], restaurantKitchen: ['Chef Outfit', 'set_chef', ['outfit_chef', 'shoe_oxford_black']],
     waste: ['Sanitation Worker Uniform', 'set_sanitation', ['outfit_sanitation', 'shoe_rain_orangenavy']], cafeBarista: ['Barista Outfit', 'set_barista', ['outfit_barista', 'shoe_oxford_darkbrown']],
     restaurantHost: ['Host Outfit', 'set_host', ['outfit_host', 'shoe_dress_black']], restaurantWaitress: ['Waitress Outfit', 'set_waitress', ['outfit_waitress', 'shoe_dress_black']],
@@ -1232,7 +1232,7 @@
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
     $('tbJobsGrid').innerHTML = CAREERS.map(j => `<div class="tj-card" role="group" style="--c:${j.c};--e:${j.e}" aria-label="${j.both || j.name}${helped(j) ? ', helped' : ''}">
-      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1230" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
+      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1231" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
   }
   function openJobs(open) {
     const el = $('tbJobs'); if (open) renderJobs();
@@ -1556,7 +1556,7 @@
     closePanels(); document.documentElement.classList.add('tb-first');
     if (kind === 'job') {
       const u = UNIFORMS[j.room];
-      ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1230`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, false, () => { ftClear(); ftTap = $('tbJobsBtn'); ftLight(ftTap, true); });
+      ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1231`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, false, () => { ftClear(); ftTap = $('tbJobsBtn'); ftLight(ftTap, true); });
     } else { ftTap = $('tbTroBtn'); ftLight(ftTap, true); }
   }
   function ftJobs() {   // Careers is open: the check pops onto the career you finished
