@@ -1231,7 +1231,7 @@
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
     $('tbJobsGrid').innerHTML = CAREERS.map(j => `<div class="tj-card" role="group" style="--c:${j.c};--e:${j.e}" aria-label="${j.both || j.name}${helped(j) ? ', helped' : ''}">
-      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1228" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
+      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1229" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
   }
   function openJobs(open) {
     const el = $('tbJobs'); if (open) renderJobs();
@@ -1459,7 +1459,7 @@
   let troAt = null;
   function openTroPop(t) {   // the trophy next to the thing you play to win it, how to win it, and a button to go there
     troAt = t; const won = has(t.id);
-    $('tbTroPopRow').innerHTML = won ? '' : `<img class="tr-pic tr-gray" src="${troPic(t)}" alt=""><svg class="tp-arrow" viewBox="0 0 34 34"><path d="M24 7 L12 17 L24 27" fill="none" stroke="#c9bcd9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><img class="tp-thing" src="${ROOT}items/${t.thing}.webp?v=1228" alt="">`;
+    $('tbTroPopRow').innerHTML = won ? '' : `<img class="tr-pic tr-gray" src="${troPic(t)}" alt=""><svg class="tp-arrow" viewBox="0 0 34 34"><path d="M24 7 L12 17 L24 27" fill="none" stroke="#c9bcd9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><img class="tp-thing" src="${ROOT}items/${t.thing}.webp?v=1229" alt="">`;
     if (won) $('tbTroPopRow').appendChild(wonBox(t));   // won: only the trophy, in the middle, glittering (Mac, Dec 22, 2026)
     $('tbTroPopName').textContent = t.name;
     $('tbTroPopHow').textContent = won ? t.did : t.how;   // won: what you did, in past tense, and no button (Mac, Dec 22, 2026)
@@ -1555,7 +1555,7 @@
     closePanels(); document.documentElement.classList.add('tb-first');
     if (kind === 'job') {
       const u = UNIFORMS[j.room];
-      ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1228`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, false, () => { ftClear(); ftTap = $('tbJobsBtn'); ftLight(ftTap, true); });
+      ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1229`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, false, () => { ftClear(); ftTap = $('tbJobsBtn'); ftLight(ftTap, true); });
     } else { ftTap = $('tbTroBtn'); ftLight(ftTap, true); }
   }
   function ftJobs() {   // Careers is open: the check pops onto the career you finished

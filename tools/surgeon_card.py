@@ -1,4 +1,5 @@
 """Surgeon career card picture (Mac, Dec 4, 2026): Mac's Gemini surgeon drawn on the green doll (hospital-art/surgeon-gemini.jpg).
+REPLACED Dec 28, 2026: the surgeon card is now made by dress-up/tools/dec28_vet_surgeon.py <folder> dolls. Do not run this one.
 The green becomes the doll's skin (sampled from the Doctor card), the white background is removed, and it is sized like the Doctor card.
 Writes hospital-art/surgeon-doll.webp. python3 tools/surgeon_card.py [preview.png]"""
 import sys
