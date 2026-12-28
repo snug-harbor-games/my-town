@@ -4951,7 +4951,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
       later(loop, 4600);
     })();
   }
-  const SHIRTS = ['jersey_hockey', 'polo_boxy', 'tee_gt_bear', 'flannel_open_red', 'hoodie_zip', 'shirt_relaxed', 'shirt_camp_coral', 'tee_gt_ski', 'cardigan_twocolor_blue', 'tee_gt_flower', 'tee_gt_tree', 'polo_boxy_red'];
+  const SHIRTS = ['jersey_hockey', 'polo_boxy', 'tee_gt_bear', 'flannel_open_red', 'hoodie_zip', 'shirt_layered', 'shirt_camp_coral', 'tee_gt_ski', 'cardigan_twocolor_blue', 'tee_gt_flower', 'tee_gt_tree', 'polo_boxy_red'];
   const SHIRT = 'tee_gt_tree', shirtPrice = id => '$' + (CLOTHES.find(c => c[0] === id) || [])[4], shirtPic = clPic;
   const shopPic = () => `<div class="tu-demo tu-shop"><div class="ts-box"><b>Clothes</b><div class="ts-view"><div class="ts-grid">${SHIRTS.map(id => `<i data-id="${id}"><img src="${shirtPic(id)}" alt=""><s>${shirtPrice(id)}</s><u>Yours</u></i>`).join('')}</div></div></div>
       <div class="ts-buy"><img class="ts-pic" src="${shirtPic(SHIRT)}" alt=""><div class="ts-side"><b>${(CLOTHES.find(c => c[0] === SHIRT) || [])[1]}</b>

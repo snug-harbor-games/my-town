@@ -26,6 +26,11 @@ for n, l in enumerate(lines, 1):
 if any(re.search(r"\btbSpend\(\d+, '", l) and not l.strip().startswith('//') for l in lines) and 'class="ok buy"' not in src and 'by-go' not in src:
     bad.append('a game that takes money needs the green Buy button with the money card and price (section 5)')
 # every "Meet a ..." career card in the town is on the career dashboard and has an outfit line (Mac, Dec 18, 2026, section 9)
+# every shirt in the town tutorial's little store is still sold, or its price says undefined (Mac, Dec 28, 2026)
+if 'const SHIRTS = [' in src and 'const CLOTHES = [' in src:
+    sold = src[src.index('const CLOTHES = ['):]; sold = sold[:sold.index('\n')]
+    for i in re.findall(r"'(\w+)'", re.search(r'const SHIRTS = \[(.*?)\]', src)[1]):
+        if f'["{i}",' not in sold: bad.append(f'{i} in the tutorial store (SHIRTS) is not sold any more, so it has no price: use another shirt')
 if 'const UNIFORMS = {' in src:
     dash = set(re.findall(r"\{ id: '\w+', name: '[^']+',[^\n]*? room: '(\w+)', done:", src)); uni = src[src.index('const UNIFORMS = {'):]; uni = uni[:uni.index('\n  };')]
     for room in re.findall(r"^  (\w+): \{ title: '[^']+', kicker: 'MEET AN?'", src, re.M):
