@@ -2537,7 +2537,7 @@ function outOfOven() {
 HANDLERS.cooked = { next: () => step === 1, tap() {} };   // tapping it starts Stack (the close-up opens)
 // Stack: on the counter close-up, the bottom bun waits; the patty, lettuce and top bun go on, one at a time
 // the pieces sit right on each other with no space between (Mac, Dec 18, 2026); the lettuce lies flat on the patty (FLAT), not standing up
-const FLAT = { lettuce: .42 }, WIDE = { 'patty-cooked': .93, lettuce: 1.02 };
+const FLAT = { lettuce: .54 }, WIDE = { 'patty-cooked': .93, lettuce: 1.02 };
 const STACK = { cx: 760, bottom: 900, w: 420 }, LIFT = [.24, .3, .3], PARTS = [['patty-cooked', 'Patty', 1290, 330], ['lettuce', 'Lettuce', 1580, 300], ['bun-top', 'Top bun', 1840, 300]];
 let layers = 0, tops = [];   // how many are on, and where the next one sits
 function stack() {
