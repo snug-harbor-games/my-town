@@ -217,6 +217,7 @@
   .task.done svg { width: 36px; height: 36px; flex: 0 0 auto; }
   .task.done { background: #fff; color: #9b90a8; box-shadow: 0 0 0 3px #f3edf8 inset; }
   .task.cur svg { width: 44px; height: 44px; flex: 0 0 auto; }
+  html body #game .taskbar { box-sizing: content-box; min-height: 58px; } @media (max-height: 600px) { html body #game .taskbar { min-height: 44px; } }   /* one height, even when the steps shrink: a changing bar resized the frame, which resized the steps, forever (Mac, Dec 28, 2026) */
 </style>
 </head>
 <body>
