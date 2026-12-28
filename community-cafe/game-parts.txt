@@ -292,7 +292,8 @@ function rubber(spots, onSpot, onDone, minMs, opts) {
   r.part = () => r.got.size / spots.length;
   r.release = () => {
     r.pos = null;
-    if (r.fired || r.part() < RUB_DONE || !r.t0) return;
+    if (r.fired || !r.t0) return;
+    if (opts && opts.all ? spots.some((s, i) => !r.prog[i]) : r.part() < RUB_DONE) return;   // all: every piece needs some (icing on every cinnamon roll; Mac, Dec 28, 2026)
     r.fired = true;
     setTimeout(onDone, Math.max(200, (minMs || RUB_MIN) - (performance.now() - r.t0)));
   };
@@ -744,21 +745,16 @@ HANDLERS.bowl = {
 // ---------- the oven (Mac, Nov 26): it opens when you bring the pan or the oven mitt to it, and closes again after ----------
 const OVEN_OPEN = { x: 1328, y: 556, w: 444, h: 392 };   // the open-oven picture, laid over the kitchen's oven (only the oven changes)
 const CAVITY = '1621,612 1756,656 1756,862 1621,876';   // inside the open oven (its light comes on when it opens, so the pan shows)
-const RACK = { cx: 1692, bottom: 758, w: 120 };   // the pan on the lower rack, seen from the side
+const RACK = { cx: 1692, bottom: 758, w: 120 };   // where the pan goes; it is never shown inside the oven (Mac, Dec 28, 2026: it didn't sit at the oven's angle)
 const OVEN_SPOT = { x: 1450, y: 560, w: 530, h: 390 };   // bring something here and the oven opens
 const RACK_SPOT = { x: 1610, y: 660, w: 150, h: 140 };   // the mitt takes the pan here
 let ovenIsOpen = false;
 function ovenDoor(open) {
   let g = document.getElementById('ovenG');
   if (!g) { document.getElementById('behind').insertAdjacentHTML('afterbegin', `<g id="ovenG" pointer-events="none" style="opacity:0;transition:opacity .25s"><clipPath id="cavClip"><polygon points="${CAVITY}"/></clipPath>
-    <image href="${ART['oven-open']}" x="${OVEN_OPEN.x}" y="${OVEN_OPEN.y}" width="${OVEN_OPEN.w}" height="${OVEN_OPEN.h}"/><g clip-path="url(#cavClip)"><ellipse cx="1700" cy="745" rx="95" ry="80" fill="#ffd9a0" opacity=".4" filter="url(#soft)"/></g><g id="inOven" clip-path="url(#cavClip)"></g></g>`); g = document.getElementById('ovenG'); }
+    <image href="${ART['oven-open']}" x="${OVEN_OPEN.x}" y="${OVEN_OPEN.y}" width="${OVEN_OPEN.w}" height="${OVEN_OPEN.h}"/><g clip-path="url(#cavClip)"><ellipse cx="1700" cy="745" rx="95" ry="80" fill="#ffd9a0" opacity=".4" filter="url(#soft)"/></g></g>`); g = document.getElementById('ovenG'); }
   if (open === ovenIsOpen) return; ovenIsOpen = open;
   g.style.opacity = open ? 1 : 0; beep(open ? [[392, 0, .06], [523, .05, .08]] : [[440, 0, .05], [294, .05, .1]]);
-}
-function panInOven(slideIn) {   // the pan on the rack, from the side; it slides in from the door
-  const k = R.pan + '-side', h = RACK.w * SIZE[k][1] / SIZE[k][0], ip = document.getElementById('inOven');
-  ip.innerHTML = `<g style="transition:transform .25s ease-out, opacity .2s;transform:translateX(${slideIn ? -30 : 0}px);opacity:${slideIn ? 0 : 1}">${pic(k, RACK.cx, RACK.bottom, h)}</g>`;
-  if (slideIn) requestAnimationFrame(() => requestAnimationFrame(() => { ip.firstElementChild.style.transform = ''; ip.firstElementChild.style.opacity = 1; }));
 }
 // back to the kitchen: the close-up closes, the pan of batter is on the counter, the recipe card keeps the oven number
 async function toKitchen() {
@@ -776,17 +772,16 @@ HANDLERS.pan = {
   drop(d) {
     if (!near(d, OVEN_SPOT, 0)) { ovenDoor(false); return false; }
     R.inOven = true; d.g.classList.remove('pick', 'on');
-    const b = d.g.querySelector('.art').getBBox();   // it goes into the oven, getting smaller, and you see it on the rack
+    const b = d.g.querySelector('.art').getBBox();   // it goes into the oven, getting smaller, and disappears inside
     d.g.style.transformBox = 'view-box'; d.g.style.transformOrigin = `${b.x + b.width / 2}px ${b.y + b.height}px`;
     d.g.style.transition = 'transform .2s ease-in, opacity .16s ease-in';   // quick, fading as it goes in (Mac, Nov 26)
     d.g.style.transform = `translate(${RACK.cx - 70 - (b.x + b.width / 2)}px, ${RACK.bottom - (b.y + b.height)}px) scale(${RACK.w / b.width})`; d.g.style.opacity = 0;
-    setTimeout(() => { d.g.remove(); panInOven(true); beep([[330, 0, .1], [262, .1, .15]]); }, 170);
+    setTimeout(() => { d.g.remove(); ovenDoor(false); }, 200);   // the oven shuts right behind it (Mac, Dec 28, 2026)
     setTimeout(() => {
-      ovenDoor(false);
       // the oven dial lights up: tap it and it opens big in a pop-up with up and down arrows (Mac, Nov 26)
       ovenAt = TEMP_LO + TEMP_STEP * 2; if (ovenAt === R.temp) ovenAt -= TEMP_STEP; drawDial();
       setTimeout(openDial, 350);   // the dial pop-up opens by itself once the pan is in (Mac, Nov 26)
-    }, 650);
+    }, 450);
     return true;
   },
 };
@@ -849,7 +844,7 @@ HANDLERS['oven-mitt'] = {
     if (d.pan) return;
     if (near(d, OVEN_SPOT, 0)) ovenDoor(true);
     if (ovenIsOpen && near(d, RACK_SPOT, 0)) {   // it takes hold of the pan: the mitt from the side, its fingers on the pan's rim
-      d.pan = true; document.getElementById('inOven').innerHTML = ''; beep(TICK);
+      d.pan = true; beep(TICK); setTimeout(() => ovenDoor(false), 350);   // the oven shuts as soon as the pan is out (Mac, Dec 28, 2026)
       const k = R.pan + '-baked', ph = panH('baked'), mw = 150, mh = mw * SIZE['oven-mitt-side'][1] / SIZE['oven-mitt-side'][0];
       const px = d.x0 + 70, pbot = d.y0 + ph * .5;   // the pan hangs from the mitt, to its right
       d.panAt = [px, pbot];
@@ -859,8 +854,6 @@ HANDLERS['oven-mitt'] = {
   },
   drop(d) {
     if (!d.pan) { ovenDoor(false); return false; }
-    if (near(d, OVEN_SPOT, 0)) {   // back on the rack
-      d.pan = false; panInOven(false); d.g.querySelectorAll('.art, .ring').forEach(x => x.innerHTML = d.g.dataset.front); guide('Take it out with the oven mitt.'); return false; }
     // it snaps onto the counter, at its spot
     R.out = true; d.g.classList.remove('pick', 'on'); hideReadout();
     const pan = thing('pan', pic(R.pan + '-baked', PAN.cx, PAN.bottom, panH('baked')));
@@ -868,7 +861,7 @@ HANDLERS['oven-mitt'] = {
     requestAnimationFrame(() => requestAnimationFrame(() => { pan.style.transition = 'transform .35s ease-out'; pan.style.transform = ''; }));
     d.g.querySelectorAll('.art, .ring').forEach(x => x.innerHTML = d.g.dataset.front);
     d.g.style.transition = 'transform .3s ease-out, opacity .3s .3s'; d.g.style.transform = ''; d.g.style.opacity = 0;   // the mitt goes back and is put away, with its tray
-    setTimeout(() => ovenDoor(false), 300);
+    ovenDoor(false);
     setTimeout(() => { room.querySelectorAll('#tray, .tag[data-for="oven-mitt"]').forEach(x => { x.style.transition = 'opacity .3s'; x.style.opacity = 0; }); }, 300);
     setTimeout(() => { room.querySelectorAll('#tray, .tag[data-for="oven-mitt"]').forEach(x => x.remove()); d.g.remove(); }, 700);
     beep(GOOD);
@@ -884,11 +877,11 @@ function plateSlots(size) {   // where one handful lands: each one is a row or a
   if (R.single === 'cupcake' || R.single === 'muffin') {   // all standing on the plate's flat top, in rows from the back (Mac, Nov 26: not a tower)
     const back = cy + 22 - (groups - 1) * 13; return row(size, 50, moves % 2 ? 14 : 0, back + moves * 13);
   }
-  if (R.single === 'roll') return size > 3 ? row(4, 46, 0, cy + 24) : row(3, 50, 0, cy + 2);   // side by side: 3 behind, 4 in front
+  if (R.single === 'roll') return size > 3 ? row(4, 42, 0, cy + 26) : row(3, 44, 0, cy + 8);   // side by side: 3 behind, 4 in front
   const up = R.single === 'brownie' ? 24 : 17;   // cookies and brownies: each handful is a layer on top of the last, set a little to the side
   return row(size, 52, [0, 9, -3][moves % 3], cy + 18 - moves * up);
 }
-const PIECE_W = { cupcake: 60, muffin: 60, cookie: 64, brownie: 62, roll: 58 };   // each piece on the plate
+const PIECE_W = { cupcake: 60, muffin: 60, cookie: 64, brownie: 62, roll: 48 };   // each piece on the plate
 function plateArt() { const w = PLATE.rx * 2.2, [W, H] = SIZE.plate, h = w * H / W; return pic('plate', PLATE.cx, PLATE.cy + h / 2 + 6, h); }
 function setupPlate() {
   document.getElementById('behind').insertAdjacentHTML('beforeend', `<g id="plateG">${plateArt()}<g id="onPlate"></g><g id="marks"></g></g>`);
@@ -913,10 +906,10 @@ HANDLERS['food-*'] = {
   drop(d) {
     if (!near(d, { x: PLATE.cx - PLATE.rx, y: PLATE.cy - PLATE.ry - 60, w: PLATE.rx * 2, h: PLATE.ry * 2 + 60 }, 30)) return false;
     // every piece of the handful goes to its own place on the plate, changing size smoothly on the way
-    const g = d.g, side = 'side-' + R.single, fromSide = ART[side] && R.single !== 'roll', ims = [...g.querySelectorAll('.art image')], places = plateSlots(ims.length), list = document.getElementById('onPlate');
+    const g = d.g, side = 'side-' + R.single, fromSide = ART[side], ims = [...g.querySelectorAll('.art image')], places = plateSlots(ims.length), list = document.getElementById('onPlate');
     ims.forEach((im, i) => {
       const v = a => +im.getAttribute(a), key = fromSide ? ART[side] : im.getAttribute('href'), [sx, sy] = places[i];
-      const w = R.onePiece ? +g.dataset.w : PIECE_W[R.single], [W, H] = fromSide ? SIZE[side] : [v('width'), v('height')], h = w * H / W * (R.single === 'roll' ? 1.35 : 1);   // on the plate you see it from the side (Mac's side-view sheet, Nov 26)
+      const w = R.onePiece ? +g.dataset.w : PIECE_W[R.single], [W, H] = fromSide ? SIZE[side] : [v('width'), v('height')], h = w * H / W;   // on the plate you see it from the side (Mac's side-view sheet, Nov 26)
       const turn = R.single === 'cookie' || R.single === 'brownie' ? (Math.random() - .5) * 8 : 0;
       const p = add(`<g class="thing" data-id="plated-${moves}-${i}"><g class="art"><image href="${key}" x="${sx - w / 2}" y="${sy - h}" width="${w}" height="${h}" transform="rotate(${turn} ${sx} ${sy})"/></g><g class="marks"></g></g>`, list);
       Object.assign(p.dataset, { w, h, cx: sx, cy: sy - h / 2, bottom: sy }); if (R.onePiece) p.dataset.top = sy - h * .84;
@@ -946,7 +939,7 @@ const TOPS = {
   pinkIcing: { tool: 'bag', name: 'Icing', tag: '#e0457b', color: '#f7b6cc', say: 'Put pink icing on the cookies.' },
   sprinkles: { tool: 'shaker', name: 'Sprinkles', tag: '#8a5cc7', say: 'Shake sprinkles on top.' },
   sugar: { tool: 'sifter', name: 'Sugar', tag: '#4a9be0', say: 'Sift powdered sugar on top.' },
-  drizzle: { tool: 'bottle', name: 'Icing', tag: '#4a9be0', say: 'Drizzle the white icing on top.' },
+  drizzle: { tool: 'bottle', name: 'Icing', tag: '#4a9be0', say: 'Drizzle icing on all of the cinnamon rolls.' },
   berries: { tool: 'berryBowl', name: 'Strawberries', tag: '#e2574c', say: 'Put strawberries on the cake.' },
 };
 // stand-in tool pictures until item sheet C is made (they keep the game's soft flat look: no outlines)
@@ -982,7 +975,7 @@ function decoSpots() {   // where the topping goes: on top of each piece (a few 
   document.querySelectorAll('#onPlate .thing').forEach(g => {
     const w = +g.dataset.w, h = +g.dataset.h, cx = +g.dataset.cx, b = +g.dataset.bottom;
     if (R.onePiece) { const cy = g.dataset.top ? +g.dataset.top : b - h * .66; for (let j = -1; j <= 1; j++) for (let i = -2; i <= 2; i++) { if (Math.abs(i) === 2 && j) continue; spots.push({ x: cx + i * w * .17, y: cy + j * h * .14, s: w * .22, r: 10 }); } }
-    else spots.push({ x: cx, y: b - h * (R.single === 'cookie' || R.single === 'roll' ? .6 : .8), s: w * .95, r: 14, on: g.querySelector('.marks') });   // the topping belongs to its piece, so a piece in front or on top covers it
+    else spots.push({ x: cx, y: b - h * (R.single === 'cookie' ? .6 : .8), s: w * .95, r: 14, on: g.querySelector('.marks'), box: [cx - w / 2, b - h, w, h] });   // the topping belongs to its piece, so a piece in front or on top covers it
   });
   return spots;
 }
@@ -1004,7 +997,9 @@ function mark(top, s) {   // one dab of topping at a spot
     return `<rect x="${x + Math.cos(a) * d - 6}" y="${y + Math.sin(a) * d * .5 - 2.5}" width="12" height="5" rx="2.5" fill="${c}" transform="rotate(${Math.random() * 180} ${x + Math.cos(a) * d} ${y + Math.sin(a) * d * .5})"/>`; }).join('');
   else if (top === 'sugar') out = [...Array(90)].map(() => { const a = Math.random() * 6.28, d = Math.sqrt(Math.random()) * z * .36;   // a fine dust, not dots (Mac, Dec 16, 2026)
     return `<circle cx="${x + Math.cos(a) * d}" cy="${y + Math.sin(a) * d * .45}" r="${(.7 + Math.random() * .9).toFixed(2)}" fill="#fff" opacity="${(.65 + Math.random() * .35).toFixed(2)}"/>`; }).join('');
-  else if (top === 'drizzle') { const w = z * .9; out = `<path d="M${x - w / 2} ${y} q${w / 8} ${-Math.min(14, z * .22)} ${w / 4} 0 t${w / 4} 0 t${w / 4} 0 t${w / 4} 0" fill="none" stroke="#fffdf8" stroke-width="${Math.min(7, z * .09)}" stroke-linecap="round"/>`; }
+  else if (top === 'drizzle') {   // the roll's own icing (Mac's picture) runs down over it from the top (Mac, Dec 28, 2026)
+    const [bx, by, bw, bh] = s.box, id = 'ice' + Math.round(bx) + '-' + Math.round(by);
+    out = `<clipPath id="${id}"><rect x="${bx - 1}" y="${by - 1}" width="${bw + 2}" height="${bh + 2}" style="transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.3);transition:transform .35s ease-out"/></clipPath><image href="${ART['side-roll-iced']}" x="${bx}" y="${by}" width="${bw}" height="${bh}" clip-path="url(#${id})"/>`; }
   else if (top === 'berries') { const h = Math.max(34, z * .5); out = pic('strawberry', x + (Math.random() - .5) * 8, y + h * .45, h); }
   m.insertAdjacentHTML('beforeend', `<g class="mk">${out}</g>`); return m.lastElementChild;
 }
@@ -1015,6 +1010,7 @@ function growMark(top, s, i, p) {
   if (top === 'berries') { if (p >= 1 && !decoMarks[i]) decoMarks[i] = mark(top, s); return; }
   let g = decoMarks[i]; if (!g) g = decoMarks[i] = mark(top, s);
   else if (['frost', 'chocFrost'].includes(top) && tipAt && performance.now() - (mark.sq || 0) > 90) { mark.sq = performance.now(); const q = Math.max(s.s, 34), sq = add(`<path d="M${tipAt[0]} ${tipAt[1]} L${s.x} ${s.y - q * .2}" stroke="${TOPS[top].color}" stroke-width="${Math.max(8, q * .09)}" stroke-linecap="round"/>`, document.getElementById('fx')); sq.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }); setTimeout(() => sq.remove(), 280); }
+  if (top === 'drizzle') { g.querySelector('rect').style.transform = `scaleY(${.3 + .7 * p})`; return; }
   if (top === 'sprinkles' || top === 'sugar') { const k = [...g.children], n = Math.ceil(p * k.length); k.forEach((c, j) => c.style.opacity = j < n ? '' : 0); }
   else { const k = .25 + .75 * p; g.setAttribute('transform', `translate(${s.x} ${s.y}) scale(${k}) translate(${-s.x} ${-s.y})`); }
 }
@@ -1022,14 +1018,15 @@ function decoStart(i) {
   deco = i; const top = R.tops[i];
   T(top).classList.add('pick'); lights([top]); guide(TOPS[top].say);
   for (const k in decoMarks) delete decoMarks[k];
-  rub = rubber(decoSpots(), (s, i, part) => { if (top === 'berries') room.querySelectorAll('.thing[data-id="berries"] .bb').forEach(b => { if (+b.dataset.i >= Math.ceil(5 * (1 - part / RUB_DONE))) b.style.opacity = 0; }); }, () => decoNext(), RUB_MIN, { dwell: top === 'berries' ? 300 : 550, grow: (s, i, p) => growMark(top, s, i, p) });   // powdered sugar goes slower, so you sift longer (Mac, Nov 26)
+  rub = rubber(decoSpots(), (s, i, part) => { if (top === 'berries') room.querySelectorAll('.thing[data-id="berries"] .bb').forEach(b => { if (+b.dataset.i >= Math.ceil(5 * (1 - part / RUB_DONE))) b.style.opacity = 0; }); }, () => decoNext(), RUB_MIN, { dwell: top === 'berries' ? 300 : 550, grow: (s, i, p) => growMark(top, s, i, p), all: top === 'drizzle' });   // powdered sugar goes slower, so you sift longer (Mac, Nov 26)
 }
+const TIPS = { berries: 80, sprinkles: 180, drizzle: 140 };   // how far each one turns while you hold it
 ['frost', 'chocFrost', 'pinkIcing', 'sprinkles', 'sugar', 'drizzle', 'berries'].forEach(top => HANDLERS[top] = {
   next: true,
   pick() { return step === 3 && (R.tops[deco] === top || R.tops[keepDeco] === top); },
   grab(d) {
-    if (top !== 'berries' && top !== 'sprinkles') return; const b = d.g.querySelector('.art').getBBox(); d.c = [b.x + b.width / 2, b.y + b.height / 2];
-    tilt(d.g, top === 'berries' ? 80 : 180, d.c[0], d.c[1], 250);   // the bowl tips over (Mac, Nov 26); the sprinkles turn upside down (Mac, Nov 27)
+    if (!TIPS[top]) return; const b = d.g.querySelector('.art').getBBox(); d.c = [b.x + b.width / 2, b.y + b.height / 2];
+    tilt(d.g, TIPS[top], d.c[0], d.c[1], 250);   // the bowl tips over (Mac, Nov 26); the sprinkles turn upside down (Mac, Nov 27); the icing bottle tips (Mac, Dec 28, 2026)
   },
   move(d) {
     const [tx, ty] = T(top).dataset.tip.split(',').map(Number);   // where the topping comes out of the tool
@@ -1042,13 +1039,21 @@ function decoStart(i) {
       }
       tipAt = [sx, sy]; rub.at(sx, sy + 50); return;
     }
+    if (top === 'drizzle') {   // the bottle is tipped, and the icing runs down from its tip onto the rolls (Mac, Dec 28, 2026)
+      const [sx, sy] = held(d, [tx, ty], d.c, TIPS.drizzle), over = Math.abs(sx - PLATE.cx) < PLATE.rx * 1.1 && sy > PLATE.cy - 190 && sy < PLATE.cy + 20;
+      let st = document.getElementById('iceRun'); if (!st) st = add('<path id="iceRun" fill="none" stroke="#fffaf0" stroke-width="6" stroke-linecap="round" style="filter:drop-shadow(0 0 1.5px rgba(138,90,59,.55))"/>', document.getElementById('fx'));
+      const end = Math.max(sy + 12, Math.min(sy + 60, PLATE.cy + 10)); st.setAttribute('d', `M${sx} ${sy} Q${sx + 3} ${(sy + end) / 2} ${sx} ${end}`); st.style.opacity = over ? 1 : 0;
+      tipAt = [sx, sy]; if (over) rub.at(sx, end, 20); else rub.pos = null; return;
+    }
     if (top === 'sugar') {   // the sifter is held above: fine sugar falls from it onto the food, a little at a time (Mac, Nov 26)
       const now = performance.now(); if (!d.lastSift || now - d.lastSift > 120) { d.lastSift = now; grains([x, y], [x, y + 55], '#fff', 44, 14, .32); }
       tipAt = [x, y]; rub.at(x, y + 55, 22); return;
     }
     tipAt = [x, y]; rub.at(x, y);
   },
-  drop(d) { tipAt = null; if (top === 'berries' || top === 'sprinkles') tilt(d.g, 0, d.c[0], d.c[1], 200); rub.release(); return false; },
+  drop(d) { tipAt = null; if (TIPS[top]) tilt(d.g, 0, d.c[0], d.c[1], 200);
+    if (top === 'drizzle') { const st = document.getElementById('iceRun'); if (st) st.remove(); room.querySelectorAll('#onPlate .mk rect').forEach(c => c.style.transform = 'none'); }   // icing already on a roll runs the rest of the way down
+    rub.release(); return false; },
 });
 // a topping is done: you can keep putting it on, or move on (Mac, Nov 29, 2026); nothing moves on by itself
 let keepDeco = -1;

@@ -53,7 +53,7 @@ New rules go under the heading they belong to. Section numbers never change, bec
 - **Stirring:** pick up the whisk or spoon and it flips over, tip down; dip it in the bowl (the tip goes into the food, behind the bowl's front) and stir. Like the cat food: every bit of stirring counts (about 4 times round) and it finishes by itself. No line may show across the bowl where the front is drawn over the whisk. Once it is in the bowl it stays down in the food wherever you move (like the cat food spoon), so you stir round and round; it leans toward the side it is on.
 - **Everything turns naturally:** pouring batter into a pan, food into a bowl, anything poured tips and pours; nothing just disappears into something else.
 - **Pouring into a pan** happens in the counter close-up pop-up, like Mix; food set down in a room sits on the surface (its bottom on the counter or shelf top, never over the front edge).
-- **The oven** opens when you bring the pan or the oven mitt to it and closes after. The pan slides onto the rack (seen from the side). When it's baked, the oven mitt comes out (not before): bring it to the oven, it takes hold of the pan, and you carry the pan out; let go and it snaps onto the counter (Mac, Nov 26).
+- **The oven** opens when you bring the pan or the oven mitt to it and closes after. The pan disappears into the oven, never shown inside it, and the oven shuts right behind it; it shuts again as soon as the pan is out (Mac, Dec 28, 2026). When it's baked, the oven mitt comes out (not before): bring it to the oven, it takes hold of the pan, and you carry the pan out; let go and it snaps onto the counter (Mac, Nov 26).
 - **Numbers to pick** (an oven temperature): once the pan is in, the oven dial opens big in a pop-up by itself with an up and a down arrow; tap the arrows until the number matches the recipe, then it closes by itself (Mac, Nov 26).
 
 ## 3. How much rubbing finishes a step
@@ -167,6 +167,7 @@ Every one of these came from Mac. Run `python3 tools/rules_check.py <game file>`
 - **Baked food** comes out the shape of its pan (a round pan makes a round cake, not a muffin top); the plate is a little bigger than the food, and both fit the counter. Finished food stays on the counter (it is not moved onto shelves).
 - **Pieces on a plate** (cupcakes, muffins) stand side by side on the plate's flat top, in rows from the back, never stacked like a tower. A whole cake shows as the whole cake as soon as it is lifted out of its pan (Mac, Nov 26).
 - **Three at a time** (Mac, Dec 16, 2026): taking many things out of a pan takes a handful in one move (3 cupcakes, muffins, cookies or brownies; cinnamon rolls in 2 moves), and each handful lands as its own row or layer on the plate: cupcakes, muffins and rolls in rows, cookies and brownies stacked in layers. A topping belongs to its piece, so a piece on top covers it.
+- **Icing on every roll** (Mac, Dec 28, 2026): the icing bottle tips while you hold it. Drizzling is done when you let go and every cinnamon roll has some icing; 40% is not enough here.
 - **Toppings show up:** frosting is a color you can see on the food, piped like real icing, squirting from the bag's tip. A bowl of toppings tips over as you use it and empties as they go on.
 
 ### My Closet and the backpack
@@ -220,7 +221,7 @@ The **health button** in the toolbar opens My health: the meter, the last 5 food
 - Nine ratings, each with its own badge: red: Very Bad, Bad, Not Great; yellow: Not Bad, OK, Good (always written OK, never Okay: Mac, Dec 17, 2026); green: Very Good, Great, Excellent. The word wears its color.
 - **Never show a number**, or how much any food or activity is worth. Players find out by trying things.
 - Five white rounded boxes in a row for foods (the food's picture), five below for activities (a picture of the thing: soccer ball, basketball, paddle, mallet...), newest first; empty boxes until used.
-- In the red or yellow, one short idea for whatever holds the rating back most ("Eat a fruit or vegetable to be healthier!"). It has no label. Nothing in the green.
+- In the red or yellow, one short idea for whatever holds the rating back most ("Play a sport to be healthier!"). When fruits and vegetables are missing, it says where they come from ("Make compost to grow a healthy fruit or vegetable!") with a green **Go to compost** button beside it that opens the compost job (Mac, Dec 28, 2026). It has no label. Nothing in the green.
 
 **Hospital activities** (Mac, Dec 17, 2026) show the hallway's door signs, redrawn facing you by `tools/hospital_signs.py`: green exam sign (checkup), red operating sign (operation), blue scanner sign (`scan`, when a radiology scan is done).
 
@@ -255,7 +256,7 @@ The **health button** in the toolbar opens My health: the meter, the last 5 food
 - **No trash can in the tutorial** (Mac, Dec 18, 2026): the trash button appears once the game starts.
 - **Demos match the game** (Mac, Dec 18, 2026): a tutorial animation copies the game's own (the flying bills, the store's shirts, colors and Buy button).
 - **Back to town** (Mac, Dec 24, 2026): the card just before getting dressed shows the real Back to town button, lit at the toolbar's far left, and the mouse tapping it in a building.
-- **The first career** (Mac, Dec 24, 2026): after the first career you finish, a short tutorial shows its outfit going into your closet, then you tap Careers, its check pops on, the page rolls past the other careers and says to find them all.
+- **The first career** (Mac, Dec 24, 2026): after the first career you finish, a short tutorial shows its outfit going into your closet, the closet closes (Mac, Dec 28, 2026), then you tap Careers, its check pops on, the page rolls past the other careers and says to find them all.
 - **The first trophy** (Mac, Dec 24, 2026): after Yay!, you tap the lit Trophies button and see the trophy in color, then it lands in its real place on your closet shelf. Both show once, never in the middle of a game (`ftStart` in tools/toolbar.html). A new career needs its outfit picture as `items/first-<outfit>.webp`.
 - **Don't give away goals:** the Trophies card only shows tapping the button and the screen of trophies not won yet (gray). The Careers card shows a few roomy career cards, not every one squeezed in.
 

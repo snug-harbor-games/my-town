@@ -26,7 +26,7 @@ def add(key, path, **kw):
 add('kitchen', 'images/cafe-kitchen-room.jpg', q=95); add('packing', 'images/cafe-packing-room.jpg', q=95)   # rooms stay sharp (Mac, Nov 26)
 add('logo', 'community-cafe/art/cafe-logo.png', maxw=200); add('chef', 'community-cafe/art/chef-doll.webp')
 for f in sorted(os.listdir('community-cafe/art/items')):
-    if f.endswith('.png'): add(f[:-4], 'community-cafe/art/items/' + f, maxw=420)
+    if f.endswith('.png') and not (f.endswith('-side.png') and f != 'oven-mitt-side.png'): add(f[:-4], 'community-cafe/art/items/' + f, maxw=420)   # the pans from the side are not shown any more (Mac, Dec 28, 2026)
 for f in sorted(os.listdir('community-cafe/art/singles')):
     if f.endswith('.png'): add('s-' + f[:-4], 'community-cafe/art/singles/' + f)
 for f in sorted(os.listdir('community-cafe/art/side')):
