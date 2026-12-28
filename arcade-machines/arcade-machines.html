@@ -1380,7 +1380,7 @@
     closePanels(); document.documentElement.classList.add('tb-first');
     if (kind === 'job') {
       const u = UNIFORMS[j.room];
-      ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, false, () => { ftClear(); ftTap = $('tbJobsBtn'); ftLight(ftTap, true); });
+      ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1228`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, false, () => { ftClear(); ftTap = $('tbJobsBtn'); ftLight(ftTap, true); });
     } else { ftTap = $('tbTroBtn'); ftLight(ftTap, true); }
   }
   function ftJobs() {   // Careers is open: the check pops onto the career you finished
