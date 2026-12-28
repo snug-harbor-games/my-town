@@ -20,6 +20,8 @@ const C = {
 }[GAME];
 const WIN = 5, G = 9.8, U = C.HALF / .7625, { PD, CD, NETD, NETH } = C;   // U: how many times wider this court is than the ping-pong table
 const FASTEST = 1.24, SLOWEST = 1.42;   // seconds a ball takes to its bounce
+// 5% harder (Mac, Dec 28, 2026): the ball and the computer move 5% faster (PACE), and the computer misses about 5% less often (cpu.err, cpu.speed)
+const PACE = 1.05;
 const kAt = D => C.F / (C.Z0 + D), KME = kAt(PD), RACKET = 165, RW = RACKET / KME;   // your racket is 165 wide on the screen; RW is that in meters
 const size = k => (k / KME) ** .65;   // far things shrink a little less than they really would, so the computer's racket and the ball stay easy to see
 const ballR = D => 25 * size(kAt(D)) / kAt(D);
@@ -226,12 +228,12 @@ function tick(t) {
     if (!(ball && ball.vd > 0 && !ball.bounced)) ringOn = Math.max(0, ringOn - dt * 3);
     // the computer's paddle floats over its end, bobbing a little, and slides over to meet the ball
     let goal = 0;
-    if (ball && state === 'play' && ball.vd > 0) { goal = ball.X + ball.vx * (CD - ball.D) / ball.vd + cpu.err; cpu.wait -= dt; }
-    if (!(cpu.wait > 0)) cpu.X += Math.max(-cpu.speed * dt, Math.min(cpu.speed * dt, goal - cpu.X));
+    if (ball && state === 'play' && ball.vd > 0) { goal = ball.X + ball.vx * (CD - ball.D) / ball.vd + cpu.err; cpu.wait -= dt * PACE; }
+    if (!(cpu.wait > 0)) cpu.X += Math.max(-cpu.speed * PACE * dt, Math.min(cpu.speed * PACE * dt, goal - cpu.X));
     cpu.Y = C.CY + Math.sin(t / 600) * .08; swing(cpu, dt, ball && state === 'play' && ball.vd > 0 ? (CD - ball.D) / ball.vd : 9, cpu.X > 0 ? -1 : 1);
   }
   if (me && me.stop > 0) me.stop -= dt;
-  else if (ball && (state === 'play' || state === 'point')) for (let i = 0; i < 4; i++) if (ball) step(dt / 4);
+  else if (ball && (state === 'play' || state === 'point')) for (let i = 0; i < 4; i++) if (ball) step(dt * PACE / 4);
   if (me) draw(dt);
   requestAnimationFrame(tick);
 }
@@ -261,7 +263,7 @@ function step(dt) {
   }
 }
 function newCpuMiss() {   // how the computer plays the next ball: a short wait before it moves, a little off sometimes
-  cpu.wait = .3 + Math.random() * .22; cpu.err = U * (Math.random() < .12 ? (Math.random() < .5 ? -1 : 1) * (.12 + Math.random() * .08) : (Math.random() - .5) * .06);
+  cpu.wait = .3 + Math.random() * .22; cpu.err = U * (Math.random() < .114 ? (Math.random() < .5 ? -1 : 1) * (.12 + Math.random() * .08) : (Math.random() - .5) * .06);
 }
 async function point(who) {
   state = 'point';
@@ -295,7 +297,7 @@ function closeOverlay(o) { o.classList.remove('open'); o.setAttribute('aria-hidd
 function newGame() {
   you = 0; them = 0; hits = 0; wonPoint = false; ball = null; state = 'hello'; ringOn = 0; flight = SLOWEST;
   me = me || { X: 0, Y: C.REST, tx: 0, ty: C.REST, px: 0, py: 0, sw: 0, on: 9, lx: 0, ly: C.REST, fw: 9, rot: 0, near: 0, side: 0, dir: 1, amp: 1, lean: 0, stop: 0, hx: 0, hy: 0, ballX: 0, ballY: C.REST };
-  cpu = { X: 0, Y: C.CY, speed: .85 * U, wait: 0, err: 0, fw: 9, rot: 0, near: 0, side: 0, dir: 1, amp: .9 };
+  cpu = { X: 0, Y: C.CY, speed: .87 * U, wait: 0, err: 0, fw: 9, rot: 0, near: 0, side: 0, dir: 1, amp: .9 };
   if (numYou) { numYou.textContent = '0'; numThem.textContent = '0'; }
   $('tasks').dataset.s = ''; setTasks();
 }
