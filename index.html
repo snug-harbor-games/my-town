@@ -801,7 +801,13 @@
   .og-tabs { display: flex; gap: 8px; } .og-tabs .op-btn { min-height: 44px; padding: 0 16px; } .og-tabs .op-btn[aria-selected="false"] { background: #fff; color: #2f6ea8; box-shadow: 0 4px 0 #c5dcef; }
   .og-page { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 24px 26px; } .og-page[hidden] { display: none; }
   .og-page h3 { margin: 0; font-size: 18px; line-height: 1.3; } .og-page ul { margin: 6px 0 0; padding-left: 20px; } .og-page li { margin: 4px 0; } .og-page p { margin: 4px 0 0; }
-  .og-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; } .og-grid > div { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: start; } .og-grid img { width: 52px; height: 52px; object-fit: contain; }
+  .og-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; } .og-grid > div { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: start; }
+  /* each subject's picture: a white circle with a thin ring in its own color, like the Waste and Recycling Center's logo (Mac, Dec 28, 2026) */
+  .og-c { box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--c); background: #fff; overflow: hidden; }
+  .og-grid .og-c img { flex: none; width: var(--z, 62%); height: var(--z, 62%); object-fit: contain; transform: translateY(var(--y, 0)); }
+  .og-grades { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; } .og-grades button { min-height: 40px; padding: 0 14px; border: 2px solid #c5dcef; border-radius: 20px; background: #fff; color: #2f6ea8; font: bold 14px Verdana, Geneva, sans-serif; cursor: pointer; }
+  .og-grades button[aria-selected="true"] { background: #eaf4fc; border-color: #4a9be0; color: #24507a; } .og-grades button:focus-visible { outline: 3px solid #ffe970; outline-offset: 2px; }
+  .og-std { margin-top: 8px !important; font-size: 14px; } .og-std b { color: #24507a; } .og-note { margin: 24px 0 0 !important; padding-top: 14px; border-top: 2px solid #eaf4fc; font-size: 14px; }
   .og-how { display: grid; gap: 18px; } .og-about { display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: start; } .og-about img { width: 100%; } .og-about p { margin: 0 0 12px; } .og-about h3 { margin-bottom: 8px; }
   @media (max-width: 640px) { .og-top { padding: 16px 16px 12px; } .og-top h2 { font-size: 22px; } .og-tabs { gap: 6px; } .og-tabs .op-btn { flex: auto; padding: 4px 8px; font-size: 13px; } .og-page { padding: 16px 16px 22px; } .og-grid, .og-about { grid-template-columns: 1fr; } .og-about img { width: 150px; margin: auto; } }
   @media (max-height: 480px) { .og-top { padding-top: 12px; padding-bottom: 10px; } .og-top p { display: none; } .og-top h2 { margin-bottom: 10px; } #ogX { top: 8px; } }
@@ -831,14 +837,10 @@
   <dialog id="opGrown" aria-labelledby="ogT" contenteditable="false">
     <div class="og-top"><h2 id="ogT">For grown-ups</h2><p>My Town is a learning game for ages 4 to 10. Kids explore a town, try real jobs and help people.</p>
       <div class="og-tabs" role="tablist"><button class="op-btn" role="tab" aria-selected="true" aria-controls="ogLearn">What kids learn</button><button class="op-btn" role="tab" aria-selected="false" aria-controls="ogHow">How it works</button><button class="op-btn" role="tab" aria-selected="false" aria-controls="ogAbout">Snug Harbor</button></div></div>
-    <div class="og-page" id="ogLearn" role="tabpanel"><div class="og-grid">
-      <div><img data-logo="WASTE" alt=""><div><h3>Science</h3><ul><li>Test materials to see which one fits the job</li><li>Sort trash, recycling and compost</li><li>See how food scraps turn into soil</li></ul></div></div>
-      <div><img data-logo="SCHOOL" alt=""><div><h3>Engineering and coding</h3><ul><li>Ask, plan, create and test to solve a problem</li><li>Write code to drive a robot</li><li>Find the mistake in code and fix it</li></ul></div></div>
-      <div><img data-logo="VET" alt=""><div><h3>Health and the body</h3><ul><li>Learn what checkups, X-rays and scans show</li><li>Take care of sick and hurt pets</li><li>Notice how food and activity affect health</li></ul></div></div>
-      <div><img data-logo="CAFE" alt=""><div><h3>Careers and community</h3><ul><li>Try jobs like vet, baker, surgeon and engineer</li><li>Follow the steps of a job in order</li><li>See how each worker helps other people</li></ul></div></div>
-      <div><img data-logo="SCHOOL" alt=""><div><h3>Music and art</h3><ul><li>Copy notes, then play songs on piano, guitar and drums</li><li>Mix colors and paint a picture</li></ul></div></div>
-      <div><img data-logo="DEPT" alt=""><div><h3>Money and thinking ahead</h3><ul><li>Earn play money by helping, then choose how to spend it</li><li>Plan moves in games like Checkers and 4 in a Row</li></ul></div></div>
-    </div></div>
+    <div class="og-page" id="ogLearn" role="tabpanel">
+      <div class="og-grades" role="tablist" aria-label="Grade"><button role="tab" aria-selected="true" aria-controls="ogG0">All grades</button><button role="tab" aria-selected="false" aria-controls="ogG1">Pre-K</button><button role="tab" aria-selected="false" aria-controls="ogG2">Kindergarten</button><button role="tab" aria-selected="false" aria-controls="ogG3">1st grade</button><button role="tab" aria-selected="false" aria-controls="ogG4">2nd grade</button><button role="tab" aria-selected="false" aria-controls="ogG5">3rd grade</button></div>
+      <div id="ogG0" role="tabpanel"></div><div id="ogG1" role="tabpanel" hidden></div><div id="ogG2" role="tabpanel" hidden></div><div id="ogG3" role="tabpanel" hidden></div><div id="ogG4" role="tabpanel" hidden></div><div id="ogG5" role="tabpanel" hidden></div>
+    </div>
     <div class="og-page" id="ogHow" role="tabpanel" hidden><div class="og-how">
       <div><h3>Help with reading</h3><p>Tap the yellow speaker beside the words to hear them read aloud.</p></div>
       <div><h3>Kids choose where to go</h3><p>Every building has something different to do, and kids can visit them in any order.</p></div>
@@ -5300,11 +5302,82 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   $('opRow').style.setProperty('--t', bs.length * 9 + 's');
   wrap.inert = true; H.classList.add('op-ready');
   // For grown-ups
-  const grown = $('opGrown'), tabs = [...grown.querySelectorAll('[role="tab"]')];
-  const logos = { WASTE: WASTE_LOGO, SCHOOL: SCHOOL_LOGO, VET: VET_LOGO, CAFE: CAFE_LOGO, DEPT: DEPT_LOGO }; grown.querySelectorAll('[data-logo]').forEach(o => { o.src = logos[o.dataset.logo]; });
+  const grown = $('opGrown'), lists = [...grown.querySelectorAll('[role="tablist"]')];
+  // What kids learn: the subjects, then each grade with the Colorado standard it goes with (Mac, Dec 28, 2026).
+  // Subject: [name, ring color, picture, how big it is in its circle, bullets]. Pictures are ones already in the game.
+  const it = n => 'items/' + n + '.webp', AREAS = {
+    science: ['Science', '#2f8ca3', it('act-science'), '124%', ['Test materials to see which one fits the job', 'Use water, light and weight to find out why']],
+    engineering: ['Engineering', '#d3832f', it('act-engineer'), 0, ['Ask, plan, create and test to solve a problem', 'Fix a landfill so the water stays clean']],
+    coding: ['Coding', '#6b7a8c', it('act-robots'), '68%', ['Write code to drive a robot', 'Find the mistake in code and fix it']],
+    earth: ['Caring for Earth', '#46805f', WASTE_LOGO, 'logo', ['Sort trash, recycling and compost', 'See how food scraps turn into soil']],
+    health: ['Health and the body', '#2f9e63', it('act-checkup'), '152%', ['Check a heartbeat, temperature and ears', 'Learn what X-rays and scans show']],
+    food: ['Food and health', '#d6343a', it('food-apple'), 0, ['Try different meals, fruits and vegetables', 'See how food and activity change the health meter']],
+    animals: ['Caring for animals', '#5fae7a', VET_LOGO, 0, ['Give pets food, water and a bath', 'Learn what each pet needs']],
+    careers: ['Careers and community', '#d3832f', document.querySelector('#tbJobsBtn img').src, '128%;--y:-14%', ['Try jobs like vet, baker, surgeon and engineer', 'See how each worker helps other people']],
+    money: ['Money', '#468a5e', document.querySelector('#tbCard img').src, '68%', ['Earn play money by helping', 'Choose what to spend it on']],
+    music: ['Music', '#9a48b0', it('act-drums'), '86%', ['Listen to notes and play them back', 'Play songs on piano, guitar and drums']],
+    art: ['Art', '#e0457b', it('act-art'), '68%', ['Mix colors to make new ones', 'Paint and frame a picture']],
+    games: ['Thinking ahead', '#c85c50', 'checkers/art/red-king.webp', 0, ['Plan moves in Checkers and 4 in a Row', 'Take turns and follow the rules of a game']],
+  };
+  // Each grade: [subject, what kids do in the game, the standard and its expectation number, what it says in plain words, the Essential Skill].
+  // Read from the Colorado Academic Standards (science 2020, social studies, music and visual arts 2022, computer science 2024, health and physical education 2020). Only list what is really in the game.
+  const GRADES = [null, [
+    ['science', 'Pour water, shine a light and press a pillow to see what happens.', 'Physical Science 2', 'Notice cause and effect with simple experiments.', 'Critical Thinking'],
+    ['animals', 'Give pets the food and water they need.', 'Life Science 2', 'Name what living things need, such as food and water.', 'Social Awareness'],
+    ['food', 'Find out which foods help the health meter.', 'Health: Physical and Personal Wellness 1', 'Tell healthy foods from unhealthy foods.', 'Self-Management'],
+    ['health', 'Wash hands with soap before helping a patient.', 'Health: Physical and Personal Wellness 2', 'Build clean and healthy habits.', 'Self-Management'],
+    ['money', 'Earn play money for a job and use it in a store.', 'Personal Financial Literacy 1', 'Know what money is, how people get it and how they use it.', 'Self-Awareness'],
+    ['careers', 'Meet the people who work around town.', 'Civics 1', 'Understand being part of a community.', 'Career Awareness'],
+    ['music', 'Hear how a piano, a guitar and drums sound different.', 'Music: Theory of Music 2', 'Recognize many sounds and where they come from.', 'Creativity and Innovation'],
+    ['art', 'Paint a picture any way you like and stop when it feels done.', 'Visual Arts: Invent and Discover to Create 1', 'Make art at your own pace.', 'Creativity and Innovation'],
+  ], [
+    ['science', 'Flick a basketball gently, then harder, and see how far it goes.', 'Physical Science 1', 'Compare how strong and weak pushes change the way things move.', 'Critical Thinking'],
+    ['earth', 'Sort recycling, make compost and help keep the water clean.', 'Earth and Space Science 2', 'Share ways to help the land, water and air.', 'Civic Engagement'],
+    ['animals', 'Feed and care for cats and dogs.', 'Life Science 1', 'Learn that animals need food to live and grow.', 'Social Awareness'],
+    ['coding', 'Drive a robot to the flag, one step at a time.', 'Computer Science: Computational Thinking 1', 'Follow step-by-step instructions to finish a task.', 'Perseverance and Resilience'],
+    ['food', 'Try different foods and watch the health meter.', 'Health: Physical and Personal Wellness 1', 'Learn why it helps to eat many kinds of food.', 'Self-Management'],
+    ['health', 'Use soap, scrub and rinse before an operation.', 'Health: Physical and Personal Wellness 2', 'Learn how washing hands keeps people healthy.', 'Self-Management'],
+    ['careers', 'Pack food for families who need it.', 'Civics 1', 'See how people take part in their community, such as by volunteering.', 'Civic Engagement'],
+    ['money', 'Decide what to buy with the money you earned.', 'Personal Financial Literacy 1', 'Describe choices people make with money they earn.', 'Self-Advocacy and Initiative'],
+    ['music', 'Play a short song on the piano, guitar or drums.', 'Music: Expression of Music 2', 'Perform simple songs with the right notes and rhythm.', 'Perseverance and Resilience'],
+    ['art', 'Mix paints, use a brush and clean it after.', 'Visual Arts: Invent and Discover to Create 1', 'Explore art tools and materials and use them with care.', 'Creativity and Innovation'],
+  ], [
+    ['science', 'Shine a flashlight at different window materials.', 'Physical Science 1', 'Test what happens when different materials are in the path of light.', 'Critical Thinking'],
+    ['engineering', 'Solve a landfill problem in four steps: Ask, Plan, Create and Test.', 'Computer Science: Computational Thinking 2', 'Break a big problem into smaller parts.', 'Critical Thinking'],
+    ['coding', 'Write code for a robot, then find the wrong step and fix it.', 'Computer Science: Computational Thinking 1', 'Create a set of steps, then find and fix errors in it.', 'Perseverance and Resilience'],
+    ['health', "Help a doctor check a patient's heart, temperature and ears.", 'Health: Social and Emotional Wellness 2', 'Know trusted adults who help people stay healthy, such as doctors.', 'Social Awareness'],
+    ['food', 'Eat both fruits and vegetables to help the health meter.', 'Health: Physical and Personal Wellness 1', 'Name healthy foods from different food groups.', 'Self-Management'],
+    ['careers', 'Try many jobs and get paid for each one.', 'Economics 1', 'Understand that people work in different jobs to earn money.', 'Career Awareness'],
+    ['money', 'Earn money, then spend it or save it for later.', 'Personal Financial Literacy 1', 'Plan how to spend, share and save money.', 'Self-Advocacy and Initiative'],
+    ['music', 'Listen to a pattern of notes and copy it.', 'Music: Theory of Music 1', 'Identify and play simple melody and rhythm patterns.', 'Perseverance and Resilience'],
+    ['art', 'Paint in order: mix, paint, clean the brush and frame.', 'Visual Arts: Invent and Discover to Create 1', 'Describe the steps used to make art.', 'Creativity and Innovation'],
+  ], [
+    ['science', 'Test three materials to find the best one for an umbrella, a pillow and more.', 'Physical Science 1', 'Test materials to find which has the best properties for a job.', 'Critical Thinking'],
+    ['coding', "Plan a robot's whole path, then run the code.", 'Computer Science: Computer Programming 1', 'Create programs with steps in order to solve a problem.', 'Critical Thinking'],
+    ['careers', 'Recycle, fix the landfill and share food with families.', 'Civics 1', 'Look at how ideas and actions can improve a community.', 'Civic Engagement'],
+    ['money', 'Compare prices and choose what is worth buying.', 'Personal Financial Literacy 1', 'Think about costs and benefits before spending.', 'Self-Advocacy and Initiative'],
+    ['food', 'Choose meals and snacks that raise the health meter.', 'Health: Physical and Personal Wellness 1', 'Identify eating habits that help you stay healthy.', 'Self-Management'],
+    ['music', 'Copy longer patterns, then play them in a song.', 'Music: Expression of Music 1', 'Perform music with rhythm and melody patterns you learned.', 'Perseverance and Resilience'],
+    ['art', 'Choose a picture, mix your colors and frame the finished painting.', 'Visual Arts: Invent and Discover to Create 1', 'Plan and create finished works of art.', 'Creativity and Innovation'],
+  ], [
+    ['science', 'Watch where the ball is going in Table Tennis and get there first.', 'Physical Science 1', 'Use patterns of motion to predict where something will move.', 'Critical Thinking'],
+    ['engineering', 'Find out why plants near the landfill are dying and test a way to help.', 'Life Science 5', 'Judge a solution to a problem caused by a change in the environment.', 'Critical Thinking'],
+    ['coding', 'Fix code that has a wrong step and look for a better path.', 'Computer Science: Computational Thinking 1', 'Improve the steps used to finish a task.', 'Adaptability and Flexibility'],
+    ['health', 'Look at X-rays and scans to see inside the body.', 'Physical Education: Physical and Personal Wellness 2', 'Understand that the body has bones, organs and other parts.', 'Critical Thinking'],
+    ['food', 'Balance meals, fruits, vegetables and treats.', 'Health: Physical and Personal Wellness 1', 'Make good food choices and eat treats in moderation.', 'Self-Management'],
+    ['careers', 'Cook for customers at the Restaurant and shop at the Department Store.', 'Economics 1', 'Explain how the people who make things and the people who buy them need each other.', 'Career Awareness'],
+    ['money', 'Save up from a few jobs to buy something bigger.', 'Personal Financial Literacy 1', 'Make a plan to reach a money goal.', 'Perseverance and Resilience'],
+    ['music', 'Play harder songs and keep them on the beat.', 'Music: Expression of Music 1', 'Perform music with rhythm and melody patterns you learned.', 'Perseverance and Resilience'],
+    ['art', 'Decide when your painting is finished.', 'Visual Arts: Invent and Discover to Create 1', 'Plan and make art, and decide when it is done.', 'Creativity and Innovation'],
+  ]];
+  const circle = k => { const [, c, src, z] = AREAS[k]; return z === 'logo' ? `<span class="og-c" style="--z:100%;border:none"><img src="${src}" alt=""></span>` : `<span class="og-c" style="--c:${c}${z ? ';--z:' + z : ''}"><img src="${src}" alt=""></span>`; };
+  $('ogG0').innerHTML = `<div class="og-grid">${Object.keys(AREAS).map(k => `<div>${circle(k)}<div><h3>${AREAS[k][0]}</h3><ul>${AREAS[k][4].map(l => `<li>${l}</li>`).join('')}</ul></div></div>`).join('')}</div>`;
+  GRADES.forEach((g, n) => { if (g) $('ogG' + n).innerHTML = `<div class="og-grid">${g.map(([k, does, std, says, skill]) => `<div>${circle(k)}<div><h3>${AREAS[k][0]}</h3><p>${does}</p><p class="og-std"><b>${std.replace(/ (\d)$/, '\u00a0$1')}</b><br>${says}</p><p class="og-std"><b>Essential Skill:</b> ${skill}</p></div></div>`).join('')}</div>
+    <p class="og-note">The blue names are from the Colorado Academic Standards, put into plain words. The number is the grade level expectation. Essential Skills are from the Colorado Essential Skills. My Town gives kids practice with these ideas. It does not teach a whole standard, and the state has not reviewed it.</p>`; });
   $('opInfo').onclick = () => { stopShow(); tbReadStop(); beep([[440, 0, .1], [660, .07, .15]]); grown.showModal(); };
   $('ogX').onclick = () => grown.close(); grown.onclick = e => { if (e.target === grown) grown.close(); };
-  tabs.forEach(b => b.onclick = () => tabs.forEach(o => { o.setAttribute('aria-selected', o === b); const g = $(o.getAttribute('aria-controls')); g.hidden = o !== b; g.scrollTop = 0; }));
+  lists.forEach(l => { const tabs = [...l.querySelectorAll('[role="tab"]')];
+    tabs.forEach(b => b.onclick = () => { tabs.forEach(o => { o.setAttribute('aria-selected', o === b); $(o.getAttribute('aria-controls')).hidden = o !== b; }); $(b.getAttribute('aria-controls')).closest('.og-page').scrollTop = 0; }); });
   // the hand taps the Read to me button, sound waves come out and the words light up; twice, then again a little later, until the player touches anything
   const say = $('opAbout'), words = [...say.querySelectorAll('span')]; let shows = [];
   const stopShow = () => { shows.forEach(clearTimeout); shows = []; tbGuideOff(); words.forEach(w => w.classList.remove('lit')); const b = say.querySelector('.tb-read'); if (b) b.classList.remove('wave'); };
