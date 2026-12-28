@@ -5026,7 +5026,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
         <div class="tu-map bk-town" inert style="background-image:url(${MAP_IMG})">${document.getElementById('map').outerHTML.replace(' id="map"', '').replace(' class="zoom"', '')}</div>
         <span class="bk-btn">${inner('#backMap')}</span><span class="tu-dring tu-jr"></span>${JMOUSE}</div>` },
     // a little Dress Up: a mouse puts a few outfits on the doll, in a random order (Mac, Dec 3, 2026)
-    { say: 'Time to get dressed!', go: true, run: dressDemo, pic: () => `<div class="tu-demo tu-dress"><div class="dr-stage"><span class="dr-floor"></span>${[0, 1, 2, 3, 4, 5].map(i => `<img class="dr-doll" data-i="${i}" src="items/tut-dress-${i}.webp" alt="">`).join('')}</div>
+    { say: 'Time to get dressed!', go: true, run: dressDemo, pic: () => `<div class="tu-demo tu-dress"><div class="dr-stage"><span class="dr-floor"></span>${[0, 1, 2, 3, 4, 5].map(i => `<img class="dr-doll" data-i="${i}" src="items/tut-dress-${i}.webp?v=1228" alt="">`).join('')}</div>
         <div class="dr-tray"><div class="dr-tabs">${DRESS_TABS.map((t, i) => `<b${i === 1 ? ' class="on"' : ''}>${t}</b>`).join('')}</div><div class="dr-grid">${[0, 1, 2, 3, 4, 5].map(i => `<i data-i="${i}"><img src="items/tut-dress-t${i}.webp" alt=""><span class="dr-dots">${DRESS_DOTS[i].map(c => `<u style="background:${c}"></u>`).join('')}</span></i>`).join('')}</div></div><span class="tu-dring tu-jr"></span>${JMOUSE}</div>` },
   ];
   // Game rule (Mac, Dec 17, 2026): the toolbar cards go in the toolbar's order, left to right. Each card belongs to its lit button (tb)
