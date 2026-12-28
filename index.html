@@ -750,17 +750,22 @@
 })();</script>
 <style>
   #opening { display: none; }
-  html.opening #opening { display: flex; position: fixed; inset: 0; z-index: 300; overflow: hidden; flex-direction: column; align-items: center; justify-content: flex-start; gap: clamp(22px, 6.5vh, 64px); padding: 8vh 20px 0;
+  html.opening #opening { display: flex; position: fixed; inset: 0; z-index: 300; overflow: hidden; flex-direction: column; align-items: center; justify-content: flex-start; gap: clamp(10px, 2.8vh, 28px); padding: max(5.5vh, 12px) 20px 0;
     font-family: Verdana, Geneva, sans-serif; background: linear-gradient(#8ec8f2, #c9e6fa 62%); }
   html.opening, html.opening body { background: #a9d3f5; }
   /* only the opening screen: nothing of the town shows until you tap Play */
-  html.opening body > *:not(#opening) { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+  html.opening body > *:not(#opening):not(.tb-hand) { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
   /* the street: the town's own buildings (BLDG_IMG) side by side, slowly passing by, in the map's grass, sidewalk and road colors */
-  #opening h1, #opPlay, #opLoad { z-index: 3; }
-  .op-land { position: absolute; left: 0; right: 0; bottom: 0; height: 27vh; background: linear-gradient(#9dc56d 0 26%, #e9e4d6 26% 40%, #d3cdbc 40% 42.5%, #9e9ea0 42.5%); }
-  .op-land::after { content: ''; position: absolute; left: 0; right: 0; top: 69%; height: 3.5%; background: repeating-linear-gradient(90deg, #fff 0 7vh, transparent 7vh 13vh); opacity: .85; }
-  #opRow { position: absolute; left: 0; bottom: 18vh; display: flex; align-items: flex-end; width: max-content; will-change: transform; animation: opStreet var(--t, 90s) linear infinite; }
-  #opRow img { display: block; flex: none; margin-right: 5vh; height: calc(var(--h) * min(1vh, 1.7vw)); width: auto; animation: opRise .7s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: calc(var(--n) * 90ms); transform-origin: 50% 100%; }
+  html.opening .tb-hand { z-index: 302; }
+  #opening h1, #opPlay, #opLoad, #opAbout { position: relative; z-index: 3; }
+  /* the buildings stand on the grass, just above the sidewalk; the grass reaches up behind their corners, so nothing floats (Mac, Dec 28, 2026) */
+  .op-land { position: absolute; left: 0; right: 0; bottom: 0; height: 31vh; background: linear-gradient(#9dc56d 0 53%, #e9e4d6 53% 66%, #d3cdbc 66% 68%, #9e9ea0 68%); }
+  .op-land::after { content: ''; position: absolute; left: 0; right: 0; top: 82.5%; height: 3%; background: repeating-linear-gradient(90deg, #fff 0 7vh, transparent 7vh 13vh); opacity: .85; }
+  #opRow { position: absolute; left: 0; bottom: 15.9vh; display: flex; align-items: flex-end; width: max-content; will-change: transform; animation: opStreet var(--t, 90s) linear infinite; }
+  .op-b { position: relative; flex: none; margin-right: 5vh; animation: opRise .7s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: calc(var(--n) * 90ms); transform-origin: 50% 100%; }
+  .op-b img { display: block; position: relative; height: calc(var(--h) * min(1vh, 1.7vw)); width: auto; }
+  .op-b .op-sh { position: absolute; left: 0; top: 0; width: 106%; height: 108%; max-width: none; opacity: .6; }   /* the map's own shadow, hugging the building's base */
+  .op-b i { position: absolute; bottom: -1.5vh; background: #d2d6d7; }   /* the path from the door to the sidewalk */
   @keyframes opStreet { to { transform: translateX(-50%); } }
   @keyframes opRise { from { transform: scaleY(0); } }
   .op-cloud { position: absolute; left: 0; width: 24vmin; opacity: .9; animation: opCloud 80s linear infinite; } .op-cloud svg { display: block; width: 100%; }
@@ -770,12 +775,36 @@
   #opening h1 i::before { content: attr(data-l); position: absolute; left: 0; top: 0; z-index: -1; color: #fff; text-shadow: 0.100em 0.000em 0 #fff, 0.097em 0.026em 0 #fff, 0.087em 0.050em 0 #fff, 0.071em 0.071em 0 #fff, 0.050em 0.087em 0 #fff, 0.026em 0.097em 0 #fff, 0.000em 0.100em 0 #fff, -0.026em 0.097em 0 #fff, -0.050em 0.087em 0 #fff, -0.071em 0.071em 0 #fff, -0.087em 0.050em 0 #fff, -0.097em 0.026em 0 #fff, -0.100em 0.000em 0 #fff, -0.097em -0.026em 0 #fff, -0.087em -0.050em 0 #fff, -0.071em -0.071em 0 #fff, -0.050em -0.087em 0 #fff, -0.026em -0.097em 0 #fff, -0.000em -0.100em 0 #fff, 0.026em -0.097em 0 #fff, 0.050em -0.087em 0 #fff, 0.071em -0.071em 0 #fff, 0.087em -0.050em 0 #fff, 0.097em -0.026em 0 #fff, 0 .17em .04em rgba(74, 59, 92, .2); }   /* one soft round white edge */
   #opening h1 b { display: inline-block; width: .38em; }
   @keyframes opLetter { from { opacity: 0; transform: translateY(-60%) scale(.6); } }
-  #opPlay, #opLoad { min-height: clamp(62px, 11vmin, 84px); }
+  #opPlay, #opLoad { min-height: clamp(54px, 10vmin, 84px); }
   #opPlay { display: none; align-items: center; gap: .45em; border: none; cursor: pointer; border-radius: var(--br, 10px); padding: 0 1.5em 0 1.3em; color: #fff; font: bold clamp(26px, 5vmin, 40px) Verdana, Geneva, sans-serif;
     background: var(--shine), #5fae7a; box-shadow: 0 6px 0 #468a5e, 0 12px 22px rgba(74, 59, 92, .22); -webkit-tap-highlight-color: transparent; transition: transform .12s, box-shadow .12s, filter .2s; animation: opPop .5s cubic-bezier(.3, 1.6, .5, 1); }
   #opPlay svg { width: .85em; height: .85em; display: block; }
   #opPlay:hover { filter: brightness(1.05); } #opPlay:active { transform: translateY(5px); box-shadow: 0 1px 0 #468a5e; }
-  #opPlay:focus-visible { outline: 4px solid #4a3b5c; outline-offset: 5px; }
+  #opPlay:focus-visible { outline: 4px solid #ffe970; outline-offset: 4px; }   /* only for someone using the Tab key */
+  /* what the game is, with its Read to me button: the hand taps it, sound waves come out and the words light up one by one */
+  #opAbout { margin: 0; text-align: center; color: #3d3354; font-weight: bold; font-size: clamp(16px, 3.2vmin, 28px); line-height: 1.35; }
+  #opAbout p { margin: 0; } #opAbout p + p { margin-top: .25em; font-size: .8em; }
+  #opAbout span { border-radius: .2em; transition: background .15s, box-shadow .15s; } #opAbout span.lit { background: #ffe970; box-shadow: 0 0 0 .12em #ffe970; }
+  #opAbout .tb-read::before { content: ''; position: absolute; inset: 0; border-radius: 50%; opacity: 0; pointer-events: none; }
+  #opAbout .tb-read.wave::before, #opAbout .tb-read.on::before { animation: opWave .8s ease-out infinite; }
+  #opAbout .tb-read.wave { transform: translateY(1.5px); }
+  @keyframes opWave { from { opacity: .95; box-shadow: 0 0 0 0 #fdb927; } to { opacity: 0; box-shadow: 0 0 0 .8em #fdb927; } }
+  /* For grown-ups: a small button in the corner and its page */
+  .op-btn { border: none; cursor: pointer; border-radius: var(--br, 10px); color: #fff; font: bold 16px Verdana, Geneva, sans-serif; background: var(--shine), #4a9be0; box-shadow: 0 4px 0 #3479b8; -webkit-tap-highlight-color: transparent; }
+  .op-btn:hover { filter: brightness(1.05); } .op-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #3479b8; } .op-btn:focus-visible { outline: 3px solid #ffe970; outline-offset: 3px; }
+  #opInfo { position: absolute; z-index: 4; right: max(16px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top)); min-height: 44px; padding: 0 18px; }
+  @media (max-width: 600px) { html.opening #opening { padding-top: max(76px, 11vh); } }
+  #opGrown { box-sizing: border-box; width: min(860px, calc(100vw - 24px)); height: min(680px, calc(100dvh - 24px)); max-width: none; max-height: none; margin: auto; padding: 0; border: none; border-radius: 20px; overflow: hidden; background: #fff; color: #3d3354; font: 16px/1.5 Verdana, Geneva, sans-serif; box-shadow: 0 18px 50px rgba(74, 59, 92, .35); }
+  #opGrown[open] { display: flex; flex-direction: column; } #opGrown::backdrop { background: rgba(74, 59, 92, .45); }
+  .og-top { flex: none; padding: 20px 24px 14px; background: #eaf4fc; } .og-top h2 { margin: 0 56px 4px 0; font-size: 26px; line-height: 1.2; } .og-top p { margin: 0 56px 14px 0; }
+  #ogX { position: absolute; right: 16px; top: 16px; width: 44px; height: 44px; padding: 0; } #ogX svg { display: block; width: 20px; margin: auto; }
+  .og-tabs { display: flex; gap: 8px; } .og-tabs .op-btn { min-height: 44px; padding: 0 16px; } .og-tabs .op-btn[aria-selected="false"] { background: #fff; color: #2f6ea8; box-shadow: 0 4px 0 #c5dcef; }
+  .og-page { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 24px 26px; } .og-page[hidden] { display: none; }
+  .og-page h3 { margin: 0; font-size: 18px; line-height: 1.3; } .og-page ul { margin: 6px 0 0; padding-left: 20px; } .og-page li { margin: 4px 0; } .og-page p { margin: 4px 0 0; }
+  .og-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; } .og-grid > div { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: start; } .og-grid img { width: 52px; height: 52px; object-fit: contain; }
+  .og-how { display: grid; gap: 18px; } .og-about { display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: start; } .og-about img { width: 100%; } .og-about p { margin: 0 0 12px; } .og-about h3 { margin-bottom: 8px; }
+  @media (max-width: 640px) { .og-top { padding: 16px 16px 12px; } .og-top h2 { font-size: 22px; } .og-tabs { gap: 6px; } .og-tabs .op-btn { flex: auto; padding: 4px 8px; font-size: 13px; } .og-page { padding: 16px 16px 22px; } .og-grid, .og-about { grid-template-columns: 1fr; } .og-about img { width: 150px; margin: auto; } }
+  @media (max-height: 480px) { .og-top { padding-top: 12px; padding-bottom: 10px; } .og-top p { display: none; } .og-top h2 { margin-bottom: 10px; } #ogX { top: 8px; } }
   @keyframes opPop { from { transform: scale(.5); opacity: 0; } }
   html.op-ready #opPlay { display: inline-flex; } html.op-ready #opLoad { display: none; }
   #opLoad { display: flex; align-items: center; gap: 14px; }   /* while the town downloads: three soft dots where Play will be */
@@ -784,7 +813,7 @@
   #opLogo { position: absolute; z-index: 3; left: max(16px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); width: clamp(78px, 14vmin, 128px); height: auto; filter: drop-shadow(0 2px 2px rgba(74, 59, 92, .25)); }
   #opVeil { position: fixed; inset: 0; z-index: 301; background: #fff; opacity: 0; pointer-events: none; transition: opacity .35s ease; } #opVeil.on { opacity: 1; }
   html.opening #opVeil { visibility: visible !important; } html.opening #opVeil.on { opacity: 1 !important; }
-  @media (prefers-reduced-motion: reduce) { #opRow, #opRow img, .op-cloud, #opening h1 i, #opPlay, #opLoad i { animation: none; } .op-cloud { left: 12vw; } .op-cloud + .op-cloud { left: 70vw; } }
+  @media (prefers-reduced-motion: reduce) { #opRow, .op-b, .op-cloud, #opening h1 i, #opPlay, #opLoad i { animation: none; } .op-cloud { left: 12vw; } .op-cloud + .op-cloud { left: 70vw; } }
 </style>
 </head>
 <body>
@@ -794,8 +823,38 @@
 <div class="op-land"></div>
 <div id="opRow" aria-hidden="true"></div>
   <h1 aria-label="My Town"><i data-l="M" style="--c:#e0457b;--e:#b8336a;--n:0">M</i><i data-l="y" style="--c:#ffc94d;--e:#d9a531;--n:1">y</i><b></b><i data-l="T" style="--c:#4a9be0;--e:#3479b8;--n:2">T</i><i data-l="o" style="--c:#5fae7a;--e:#468a5e;--n:3">o</i><i data-l="w" style="--c:#e0457b;--e:#b8336a;--n:4">w</i><i data-l="n" style="--c:#ffc94d;--e:#d9a531;--n:5">n</i></h1>
+  <div id="opAbout"><p><span>Learn, </span><span>play </span><span>and </span><span>help </span><span>out </span><span>around </span><span>town!</span></p><p>Ages 4 to 10</p></div>
   <div id="opLoad" role="status" aria-label="Getting the town ready"><i></i><i></i><i></i></div>
   <button id="opPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>Play</button>
+  <button id="opInfo" class="op-btn">For grown-ups</button>
+  <!-- For grown-ups (Mac, Dec 28, 2026): what kids learn, how it works, who Snug Harbor is. contenteditable="false" only keeps the Read to me buttons off this page: it is for adults. -->
+  <dialog id="opGrown" aria-labelledby="ogT" contenteditable="false">
+    <div class="og-top"><h2 id="ogT">For grown-ups</h2><p>My Town is a learning game for ages 4 to 10. Kids explore a town, try real jobs and help people.</p>
+      <div class="og-tabs" role="tablist"><button class="op-btn" role="tab" aria-selected="true" aria-controls="ogLearn">What kids learn</button><button class="op-btn" role="tab" aria-selected="false" aria-controls="ogHow">How it works</button><button class="op-btn" role="tab" aria-selected="false" aria-controls="ogAbout">Snug Harbor</button></div></div>
+    <div class="og-page" id="ogLearn" role="tabpanel"><div class="og-grid">
+      <div><img data-logo="WASTE" alt=""><div><h3>Science</h3><ul><li>Test materials to see which one fits the job</li><li>Sort trash, recycling and compost</li><li>See how food scraps turn into soil</li></ul></div></div>
+      <div><img data-logo="SCHOOL" alt=""><div><h3>Engineering and coding</h3><ul><li>Ask, plan, create and test to solve a problem</li><li>Write code to drive a robot</li><li>Find the mistake in code and fix it</li></ul></div></div>
+      <div><img data-logo="VET" alt=""><div><h3>Health and the body</h3><ul><li>Learn what checkups, X-rays and scans show</li><li>Take care of sick and hurt pets</li><li>Notice how food and activity affect health</li></ul></div></div>
+      <div><img data-logo="CAFE" alt=""><div><h3>Careers and community</h3><ul><li>Try jobs like vet, baker, surgeon and engineer</li><li>Follow the steps of a job in order</li><li>See how each worker helps other people</li></ul></div></div>
+      <div><img data-logo="SCHOOL" alt=""><div><h3>Music and art</h3><ul><li>Copy notes, then play songs on piano, guitar and drums</li><li>Mix colors and paint a picture</li></ul></div></div>
+      <div><img data-logo="DEPT" alt=""><div><h3>Money and thinking ahead</h3><ul><li>Earn play money by helping, then choose how to spend it</li><li>Plan moves in games like Checkers and 4 in a Row</li></ul></div></div>
+    </div></div>
+    <div class="og-page" id="ogHow" role="tabpanel" hidden><div class="og-how">
+      <div><h3>Help with reading</h3><p>Tap the yellow speaker beside the words to hear them read aloud.</p></div>
+      <div><h3>Kids choose where to go</h3><p>Every building has something different to do, and kids can visit them in any order.</p></div>
+      <div><h3>One step at a time</h3><p>Each job is split into small steps. If a child gets stuck, a white hand often shows what to do.</p></div>
+      <div><h3>Play money only</h3><p>Nothing in the game costs real money. There are no ads and no sign-up.</p></div>
+      <div><h3>Progress stays on your device</h3><p>The game saves in the browser you play in. Clearing the browser's data erases it.</p></div>
+      <div><h3>Talk about it after</h3><ul><li>What job did you do today?</li><li>Who did it help?</li><li>What was the first step? What came next?</li></ul></div>
+    </div></div>
+    <div class="og-page" id="ogAbout" role="tabpanel" hidden><div class="og-about"><img src="items/logo-snug-harbor.webp" alt="Snug Harbor"><div>
+      <h3>About Snug Harbor</h3>
+      <p>Snug Harbor makes educational games for homeschooled kids and for learning after school.</p>
+      <p>Our games let kids learn by doing. They run the experiment, bake the bread and fix the robot's code themselves.</p>
+      <p>A snug harbor is a safe, calm place for a boat to stop between trips. We want our games to feel that way too: calm, kind and easy to come back to.</p>
+    </div></div></div>
+    <button id="ogX" class="op-btn" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4 L16 16 M16 4 L4 16" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
+  </dialog>
   <img id="opLogo" src="items/logo-snug-harbor.webp" alt="Snug Harbor">
 </div>
 <div id="opVeil" aria-hidden="true"></div>
@@ -3382,7 +3441,9 @@ function contactShadow(src, done) {
   };
   img.src = src;
 }
-document.querySelectorAll('.bshadow').forEach(el => contactShadow(BLDG_IMG[el.dataset.src].src, url => el.setAttribute('href', url)));
+const BSHADOW = {};
+document.querySelectorAll('.bshadow').forEach(el => contactShadow(BLDG_IMG[el.dataset.src].src, url => {
+  el.setAttribute('href', url); BSHADOW[el.dataset.src] = url; document.querySelectorAll(`.op-sh[data-src="${el.dataset.src}"]`).forEach(o => { o.src = url; }); }));   // the opening screen's street wears the same shadows
 
 // ---------- Moving things ----------
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -5213,17 +5274,40 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   const play = $('opPlay'), veil = $('opVeil'), wrap = $('wrap'); let gone = false;
   const close = () => { H.classList.remove('opening', 'op-ready'); $('opRow').innerHTML = ''; wrap.inert = false; dispatchEvent(new Event('resize')); dispatchEvent(new Event('townopen')); };
   // the street, twice over so it never runs out; each building keeps its size next to the others from the map
-  const bs = PLACES.filter(p => BLDG_IMG[p.id]).map(p => ({ src: BLDG_IMG[p.id].src, h: p.w * (BLDG_IMG[p.id].scale || 1) * BLDG_IMG[p.id].aspect }));
+  const bs = PLACES.filter(p => BLDG_IMG[p.id]).map(p => {
+    const pic = BLDG_IMG[p.id], w = p.w * (pic.scale || 1), left = p.x + (p.w - w) / 2, d = p.drive && p.drive(0).match(/^M([\d.]+),\S+ L([\d.]+),/), at = v => (v - left) / w * 100;   // the path is as wide as on the map
+    const [a, b] = d ? [at(+d[1]), at(+d[2])].sort((m, n) => m - n) : [pic.door * 100 - 2000 / w, pic.door * 100 + 2000 / w];
+    return { id: p.id, src: pic.src, h: w * pic.aspect, path: [a, b - a, (p.up || 8) / (w * pic.aspect) * 100] };
+  });
   const tall = Math.max(...bs.map(b => b.h));
-  $('opRow').innerHTML = [0, 1].map(() => bs.map((b, n) => `<img src="${b.src}" alt="" style="--h:${(16 + 18 * b.h / tall).toFixed(1)};--n:${n}">`).join('')).join('');
+  $('opRow').innerHTML = [0, 1].map(() => bs.map((b, n) => `<div class="op-b" style="--h:${(16 + 18 * b.h / tall).toFixed(1)};--n:${n}"><i style="left:${b.path[0].toFixed(1)}%;width:${b.path[1].toFixed(1)}%;height:calc(1.5vh + ${b.path[2].toFixed(1)}%)"></i><img class="op-sh" data-src="${b.id}" ${BSHADOW[b.id] ? `src="${BSHADOW[b.id]}"` : ''} alt=""><img src="${b.src}" alt=""></div>`).join('')).join('');
   $('opRow').style.setProperty('--t', bs.length * 9 + 's');
-  wrap.inert = true; H.classList.add('op-ready'); play.focus({ preventScroll: true });
+  wrap.inert = true; H.classList.add('op-ready');
+  // For grown-ups
+  const grown = $('opGrown'), tabs = [...grown.querySelectorAll('[role="tab"]')];
+  const logos = { WASTE: WASTE_LOGO, SCHOOL: SCHOOL_LOGO, VET: VET_LOGO, CAFE: CAFE_LOGO, DEPT: DEPT_LOGO }; grown.querySelectorAll('[data-logo]').forEach(o => { o.src = logos[o.dataset.logo]; });
+  $('opInfo').onclick = () => { stopShow(); tbReadStop(); beep([[440, 0, .1], [660, .07, .15]]); grown.showModal(); };
+  $('ogX').onclick = () => grown.close(); grown.onclick = e => { if (e.target === grown) grown.close(); };
+  tabs.forEach(b => b.onclick = () => tabs.forEach(o => { o.setAttribute('aria-selected', o === b); const g = $(o.getAttribute('aria-controls')); g.hidden = o !== b; g.scrollTop = 0; }));
+  // the hand taps the Read to me button, sound waves come out and the words light up; twice, then again a little later, until the player touches anything
+  const say = $('opAbout'), words = [...say.querySelectorAll('span')]; let shows = [];
+  const stopShow = () => { shows.forEach(clearTimeout); shows = []; tbGuideOff(); words.forEach(w => w.classList.remove('lit')); const b = say.querySelector('.tb-read'); if (b) b.classList.remove('wave'); };
+  const after = (f, ms) => shows.push(setTimeout(f, ms));
+  const show = n => {
+    const b = say.querySelector('.tb-read'); if (gone || grown.open || !b) return;
+    tbGuide(() => ({ k: 'opSay', from: b }), { times: 1 });
+    after(() => b.classList.add('wave'), 300); words.forEach((w, i) => { after(() => w.classList.add('lit'), 500 + i * 260); after(() => w.classList.remove('lit'), 760 + i * 260); });
+    after(() => b.classList.remove('wave'), 600 + words.length * 260); if (n > 1) after(() => show(n - 1), n % 2 ? 9000 : 3600);
+  };
+  if (tbCanRead) after(() => show(6), 1800);
+  addEventListener('pointerdown', stopShow, true);
+  addEventListener('keydown', e => { if (e.key === 'Enter' && !gone && !grown.open && document.activeElement === document.body) play.click(); });
   play.onclick = () => {
-    if (gone) return; gone = true;
+    if (gone) return; gone = true; stopShow(); tbReadStop();
     beep([[523, 0, .14], [659, .1, .14], [784, .2, .14], [1047, .3, .3]]);
     veil.classList.add('on'); setTimeout(() => { close(); veil.classList.remove('on'); }, reduce ? 0 : 380);
   };
-  addEventListener('hashchange', () => { if (!gone && ROOMS[location.hash.slice(1)]) { gone = true; close(); } });   // a room opened by its address
+  addEventListener('hashchange', () => { if (!gone && ROOMS[location.hash.slice(1)]) { gone = true; stopShow(); if (grown.open) grown.close(); close(); } });   // a room opened by its address
 })();
 </script>
 <!-- the room glows: a bit more yellow and a 10% thicker outside line, so they show on beige and white (Mac, Dec 6, 2026) -->

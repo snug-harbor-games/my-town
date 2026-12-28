@@ -293,3 +293,6 @@ The piano (`school/school.html#piano`) is the model. Guitar and drums (Dec 22, 2
 
 ## Opening screen (Mac, Dec 28, 2026)
 - Its own screen in index.html (`#opening`): title, Play, the town's buildings passing by, and the small Snug Harbor logo (`items/logo-snug-harbor.webp`) at the bottom left. Never a pop-up, and the logo stays small. It shows once each time the website is opened, not when coming back from a game or room. New buildings join the street by themselves.
+- **Buildings on the street stand on the grass** just above the sidewalk, each with the map's own soft shadow and a path from its door to the sidewalk; the grass reaches up behind their corners. Nothing floats and nothing stands on the sidewalk (Mac, Dec 28, 2026).
+- **For grown-ups** (Mac, Dec 28, 2026): the small blue button at the top right opens a page with three tabs: What kids learn, How it works, Snug Harbor. When a new job or game teaches something new, add it to What kids learn; only list what is really in the game. The game is for ages 4 to 10.
+- **The read-aloud animation**: the white hand taps the yellow speaker, sound waves come out and the words light up one by one, until the player touches anything. Play has no outline unless someone uses the Tab key.
