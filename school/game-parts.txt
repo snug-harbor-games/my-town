@@ -322,7 +322,7 @@ function swipeHintOff() { if (swipeG) { swipeG.remove(); swipeG = null; cancelAn
 // Each time you help the scientist you do the next lab in the list, then it starts over. To add a lab: give it its steps and its start function.
 const LABS = [
   { id: 'materials', start: makeRound, steps: [['umbrella', 'Umbrella'], ['window', 'Window'], ['pillow', 'Pillow'], ['jumprope', 'Jump rope'], ['mirror', 'Mirror']],
-    paid: 'Tested materials in the Science Lab at the School', say: 'Scientists test materials to find out what they can do. You found the best one for every job!' },
+    paid: 'Tested materials in the Science Lab at the School', say: 'Scientists ask questions about the world, then do experiments to find the answers. You found the answer to every question!' },
 ];
 const PIANO = { start: piano, steps: [['copy', 'Copy'], ['song', 'Song']] };
 const EASEL = { start: artRoom, steps: [['mixing', 'Mix'], ['paint', 'Paint'], ['clean', 'Clean'], ['framing', 'Frame']] };

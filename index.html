@@ -742,8 +742,63 @@
 </style>
 <script>if (/^#(?!town$)\w/.test(location.hash)) document.documentElement.classList.add('room-first');   /* opening a room: don't flash the town map first (Mac, Nov 26, 2026) */</script>
 <style>.room-first #wrap { visibility: hidden; }</style>
+<!-- The opening screen (Mac, Dec 28, 2026): its own screen, shown once each time the website is opened (not when you come back to town from a game or open a room). -->
+<script>(function () {
+  var seen = null; try { seen = sessionStorage.getItem('myTown.opened'); sessionStorage.setItem('myTown.opened', '1'); } catch (e) { seen = '1'; }
+  var nav = (performance.getEntriesByType('navigation')[0] || {}).type, inside = document.referrer.indexOf(location.origin + '/') === 0 && nav !== 'reload';
+  if (!seen && !inside && !/^#(?!town$)\w/.test(location.hash) && !/[?&]spots\b/.test(location.search)) document.documentElement.classList.add('opening');
+})();</script>
+<style>
+  #opening { display: none; }
+  html.opening #opening { display: flex; position: fixed; inset: 0; z-index: 300; overflow: hidden; flex-direction: column; align-items: center; justify-content: flex-start; gap: clamp(22px, 6.5vh, 64px); padding: 8vh 20px 0;
+    font-family: Verdana, Geneva, sans-serif; background: linear-gradient(#8ec8f2, #c9e6fa 62%); }
+  html.opening, html.opening body { background: #a9d3f5; }
+  /* only the opening screen: nothing of the town shows until you tap Play */
+  html.opening body > *:not(#opening) { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+  /* the street: the town's own buildings (BLDG_IMG) side by side, slowly passing by, in the map's grass, sidewalk and road colors */
+  #opening h1, #opPlay, #opLoad { z-index: 3; }
+  .op-land { position: absolute; left: 0; right: 0; bottom: 0; height: 27vh; background: linear-gradient(#9dc56d 0 26%, #e9e4d6 26% 40%, #d3cdbc 40% 42.5%, #9e9ea0 42.5%); }
+  .op-land::after { content: ''; position: absolute; left: 0; right: 0; top: 69%; height: 3.5%; background: repeating-linear-gradient(90deg, #fff 0 7vh, transparent 7vh 13vh); opacity: .85; }
+  #opRow { position: absolute; left: 0; bottom: 18vh; display: flex; align-items: flex-end; width: max-content; will-change: transform; animation: opStreet var(--t, 90s) linear infinite; }
+  #opRow img { display: block; flex: none; margin-right: 5vh; height: calc(var(--h) * min(1vh, 1.7vw)); width: auto; animation: opRise .7s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: calc(var(--n) * 90ms); transform-origin: 50% 100%; }
+  @keyframes opStreet { to { transform: translateX(-50%); } }
+  @keyframes opRise { from { transform: scaleY(0); } }
+  .op-cloud { position: absolute; left: 0; width: 24vmin; opacity: .9; animation: opCloud 80s linear infinite; } .op-cloud svg { display: block; width: 100%; }
+  @keyframes opCloud { from { transform: translateX(-30vmin); } to { transform: translateX(105vw); } }
+  #opening h1 { position: relative; isolation: isolate; margin: 0; font-size: clamp(50px, 15vmin, 150px); line-height: 1.05; letter-spacing: .03em; text-align: center; white-space: nowrap; }
+  #opening h1 i { position: relative; display: inline-block; font-style: normal; color: var(--c); text-shadow: 0 .045em 0 var(--e); animation: opLetter .55s cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: calc(var(--n) * 70ms + .15s); }
+  #opening h1 i::before { content: attr(data-l); position: absolute; left: 0; top: 0; z-index: -1; color: #fff; text-shadow: 0.100em 0.000em 0 #fff, 0.097em 0.026em 0 #fff, 0.087em 0.050em 0 #fff, 0.071em 0.071em 0 #fff, 0.050em 0.087em 0 #fff, 0.026em 0.097em 0 #fff, 0.000em 0.100em 0 #fff, -0.026em 0.097em 0 #fff, -0.050em 0.087em 0 #fff, -0.071em 0.071em 0 #fff, -0.087em 0.050em 0 #fff, -0.097em 0.026em 0 #fff, -0.100em 0.000em 0 #fff, -0.097em -0.026em 0 #fff, -0.087em -0.050em 0 #fff, -0.071em -0.071em 0 #fff, -0.050em -0.087em 0 #fff, -0.026em -0.097em 0 #fff, -0.000em -0.100em 0 #fff, 0.026em -0.097em 0 #fff, 0.050em -0.087em 0 #fff, 0.071em -0.071em 0 #fff, 0.087em -0.050em 0 #fff, 0.097em -0.026em 0 #fff, 0 .17em .04em rgba(74, 59, 92, .2); }   /* one soft round white edge */
+  #opening h1 b { display: inline-block; width: .38em; }
+  @keyframes opLetter { from { opacity: 0; transform: translateY(-60%) scale(.6); } }
+  #opPlay, #opLoad { min-height: clamp(62px, 11vmin, 84px); }
+  #opPlay { display: none; align-items: center; gap: .45em; border: none; cursor: pointer; border-radius: var(--br, 10px); padding: 0 1.5em 0 1.3em; color: #fff; font: bold clamp(26px, 5vmin, 40px) Verdana, Geneva, sans-serif;
+    background: var(--shine), #5fae7a; box-shadow: 0 6px 0 #468a5e, 0 12px 22px rgba(74, 59, 92, .22); -webkit-tap-highlight-color: transparent; transition: transform .12s, box-shadow .12s, filter .2s; animation: opPop .5s cubic-bezier(.3, 1.6, .5, 1); }
+  #opPlay svg { width: .85em; height: .85em; display: block; }
+  #opPlay:hover { filter: brightness(1.05); } #opPlay:active { transform: translateY(5px); box-shadow: 0 1px 0 #468a5e; }
+  #opPlay:focus-visible { outline: 4px solid #4a3b5c; outline-offset: 5px; }
+  @keyframes opPop { from { transform: scale(.5); opacity: 0; } }
+  html.op-ready #opPlay { display: inline-flex; } html.op-ready #opLoad { display: none; }
+  #opLoad { display: flex; align-items: center; gap: 14px; }   /* while the town downloads: three soft dots where Play will be */
+  #opLoad i { width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 3px 0 rgba(74, 59, 92, .18); animation: opDot 1s ease-in-out infinite; } #opLoad i:nth-child(2) { animation-delay: .15s; } #opLoad i:nth-child(3) { animation-delay: .3s; }
+  @keyframes opDot { 40% { transform: translateY(-12px); } 80% { transform: none; } }
+  #opLogo { position: absolute; z-index: 3; left: max(16px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); width: clamp(78px, 14vmin, 128px); height: auto; filter: drop-shadow(0 2px 2px rgba(74, 59, 92, .25)); }
+  #opVeil { position: fixed; inset: 0; z-index: 301; background: #fff; opacity: 0; pointer-events: none; transition: opacity .35s ease; } #opVeil.on { opacity: 1; }
+  html.opening #opVeil { visibility: visible !important; } html.opening #opVeil.on { opacity: 1 !important; }
+  @media (prefers-reduced-motion: reduce) { #opRow, #opRow img, .op-cloud, #opening h1 i, #opPlay, #opLoad i { animation: none; } .op-cloud { left: 12vw; } .op-cloud + .op-cloud { left: 70vw; } }
+</style>
 </head>
 <body>
+<div id="opening">
+<div class="op-cloud" style="top:7vh;animation-delay:-12s;animation-duration:80s"><svg viewBox="-48 -34 96 54" aria-hidden="true"><ellipse cx="0" cy="0" rx="46" ry="18" fill="#fff"/><ellipse cx="-20" cy="-10" rx="22" ry="16" fill="#fff"/><ellipse cx="16" cy="-14" rx="26" ry="18" fill="#fff"/></svg></div>
+<div class="op-cloud" style="top:30vh;animation-delay:-78s;animation-duration:110s"><svg viewBox="-48 -34 96 54" aria-hidden="true"><ellipse cx="0" cy="0" rx="46" ry="18" fill="#fff"/><ellipse cx="-20" cy="-10" rx="22" ry="16" fill="#fff"/><ellipse cx="16" cy="-14" rx="26" ry="18" fill="#fff"/></svg></div>
+<div class="op-land"></div>
+<div id="opRow" aria-hidden="true"></div>
+  <h1 aria-label="My Town"><i data-l="M" style="--c:#e0457b;--e:#b8336a;--n:0">M</i><i data-l="y" style="--c:#ffc94d;--e:#d9a531;--n:1">y</i><b></b><i data-l="T" style="--c:#4a9be0;--e:#3479b8;--n:2">T</i><i data-l="o" style="--c:#5fae7a;--e:#468a5e;--n:3">o</i><i data-l="w" style="--c:#e0457b;--e:#b8336a;--n:4">w</i><i data-l="n" style="--c:#ffc94d;--e:#d9a531;--n:5">n</i></h1>
+  <div id="opLoad" role="status" aria-label="Getting the town ready"><i></i><i></i><i></i></div>
+  <button id="opPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>Play</button>
+  <img id="opLogo" src="items/logo-snug-harbor.webp" alt="Snug Harbor">
+</div>
+<div id="opVeil" aria-hidden="true"></div>
 <!-- ===== toolbar (same on every screen; paste right after <body>; follows style-guide.md) ===== -->
 <style>
   /* the look of every button (Mac, Dec 15, 2026): crisp and flat like the town buildings: a light top edge like the roof trim, a darker bottom and squarer corners
@@ -5147,7 +5202,28 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     const room = j.dataset.room; if (location.hash === '#' + room) location.reload(); else location.hash = room;
   });
   $('tuDots').onclick = e => { const b = e.target.closest('button'); if (!b) return; beep([[440, 0, .1], [660, .07, .15]]); k = +b.dataset.k; show(); };   // tap a dot to go back or ahead
-  show(); setTimeout(() => { el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); }, 350);
+  const start = () => { show(); setTimeout(() => { el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); }, 350); };
+  if (document.documentElement.classList.contains('opening')) addEventListener('townopen', start, { once: true }); else start();   // after Play on the opening screen
+})();
+
+// ---------- Opening screen (Mac, Dec 28, 2026) ----------
+// Everything is ready: Play takes the place of the dots. Play fades to the town map (or the tutorial, the first time).
+(function () {
+  const H = document.documentElement, $ = id => document.getElementById(id); if (!H.classList.contains('opening')) return;
+  const play = $('opPlay'), veil = $('opVeil'), wrap = $('wrap'); let gone = false;
+  const close = () => { H.classList.remove('opening', 'op-ready'); $('opRow').innerHTML = ''; wrap.inert = false; dispatchEvent(new Event('resize')); dispatchEvent(new Event('townopen')); };
+  // the street, twice over so it never runs out; each building keeps its size next to the others from the map
+  const bs = PLACES.filter(p => BLDG_IMG[p.id]).map(p => ({ src: BLDG_IMG[p.id].src, h: p.w * (BLDG_IMG[p.id].scale || 1) * BLDG_IMG[p.id].aspect }));
+  const tall = Math.max(...bs.map(b => b.h));
+  $('opRow').innerHTML = [0, 1].map(() => bs.map((b, n) => `<img src="${b.src}" alt="" style="--h:${(16 + 18 * b.h / tall).toFixed(1)};--n:${n}">`).join('')).join('');
+  $('opRow').style.setProperty('--t', bs.length * 9 + 's');
+  wrap.inert = true; H.classList.add('op-ready'); play.focus({ preventScroll: true });
+  play.onclick = () => {
+    if (gone) return; gone = true;
+    beep([[523, 0, .14], [659, .1, .14], [784, .2, .14], [1047, .3, .3]]);
+    veil.classList.add('on'); setTimeout(() => { close(); veil.classList.remove('on'); }, reduce ? 0 : 380);
+  };
+  addEventListener('hashchange', () => { if (!gone && ROOMS[location.hash.slice(1)]) { gone = true; close(); } });   // a room opened by its address
 })();
 </script>
 <!-- the room glows: a bit more yellow and a 10% thicker outside line, so they show on beige and white (Mac, Dec 6, 2026) -->

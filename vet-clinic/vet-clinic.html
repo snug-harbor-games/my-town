@@ -4264,7 +4264,7 @@ function playDone() {
 
 // ---------- Treat (dogs, after the bath; Mac, Dec 21, 2026): drag a biscuit from the pile to the dog's mouth and it eats it, bite by bite ----------
 // Mac's biscuits, cut by vet-clinic/treat_art.py: the pile (392 x 247) without its front biscuit, and that biscuit (198 x 130, at 116, 117 in the pile)
-const BISC = { x: 606, y: 892, k: 166 / 392 };        // the pile on the rug, left of the dog
+const BISC = { x: 610, y: 897, k: 166 * .95 / 392 };        // the pile on the rug, left of the dog; the treats 5% smaller (Mac, Dec 28, 2026)
 const BISC_HOME = [BISC.x + 215 * BISC.k, BISC.y + 182 * BISC.k], BISC_IN = [198 * BISC.k * .96, -198 * BISC.k * .27];   // the way it goes into the mouth: along the biscuit, from the left and a little up (it never covers the name tag)
 const MOUTH = { bella: [.42, .305], ralphie: [.5, .465], zuzu: [.43, .417], spud: [.447, .397], milly: [.4, .317], suzy: [.473, .368], willow: [.487, .418], roxy: [.5, .377], griffin: [.37, .437] };   // where the open mouth is in each dog's happy picture (new dog: add it here)
 let td = null;
