@@ -3800,11 +3800,10 @@ OWN.delete('shoe_rain_orangenavy');   // these come with the Sanitation Worker U
    so the locked note can't send you there. Pieces you already own stay. */
 if (TUTORIAL) (window.tbCareerPieces || []).forEach(id => { if (OWN.has(id)) return; const i = PIECES.findIndex(p => p.id === id); if (i >= 0) PIECES.splice(i, 1); });
 // Style Sneakers and Dress Shoes are only for the career dolls: never in My Closet, the opening Dress Up or the store (Mac, Dec 28, 2026). The Police and Pilot pairs still come with those uniforms.
-// The Construction Outfit is no longer sold, so the opening Dress Up hides it.
 const CAREER_ONLY = p => p.group === 'Style Sneakers' || p.group === 'Dress Shoes';
 PIECES.forEach(p => { if (CAREER_ONLY(p)) OWN.delete(p.id); });
 { const o = (window.tbData || {}).outfit, s = o && BY_ID[o.shoes]; if (s && CAREER_ONLY(s)) { o.shoes = 'shoe_canvas_navy'; tbSave(); } }   // anyone wearing a pair gets the Navy Canvas Sneakers
-if (TUTORIAL) for (let i = PIECES.length - 1; i >= 0; i--) if (CAREER_ONLY(PIECES[i]) || (PIECES[i].id === 'outfit_safety' && !OWN.has('outfit_safety'))) PIECES.splice(i, 1);
+if (TUTORIAL) for (let i = PIECES.length - 1; i >= 0; i--) if (CAREER_ONLY(PIECES[i])) PIECES.splice(i, 1);
 function own(p) { p = typeof p === 'string' ? BY_ID[p] : p; return !!p && OWN.has(p.id); }
 function groupOwned(p) { return groupKey(p) ? PIECES.some(q => q.cat === p.cat && q.group === p.group && own(q)) : own(p); }
 if (!TUTORIAL) {   // My Closet: only your pieces, and only the filters that have some
