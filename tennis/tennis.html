@@ -782,7 +782,6 @@
     { id: 'cat-rope-mouse', name: 'Rope Mouse', kind: 'catToy', price: 4 },
     { id: 'cat-fish', name: 'Kicker Fish', kind: 'catToy', price: 5 },
     { id: 'cat-spinner', name: 'Feather Spinner', kind: 'catToy', price: 6 },
-    { id: 'cat-tunnel', name: 'Cat Tunnel', kind: 'catToy', price: 7 },
     { id: 'cat-ball-tower', name: 'Ball Tower', kind: 'catToy', price: 8 },
     { id: 'cat-couch-blue', name: 'Blue Cat Couch', kind: 'catToy', price: 8, about: 'A comfy couch for cats. Give it to a cat at the Vet Clinic.' },
     { id: 'cat-couch-pink', name: 'Pink Cat Couch', kind: 'catToy', price: 8, about: 'A comfy couch for cats. Give it to a cat at the Vet Clinic.' },
@@ -961,7 +960,7 @@
   if (!data.testMoney && data.money < 500) { data.ledger.push({ w: 'Test money', a: 500 - data.money }); data.money = 500; data.testMoney = 1; tbSave(); }   // TEMPORARY: a one-time top-up to 500 for testing (Mac, Dec 3, 2026)
   data.ledger = data.ledger || [];
   data.backpack = (data.backpack || []).slice(0, 6);
-  const GONE = /^(dog-disc|toy-car-(classic|bat|red|race)|sport-boxing-gloves)$/;   // taken out of town: the flying disc and the model cars (Mac, Dec 7, 2026), the boxing gloves (Dec 22, 2026)
+  const GONE = /^(dog-disc|toy-car-(classic|bat|red|race)|sport-boxing-gloves|cat-tunnel)$/;   // taken out of town: the flying disc and the model cars (Mac, Dec 7, 2026), the boxing gloves (Dec 22, 2026), the Cat Tunnel (Dec 28, 2026)
   if (data.outfit && GONE.test(data.outfit.hold || '')) { data.outfit.hold = null; tbSave(); }
   const SWAP = { 'cat-zoom-ball': 'cat-balls', 'cat-bell-ball': 'cat-mouse', 'cat-yarn-ball': 'cat-mouse', 'cat-feather-ball': 'cat-mouse', 'cat-feather-wand': 'cat-mouse' };   // old cat toys turn into the new ones (Mac, Dec 17, 2026)
   if ((data.closet || []).includes('hoodie_pullover')) { data.closet = [...new Set(data.closet.map(p => p === 'hoodie_pullover' ? 'hoodie_pocket_charcoalgray' : p))]; tbSave(); }   // the Pullover Hoodie's new id (Dec 25, 2026)
@@ -1269,7 +1268,7 @@
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
     $('tbJobsGrid').innerHTML = CAREERS.map(j => `<div class="tj-card" role="group" style="--c:${j.c};--e:${j.e}" aria-label="${j.both || j.name}${helped(j) ? ', helped' : ''}">
-      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1231" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
+      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1232" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
   }
   function openJobs(open) {
     const el = $('tbJobs'); if (open) renderJobs();
@@ -1593,7 +1592,7 @@
     closePanels(); document.documentElement.classList.add('tb-first');
     if (kind === 'job') {
       const u = UNIFORMS[j.room];
-      ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1231`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, false, () => { ftClear(); ftTap = $('tbJobsBtn'); ftLight(ftTap, true); });
+      ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1232`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, false, () => { ftClear(); ftTap = $('tbJobsBtn'); ftLight(ftTap, true); });
     } else { ftTap = $('tbTroBtn'); ftLight(ftTap, true); }
   }
   function ftJobs() {   // Careers is open: the check pops onto the career you finished
