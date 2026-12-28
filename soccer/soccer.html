@@ -517,7 +517,7 @@
   #tbHealth .hl-word { font-size: 24px; line-height: 1.2; font-weight: bold; color: var(--hw); }
   #tbHealth .hl-tip { margin: 20px 0 0; font-size: 18px; line-height: 1.4; font-weight: bold; }
   #tbHealth .hl-tip[hidden] { display: none; }
-  /* The health button waits until your first food (Mac, Dec 17, 2026): then it pops into the toolbar with sparkles, a glow and the arrow,
+  /* The health button waits until your first food (Mac, Dec 17, 2026) or 3 activities (Mac, Dec 28, 2026): then it pops into the toolbar with sparkles, a glow and the arrow,
      the hand presses it, and My health shows what its two rows mean with sideways arrows, then how to get healthier */
   #tb #tbHealthBtn.tb-off { display: none; }
   #tb #tbHealthBtn.tb-new { animation: hlPop .7s cubic-bezier(.3, 1.6, .5, 1) both; }
@@ -1054,14 +1054,14 @@
   window.tbMoney = () => data.money;
   const ftNow = { job: false, tro: false };   // the first career or trophy was just earned on this screen
   window.tbEarn = (amount, words, place) => {   // place (optional): { p: 'the Vet Clinic', u: 'animals' } groups lines in a row from the same place
-    data.money += amount; data.ledger.push(Object.assign({ w: words, a: amount }, place || {})); tbSave(); actByMoney(words, place); renderMoney(); bump();
+    data.money += amount; data.ledger.push(Object.assign({ w: words, a: amount }, place || {})); tbSave(); actByMoney(words, place); hlNow = true; renderMoney(); bump();
     if (window.tbCareerOutfits) tbCareerOutfits();   // finishing a career's job puts its outfit in your closet (Mac, Dec 17, 2026)
     if (data.careerTut && data.careerTut !== 'done') ftNow.job = true;   // paid: the first career's tutorial can show right over the thanks card
     tbSparkle($('tbCard'), 16); beep([[784, 0, .1], [988, .08, .1], [1319, .16, .25]]);
   };
   window.tbSpend = (amount, words, place) => {   // place (optional): { p: 'the Department Store' }
     if (data.money < amount) return false;
-    data.money -= amount; data.ledger.push(Object.assign({ w: words, a: -amount }, place || {})); tbSave(); actByMoney(words, place); renderMoney(); bump();
+    data.money -= amount; data.ledger.push(Object.assign({ w: words, a: -amount }, place || {})); tbSave(); actByMoney(words, place); hlNow = false; renderMoney(); bump();
     return true;
   };
   // ---- backpack for games: 6 spaces; tbAddItem says false when it is full ----
@@ -1332,7 +1332,7 @@
   function ate(id) { if (!dietOf(id)) return; data.health.foods = data.health.foods.concat(id).slice(-5); tbSave(); healthPin(); }
   window.tbActivity = id => {   // the same activity again, with nothing in between, is still one activity
     const L = data.health.acts; if (!ACTS[id] || L[L.length - 1] === id) return;
-    data.health.acts = L.concat(id).slice(-5); tbSave(); healthPin();
+    data.health.acts = L.concat(id).slice(-5); tbSave(); healthPin(); if (ROOT) hlNow = true;   // a game's round just ended
   };
   const actByMoney = (words, place) => { const k = Object.keys(ACTS).find(k => (ACTS[k].w && ACTS[k].w.test(words || '')) || (ACTS[k].p && place && ACTS[k].p === place.p)); if (k) tbActivity(k); };
   function renderHealth() {
@@ -1352,10 +1352,10 @@
   $('tbHealth').addEventListener('click', e => { if (!e.target.closest('.hl-box')) openHealth(false); });
   document.addEventListener('click', e => { const b = e.target.closest('#tb button, #tbSetBtn'); if (b && b.id !== 'tbHealthBtn' && $('tbHealth').classList.contains('open')) openHealth(false); }, true);
   healthPin();
-  // ---- The health button's first time (Mac, Dec 17, 2026): hidden until you eat something. Then it pops in with sparkles, a glow and
+  // ---- The health button's first time (Mac, Dec 17, 2026): hidden until you eat something or do 3 activities (Mac, Dec 28, 2026). Then it pops in with sparkles, a glow and
   // a bouncing arrow, and the hand presses it. Tapping it opens My health with a short tutorial: a sideways arrow at each row, then
   // how to get healthier. Saved as healthOn (the button shows) and healthTut ('done'). Players who ate before this rule skip it.
-  let hlIntroDue = false, hlStep = -1;
+  let hlIntroDue = false, hlStep = -1, hlNow = false;   // hlNow: an activity just finished here, so the tutorial can show over its thanks or end card
   if (!data.healthOn && data.health.foods.length) { data.healthOn = true; data.healthTut = 'done'; tbSave(); }
   $('tbHealthBtn').classList.toggle('tb-off', !data.healthOn);
   const hlPtr = document.createElement('div'); hlPtr.id = 'tbHlPtr'; hlPtr.setAttribute('aria-hidden', 'true');
@@ -1625,14 +1625,16 @@
     const go = ftTap || [...document.querySelectorAll('.ft-ok')].find(b => b.closest('#tbFirst.open, #tbFtTipBox.on')); if (ev === 'pointerdown' && go) tbSparkle(go, 8);   // the sparkles say: this one
   }, { capture: true, passive: false }));
   ['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, () => { ftDown = false; }, true));
+  addEventListener('click', e => { if (hlNow && !(e.target.closest && e.target.closest('.ft-ok, .tb-read, #tb, #tbWon, #tbJobs, #tbTro'))) hlNow = false; }, true);   // moved on (Play again, another job): health waits for the town, never the middle of a game
   setInterval(() => {
     if (ftKind) return;
+    const hlDue = !data.healthOn && !hlIntroDue && data.health.acts.length >= 3;   // 3 activities before any food: the health button's first time (Mac, Dec 28, 2026)
     const due = k => { const v = data[k === 'job' ? 'careerTut' : 'troTut']; return v && v !== 'done'; };
-    const kind = due('tro') ? 'tro' : due('job') ? 'job' : null; if (!kind) return;
+    const kind = due('tro') ? 'tro' : due('job') ? 'job' : hlDue ? 'health' : null; if (!kind) return;   // a first trophy or career goes before health
     const up = [...document.querySelectorAll('[aria-hidden="false"]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > innerWidth * .4 && r.height > innerHeight * .4 && getComputedStyle(e).pointerEvents !== 'none'; });
-    const mine = up.some(e => /^tb/.test(e.id)), ok = !document.hidden && !ftDown && hlStep < 0 && !document.documentElement.classList.contains('tutoring') && !mine && ftSeen($('tbMe')) && ftSeen($(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn'))
-      && (ftNow[kind] || (!ROOT && !up.length));   // just earned: over the thanks card or the end card; later: only in the town, with nothing open
-    ftQuiet = ok ? ftQuiet + 1 : 0; if (ftQuiet >= 4) { ftQuiet = 0; ftStart(kind); }
+    const mine = up.some(e => /^tb/.test(e.id)), ok = !document.hidden && !ftDown && hlStep < 0 && !document.documentElement.classList.contains('tutoring') && !mine && ftSeen($('tbMe')) && (kind === 'health' || ftSeen($(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn')))
+      && ((kind === 'health' ? hlNow : ftNow[kind]) || (!ROOT && !up.length));   // just earned: over the thanks card or the end card; later: only in the town, with nothing open
+    ftQuiet = ok ? ftQuiet + 1 : 0; if (ftQuiet >= 4) { ftQuiet = 0; if (kind === 'health') { data.healthOn = true; tbSave(); healthIntro(); } else ftStart(kind); }
   }, 350);
 
   // ---- Back to town lives at the far left of the toolbar (Mac, Dec 3, 2026). Games call tbTakeBack(button); it also finds it by itself ----
