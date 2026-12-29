@@ -2037,7 +2037,7 @@
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
     $('tbJobsGrid').innerHTML = CAREERS.map(j => `<div class="tj-card" role="group" style="--c:${j.c};--e:${j.e}" aria-label="${j.both || j.name}${helped(j) ? ', helped' : ''}">
-      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1236" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
+      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1237" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
   }
   function openJobs(open) {
     const el = $('tbJobs'); if (open) renderJobs();
@@ -2380,7 +2380,7 @@
   }
   function ftOutfit() {   // the last card: the outfit goes into the closet. After the first job there is no OK: the hand taps the lit My Closet button, the only way on
     const u = UNIFORMS[CAREERS.find(c => c.id === data.careerTut).room]; ftClear(); openJobs(false);
-    ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1233`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, true, () => ftDone('job'));
+    ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1237`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, true, () => ftDone('job'));
     ftTap = $('tbMe'); if (closetDue()) { $('tbFtOk').style.display = 'none'; ftLater(() => ftLight($('tbMe'), true), 3200); }
   }
   $('tbMe').addEventListener('click', () => { if (ftKind === 'job' && ftTap === $('tbMe')) ftDone('job'); }, true);
@@ -3809,7 +3809,7 @@ const CAREERS = {
   schoolScience: { title: 'Scientist', kicker: 'MEET A', color: '#2f8ca3', shadow: '#226b7d', go: "Let's help!", img: 'items/career-scientist.webp', text: 'Scientists study the natural world. They ask questions and test things to find answers.' },
   schoolEngineering: { title: 'Engineer', kicker: 'MEET AN', color: '#2f8ca3', shadow: '#226b7d', go: "Let's help!", img: 'items/career-engineer.webp?v=1236', text: 'Engineers solve problems by following steps: ask, plan, create, test.' },
   schoolRobots: { title: 'Mechatronics Engineer', kicker: 'MEET A', color: '#2f8ca3', shadow: '#226b7d', go: "Let's help!", img: 'items/career-mechatronics.webp?v=1227', text: 'Mechatronics engineers design and build robots. They write code to tell robots what to do.' },
-  schoolMusic: { title: 'Musician', kicker: 'MEET A', color: '#2f8ca3', shadow: '#226b7d', go: "Let's play!", img: 'items/career-musician.webp?v=1228', text: 'Musicians play instruments or sing to make music for people to enjoy.' },
+  schoolMusic: { title: 'Musician', kicker: 'MEET A', color: '#2f8ca3', shadow: '#226b7d', go: "Let's play!", img: 'items/career-musician.webp?v=1237', text: 'Musicians play instruments or sing to make music for people to enjoy.' },
   schoolArt: { title: 'Artist', kicker: 'MEET AN', color: '#2f8ca3', shadow: '#226b7d', go: "Let's paint!", img: 'items/career-artist.webp?v=1228', text: 'Artists use colors and shapes to share ideas. Their art can make a whole town brighter.' },
   // the doctor (the doll in Dress Up's Doctor Scrubs) meets you in the lobby (Mac, Nov 29, 2026)
   hospital: { title: 'Doctor', kicker: 'MEET A', color: '#2f8f86', shadow: '#22706a', go: "Let's help!", img: HOSP_DOCTOR,
@@ -5301,7 +5301,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
         <span class="tu-dring tu-jr"></span>${JMOUSE}</div>` },
     // the Careers button is tapped and the careers pop-up opens; then the Hospital is tapped, you go in and the Doctor's card pops up (Mac, Dec 3, 2026)
     { say: 'Help complete jobs in town.', tb: ['tbJobsBtn'], near: .45, run: careersDemo, pic: () => `<div class="tu-demo tu-car"><span class="cr-btn">${inner('#tbJobsBtn .tb-badge')}</span>
-        <div class="cr-box"><b>Careers</b><div>${['doctor', 'vet', 'chef', 'barista'].map(id => (window.tbCareers || []).find(j => j.id === id)).filter(Boolean).map(j => `<i style="--c:${j.c}"><img src="items/career-${j.id}.webp?v=1235" alt=""><span>${j.name}</span></i>`).join('')}</div></div>
+        <div class="cr-box"><b>Careers</b><div>${['doctor', 'vet', 'chef', 'barista'].map(id => (window.tbCareers || []).find(j => j.id === id)).filter(Boolean).map(j => `<i style="--c:${j.c}"><img src="items/career-${j.id}.webp?v=1237" alt=""><span>${j.name}</span></i>`).join('')}</div></div>
         <img class="cr-bld" src="${pic('hospital')}" alt=""><img class="cr-room" src="${ROOMS.hospital.img}" alt="">
         <div class="cr-cc" style="--c:${CAREERS.hospital.color};--e:${CAREERS.hospital.shadow}"><img src="items/career-doctor.webp?v=1235" alt=""><div><small>MEET A</small><b>Doctor</b><span>Let's help!</span></div></div>
         <span class="tu-dring tu-jr"></span>${JMOUSE}</div>` },
@@ -5337,7 +5337,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   }
   // the last card (Mac, Dec 3, 2026; the Chef goes to the Restaurant's kitchen, Dec 17, 2026): pick a job to start in; tapping one goes to its building.
   // Only Doctor and Veterinarian (the Chef's building also lets you just eat), and there is no going back to town until a job is finished (data.firstJob in tools/toolbar.html; Mac, Dec 28, 2026)
-  const DONE = { say: 'Pick a job to start in!', end: true, jobs: true, pic: () => `<div class="tu-jobs">${['doctor', 'vet'].map(id => (window.tbCareers || []).find(j => j.id === id)).filter(Boolean).map(j => `<button class="tu-job" data-room="${j.room}" style="--c:${j.c};--e:${j.e}" aria-label="${j.name}"><img src="items/career-${j.id}.webp?v=1235" alt=""><span>${j.name}</span></button>`).join('')}</div>` };
+  const DONE = { say: 'Pick a job to start in!', end: true, jobs: true, pic: () => `<div class="tu-jobs">${['doctor', 'vet'].map(id => (window.tbCareers || []).find(j => j.id === id)).filter(Boolean).map(j => `<button class="tu-job" data-room="${j.room}" style="--c:${j.c};--e:${j.e}" aria-label="${j.name}"><img src="items/career-${j.id}.webp?v=1237" alt=""><span>${j.name}</span></button>`).join('')}</div>` };
   let k = 0, list = d.tutorial === 'dressed' ? [DONE] : CARDS;
   function show() {
     const c = list[k]; stopDemo(); $('backMap').hidden = !c.pre;   // Back to town shows in the toolbar only for its own card

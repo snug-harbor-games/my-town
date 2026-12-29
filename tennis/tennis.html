@@ -1385,7 +1385,7 @@
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
     $('tbJobsGrid').innerHTML = CAREERS.map(j => `<div class="tj-card" role="group" style="--c:${j.c};--e:${j.e}" aria-label="${j.both || j.name}${helped(j) ? ', helped' : ''}">
-      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1236" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
+      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1237" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
   }
   function openJobs(open) {
     const el = $('tbJobs'); if (open) renderJobs();
@@ -1728,7 +1728,7 @@
   }
   function ftOutfit() {   // the last card: the outfit goes into the closet. After the first job there is no OK: the hand taps the lit My Closet button, the only way on
     const u = UNIFORMS[CAREERS.find(c => c.id === data.careerTut).room]; ftClear(); openJobs(false);
-    ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1233`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, true, () => ftDone('job'));
+    ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1237`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, true, () => ftDone('job'));
     ftTap = $('tbMe'); if (closetDue()) { $('tbFtOk').style.display = 'none'; ftLater(() => ftLight($('tbMe'), true), 3200); }
   }
   $('tbMe').addEventListener('click', () => { if (ftKind === 'job' && ftTap === $('tbMe')) ftDone('job'); }, true);
