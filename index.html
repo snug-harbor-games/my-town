@@ -1930,7 +1930,7 @@
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
     $('tbJobsGrid').innerHTML = CAREERS.map(j => `<div class="tj-card" role="group" style="--c:${j.c};--e:${j.e}" aria-label="${j.both || j.name}${helped(j) ? ', helped' : ''}">
-      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1235" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
+      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1236" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
   }
   function openJobs(open) {
     const el = $('tbJobs'); if (open) renderJobs();
@@ -3690,7 +3690,7 @@ const CAREERS = {
   // the School's career cards (Mac, Dec 18, 2026): the teacher in the hallway, then one in each room
   school: { title: 'Teacher', kicker: 'MEET A', color: '#2f8ca3', shadow: '#226b7d', go: "Let's go!", img: 'items/career-teacher.webp?v=1232', text: 'Teachers help people learn new things. Pick a room and see what you can learn!' },
   schoolScience: { title: 'Scientist', kicker: 'MEET A', color: '#2f8ca3', shadow: '#226b7d', go: "Let's help!", img: 'items/career-scientist.webp', text: 'Scientists study the natural world. They ask questions and test things to find answers.' },
-  schoolEngineering: { title: 'Engineer', kicker: 'MEET AN', color: '#2f8ca3', shadow: '#226b7d', go: "Let's help!", img: 'items/career-engineer.webp?v=1230', text: 'Engineers solve problems by following steps: ask, plan, create, test.' },
+  schoolEngineering: { title: 'Engineer', kicker: 'MEET AN', color: '#2f8ca3', shadow: '#226b7d', go: "Let's help!", img: 'items/career-engineer.webp?v=1236', text: 'Engineers solve problems by following steps: ask, plan, create, test.' },
   schoolRobots: { title: 'Mechatronics Engineer', kicker: 'MEET A', color: '#2f8ca3', shadow: '#226b7d', go: "Let's help!", img: 'items/career-mechatronics.webp?v=1227', text: 'Mechatronics engineers design and build robots. They write code to tell robots what to do.' },
   schoolMusic: { title: 'Musician', kicker: 'MEET A', color: '#2f8ca3', shadow: '#226b7d', go: "Let's play!", img: 'items/career-musician.webp?v=1228', text: 'Musicians play instruments or sing to make music for people to enjoy.' },
   schoolArt: { title: 'Artist', kicker: 'MEET AN', color: '#2f8ca3', shadow: '#226b7d', go: "Let's paint!", img: 'items/career-artist.webp?v=1228', text: 'Artists use colors and shapes to share ideas. Their art can make a whole town brighter.' },
