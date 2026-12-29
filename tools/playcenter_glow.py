@@ -9,10 +9,10 @@ SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
     [(0, 372), (50, 367), (98, 363), (160, 374), (222, 387), (232, 392), (238, 402), (238, 766), (262, 777), (270, 788), (270, 816),
      (240, 836), (238, 926), (200, 950), (150, 980), (97, 1012), (0, 1013)]]),   # bottom kept on the base so the glow follows the floor line (Mac, Nov 29, 2026)
   # the blue and yellow arcade machines, where the crane machine and the next machine don't cover them (Mac, Dec 18, 2026)
-  'blue': ((236, 468, 148, 462), [[(200, 484), (237, 476), (264, 469), (270, 475), (370, 480), (371, 512), (334, 562), (344, 640), (382, 694), (382, 722), (368, 742), (368, 866), (272, 926), (200, 925)]]),   # its left side goes on behind the crane machine (Mac, Dec 24, 2026)
+  'blue': ((236, 469, 157, 458), [[(200, 486), (237, 476.5), (260, 469.5), (267, 470), (270, 475.5), (340, 482), (362, 477.5), (369, 479), (369.5, 520), (367, 525), (330, 555), (329, 558), (350, 673), (353, 677), (390, 693), (392, 698), (391.5, 724), (389, 729), (373, 740), (370, 746), (370, 866), (365, 868), (278, 921), (271, 926.5), (237, 925), (200, 925)]]),   # retraced along its real edges; its left side goes on behind the crane machine (Mac, Dec 29, 2026)
   'yellow': ((329, 480, 153, 377), [[(370.0, 480.0), (380.6, 480.0), (383.6, 484.4), (444.0, 489.6), (458.0, 486.4), (464.0, 489.6), (464.0, 526.4), (430.6, 551.6), (432.0, 566.0), (447.0, 648.0), (480.0, 665.0), (481.6, 668.0), (481.6, 695.0), (464.4, 708.0), (464.0, 809.0), (386.0, 856.6), (370.4, 856.6), (370.4, 746.0), (372.4, 743.0), (389.0, 732.0), (391.6, 728.0), (391.6, 694.0), (389.0, 691.0), (353.0, 676.0), (350.4, 672.0), (329.6, 558.0), (331.0, 555.0), (367.0, 528.0), (369.6, 522.4)]]),   # retraced along its own orange and yellow edges; the red strip on its left is the blue machine's (Mac, Dec 29, 2026)
   # the red arcade machine, where the teal machine doesn't cover it (Dec 29, 2026)
-  'red': ((508, 490, 112, 272), [[(540, 495), (548, 495), (551, 498), (596, 501), (601, 499), (601, 527), (582, 543), (581, 549), (597, 612), (615, 623), (615, 645), (602, 652), (602, 729), (549, 758), (540, 757), (540, 673), (554, 665), (554, 647), (548, 639), (527, 629), (518, 596), (516, 552), (539, 527)]]),
+  'red': ((510, 494, 106, 264), [[(539, 495), (548, 494.5), (549.5, 497), (590, 500.5), (597, 498), (602, 499), (602, 524), (581, 542), (580, 547), (591, 605), (594, 611), (613, 622), (615.5, 627), (615, 642), (612, 647), (602, 653), (602, 728), (597, 731), (551, 758), (540, 757.5), (540, 674), (552, 667), (555, 662), (555, 647), (552, 642), (528, 630), (525, 625), (511, 552), (512, 547), (537, 527), (540, 522)]]),   # retraced along its real edges (Mac, Dec 29, 2026)
   'games': ((1080, 596, 545, 248), [   # the table, its chairs and the games bookcase as one area: one glow (Mac, Nov 29, 2026)
     [(1093, 648), (1128, 650), (1137, 655), (1168, 640), (1170, 608), (1222, 606), (1228, 640), (1350, 645), (1360, 635), (1372, 628), (1398, 632),
      (1404, 652), (1479, 652), (1530, 658), (1611, 676), (1613, 833), (1595, 836), (1479, 782), (1440, 775), (1402, 772),
@@ -66,7 +66,7 @@ def glow(m):
     ring = ImageChops.subtract(outer, inner).filter(ImageFilter.GaussianBlur(1.3)).point(lambda v: round(v * .82))
     a = ImageChops.lighter(ring, inner.point(lambda v: 63 if v > 128 else 0))
     im = Image.new('RGBA', m.size, (255, 246, 176, 0)); im.putalpha(a); return im
-TIGHT = {'yellow'}   # the line sits right on the machine's edge, with no gap (Mac, Dec 29, 2026)
+TIGHT = {'blue', 'yellow', 'red'}   # the line sits right on the machine's edge, with no gap (Mac, Dec 29, 2026)
 def glow_tight(box, pts, K=4, gap=.5, wide=6.5):
     x, y, w, h = box; size = ((w + 32) * K, (h + 32) * K)
     def grown(r):   # the shape made r px bigger all around, with round corners
@@ -89,6 +89,8 @@ if len(sys.argv) > 1:   # preview: both glows (made strong) over the room
     for k, (b, p) in SHAPES.items():
         g = pics[k]; g.putalpha(g.getchannel('A').point(lambda v: min(255, v * 3))); room.alpha_composite(g, (b[0] - 16, b[1] - 16))
     room.crop((0, 240, 2000, 1060)).convert('RGB').save(sys.argv[1]); sys.exit()
-s = open('index.html').read(); line = 'const PC_GLOW = ' + json.dumps({k: url(v) for k, v in pics.items()}) + ';'
+s = open('index.html').read(); out = {k: url(v) for k, v in pics.items()}
+if 'const PC_GLOW = ' in s: out.update({k: v for k, v in json.loads(re.search(r'const PC_GLOW = (.*?);\n', s)[1]).items() if SHAPES.get(k, ('', ''))[1] == 'auto'})   # the hockey glow stays as Mac approved it: the room picture changed since
+line = 'const PC_GLOW = ' + json.dumps(out) + ';'
 s = re.sub(r'const PC_GLOW = .*;', lambda m: line, s) if 'const PC_GLOW = ' in s else s.replace('const CAFE_GLOW = ', line + '\nconst CAFE_GLOW = ', 1)
 open('index.html', 'w').write(s); print('PC_GLOW written')
