@@ -698,6 +698,9 @@
     <button class="ts-tab" role="tab" data-tab="over" aria-selected="false">Start over</button>
   </div>
   <div class="ts-page" data-page="game">
+      <!-- Sounds (Mac, Dec 28, 2026): turns every sound on or off; Read to me still talks -->
+      <div class="ts-tabs ts-hand" id="tbSndPick" role="radiogroup" aria-label="Sounds">
+        <button class="ts-tab" role="radio" data-snd="on">Sounds on</button><button class="ts-tab" role="radio" data-snd="off">Sounds off</button></div>
     <button class="tb-big" id="tbSaveFile"><svg viewBox="0 0 26 26"><path d="M13 4 V16 M7 11 L13 17 L19 11 M5 21 H21" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Save</button>
     <button class="tb-big blue" id="tbLoadFile"><svg viewBox="0 0 26 26"><path d="M13 18 V6 M7 11 L13 5 L19 11 M5 21 H21" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Load</button>
     <p>Save puts a small file on this device. Load opens it again, on any computer or tablet.</p>
@@ -1018,19 +1021,40 @@
     if (!blank) $('tbMeImg').src = has ? data.avatar : ROOT + 'items/tut-doll.webp';
     renderBag(); renderMoney();
   }
-  let ac;
-  function beep(notes, type) {
+  // ---- Mac's sounds (Dec 28, 2026; activity-rules.md 7): real recordings only, sounds/<name>.wav, made by tools/make_sounds.py. Never a computer beep:
+  // tbBeep(notes, 'good') plays Mac's sound; without a name it stays quiet (the notes are left from before). click: main buttons, by itself;
+  // cash: money in or out, by itself; pop, whoosh: into the backpack; good, bad: a step done, a wrong answer; tada: a win or a trophy; hit, bounce: ball games.
+  const SND = { click: 0, pop: 0, whoosh: 0, good: 0, bad: 0, cash: 0, tada: 0, hit: 0, bounce: 0 }, sndAt = {};
+  let ac, tapped = false;   // tapped: a main button was just pressed
+  const soundsOn = () => data.sounds !== 'off';
+  const outs = new Map();   // every sound on the page goes through one volume, so the Sounds setting works for all of them (instruments too)
+  if (window.AudioNode) {
+    const con = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (to, ...r) {
+      const c = this.context;
+      if (to !== c.destination || !window.AudioContext || !(c instanceof AudioContext)) return con.call(this, to, ...r);
+      if (!outs.has(c)) { const g = c.createGain(); g.gain.value = soundsOn() ? 1 : 0; con.call(g, to); outs.set(c, g); }
+      con.call(this, outs.get(c), ...r); return to;
+    };
+  }
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (OAC && window.fetch) Object.keys(SND).forEach(n => fetch(ROOT + 'sounds/' + n + '.wav').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new OAC(1, 1, 44100).decodeAudioData(b)).then(b => { SND[n] = b; }).catch(() => {}));
+  function play1(n) {
+    const now = performance.now();
+    if (now - (sndAt[n] || -9999) < (n === 'tada' ? 3000 : n === 'good' ? 600 : 80) || (n === 'whoosh' && now - (sndAt.cash || -9999) < 900)) return;   // never the same one twice at once; paying is enough by itself
+    sndAt[n] = now;
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      const t = ac.currentTime;
-      notes.forEach(([f, d, l]) => {
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.type = type || 'triangle'; o.frequency.value = f;
-        g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.14, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + l);
-        o.connect(g).connect(ac.destination); o.start(t + d); o.stop(t + d + l + .05);
-      });
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      const s = ac.createBufferSource(); s.buffer = SND[n]; s.connect(ac.destination); s.start();
     } catch (e) {}
   }
+  window.tbSound = n => { if (!SND[n] || !soundsOn()) return; tapped = false; play1(n); };   // its own sound is enough: no click with it
+  addEventListener('click', e => {   // main buttons: colored, with words on them (Play, Next, OK, Buy); not toolbar buttons, tabs, arrows or an X
+    const b = e.isTrusted && SND.click && e.target.closest && e.target.closest('button');
+    if (!b || b.disabled || b.closest('#tb') || b.matches('[role=tab], [role=radio], .sh-tab, .sh-filter') || !(/[a-z]{2}/i.test(b.textContent) || b.getAttribute('aria-label') === 'Next') || !/gradient/.test(getComputedStyle(b).backgroundImage)) return;
+    tapped = true; setTimeout(() => { if (tapped) { tapped = false; play1('click'); } }, 0);
+  }, true);
+  const beep = (notes, type) => tbSound(type || (notes || {}).snd);
   window.tbBeep = beep;
   window.tbSparkle = (el, n) => {
     const r = el.getBoundingClientRect(), cols = ['#ffc94d', '#e0457b', '#7b5cd6', '#5fae7a', '#4a9be0'];
@@ -1065,11 +1089,11 @@
     if (window.tbCareerOutfits) tbCareerOutfits();   // finishing a career's job puts its outfit in your closet (Mac, Dec 17, 2026)
     if (data.firstJob && CAREERS.some(helped)) { delete data.firstJob; tbSave(); document.documentElement.classList.remove('first-job'); }   // the first job is done: the town opens up
     if (data.careerTut && data.careerTut !== 'done') ftNow.job = true;   // paid: the first career's tutorial can show right over the thanks card
-    tbSparkle($('tbCard'), 16); beep([[784, 0, .1], [988, .08, .1], [1319, .16, .25]]);
+    tbSparkle($('tbCard'), 16); beep([[784, 0, .1], [988, .08, .1], [1319, .16, .25]], 'cash');
   };
   window.tbSpend = (amount, words, place) => {   // place (optional): { p: 'the Department Store' }
     if (data.money < amount) return false;
-    data.money -= amount; data.ledger.push(Object.assign({ w: words, a: -amount }, place || {})); tbSave(); actByMoney(words, place); hlNow = false; renderMoney(); bump();
+    data.money -= amount; data.ledger.push(Object.assign({ w: words, a: -amount }, place || {})); tbSave(); actByMoney(words, place); hlNow = false; renderMoney(); bump(); tbSound('cash');
     return true;
   };
   // ---- backpack for games: 6 spaces; tbAddItem says false when it is full ----
@@ -1542,7 +1566,7 @@
     const pic = $('tbWonPic'); pic.src = troPic(t); glitter($('tbWonBox'), troPic(t)); pic.style.animation = 'none'; void pic.offsetWidth; pic.style.animation = '';
     $('tbWonName').textContent = t.name; $('tbWonHow').textContent = t.did;
     $('tbWon').classList.add('open'); $('tbWon').setAttribute('aria-hidden', 'false');
-    beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .4]]); if (window.tbSparkle) tbSparkle(pic, 26);
+    beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .4]], 'tada'); if (window.tbSparkle) tbSparkle(pic, 26);
   }
   window.tbTrophy = ids => {
     const fresh = [].concat(ids).filter(id => id && !has(id) && TROPHIES.some(t => t.id === id));
@@ -1705,6 +1729,9 @@
   const showHand = () => $('tbHandPick').querySelectorAll('.ts-tab').forEach(b => { const on = b.dataset.hand === tbHand(); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
   $('tbHandPick').addEventListener('click', e => { const b = e.target.closest('.ts-tab'); if (!b) return; data.hand = b.dataset.hand; tbSave(); showHand(); beep([[523, 0, .08]]); dispatchEvent(new Event('tbhand')); });
   showHand();
+  const showSnd = () => $('tbSndPick').querySelectorAll('.ts-tab').forEach(b => { const on = (b.dataset.snd === 'on') === soundsOn(); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  $('tbSndPick').addEventListener('click', e => { const b = e.target.closest('.ts-tab'); if (!b) return; data.sounds = b.dataset.snd; tbSave(); showSnd(); outs.forEach(g => { g.gain.value = soundsOn() ? 1 : 0; }); beep(0, 'pop'); });
+  showSnd();
   $('tbSetX').onclick = () => { openSet(false); beep([[660, 0, .1], [440, .07, .15]]); };
   $('tbSet').addEventListener('click', e => {
     if (!e.target.closest('.ts-box')) { openSet(false); return; }
@@ -2439,12 +2466,12 @@ function step(b, dt) {
   // the first time it comes down to the rim's height without going in: which way it missed, for a hint
   if (!b.crossed && pY >= YR && b.Y < YR && b.vY < 0) { b.crossed = true; if (!b.scored) b.miss = b.z < ZR - RR * .4 ? 'short' : b.z > ZR + RR * .4 ? 'long' : 'side'; }
   // the floor
-  if (b.Y < RB) { b.Y = RB; if (b.vY < 0) { b.vY = -b.vY * .55; b.vX *= .85; b.vz *= .85; b.floor++; if (b.floor < 3 && Math.abs(b.vY) > 300) beep([[110, 0, .07]], 'sine'); } }
+  if (b.Y < RB) { b.Y = RB; if (b.vY < 0) { b.vY = -b.vY * .55; b.vX *= .85; b.vz *= .85; b.floor++; if (b.floor < 3 && Math.abs(b.vY) > 300) beep(0, 'bounce'); } }
   b.spin -= (b.vz > 0 ? 1 : -1) * Math.hypot(b.vz, b.vY) * dt * .12;
 }
 function basket(b) {
   made++; score += POINTS; showBoard(); netT = performance.now(); setTasks();
-  beep([[523, 0, .08], [659, .07, .08], [784, .14, .16]]);
+  beep(0, 'good');
   flashText('+3');   // every basket is a 3-point shot
   say('');
 }

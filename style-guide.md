@@ -105,4 +105,4 @@ One look for these pieces in every game. The Vet Clinic and the Hair Salon are t
 - Pictures from Gemini: match the Boutique building (Mac, Nov 22, 2026): no dark outlines, soft clay-like rounded shapes, a thick soft roof, low detail. Check every new picture with the town-style-check skill before adding it. Everything Claude draws on top follows this guide.
 
 ## Sounds
-Short Web Audio tones: rising notes for good things, two falling soft notes for "not yet".
+Real recordings only, never computer-made beeps; no real sound means quiet (Mac, Dec 28, 2026; activity-rules.md section 7).

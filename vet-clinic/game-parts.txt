@@ -1525,7 +1525,7 @@ function rubAt(x, y, reach) {
       fx.insertAdjacentHTML('beforeend', `<polygon class="snip" points="${starPts(c.x, c.y - 6, 26, 11)}" fill="#ffd34d"/>` + [-1, 0, 1].map(k =>
         `<path class="clipping" style="--dx:${k * 26}px;animation-delay:${(k + 1) * 140}ms" d="M${c.x + k * 12 - 7} ${c.y + 4} q7 -7 14 0" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round"/>`).join(''));
       const cl = bt.drag && bt.drag.img; if (cl) { cl.classList.remove('clipping-tool'); void cl.getBBox(); cl.classList.add('clipping-tool'); }   // snip, snip
-      if (window.tbBeep) [0, .22, .44].forEach(d => tbBeep([[2400, d, .025], [1500, d + .03, .03]], 'square'));
+      if (window.tbBeep) [0, 220, 440].forEach(d => setTimeout(() => tbBeep(0, 'click'), d));
     } else if (step === 'rinse') {
       fx.querySelectorAll(`.bub[data-cell="${i}"]`).forEach(b => { b.style.opacity = 0; setTimeout(() => b.remove(), 400); });
     } else {

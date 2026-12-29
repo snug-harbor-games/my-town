@@ -163,6 +163,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const room = document.getElementById('room'), guideEl = document.getElementById('guide'), play = document.getElementById('play');
 const beep = (n, t) => { if (window.tbBeep) tbBeep(n, t); };
 const SAD = [[330, 0, .15], [262, .12, .2]], GOOD = [[523, 0, .12], [659, .1, .12], [784, .2, .2]], TICK = [[880, 0, .06]];
+GOOD.snd = 'good';   // a step done or a right answer: Mac's sound (Dec 28, 2026)
 const RUB_DONE = .4, RUB_MIN = 2000, HAND_R = 46;   // 40% and 2 s, never forced to keep going (Mac, Dec 1, 2026)
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -569,7 +570,7 @@ async function pourIn(d, k) {
 ['cup-1', 'cup-half', 'tablespoon', 'teaspoon'].forEach(k => HANDLERS[k] = {
   pick(g) {
     const it = LIST[cur]; if (step !== 0 || !it || !it.tool) return false;
-    if (k !== it.tool) { beep(SAD, 'sine'); T(it.tool).classList.add('hint'); showToast(`Use the ${TOOL_INFO[it.tool][0]} for ${it.one}.`); return false; }
+    if (k !== it.tool) { beep(SAD, 'bad'); T(it.tool).classList.add('hint'); showToast(`Use the ${TOOL_INFO[it.tool][0]} for ${it.one}.`); return false; }
     T(it.tool).classList.remove('hint'); return true;
   },
   move(d) {
@@ -817,7 +818,7 @@ function openDial() {
 room.addEventListener('click', e => {
   const b = e.target.closest('#dialPop .arrow'); if (!b || R.baking) return;
   const n = ovenAt + TEMP_STEP * +b.dataset.dir;
-  if (n < TEMP_LO || n > TEMP_HI) { beep(SAD, 'sine'); shakeIt(b); return; }
+  if (n < TEMP_LO || n > TEMP_HI) { beep(SAD, 'bad'); shakeIt(b); return; }
   ovenAt = n; drawDial(); beep([[560 + (n - TEMP_LO) * 2, 0, .06]]);
   document.getElementById('dialNum').textContent = n + '°'; document.getElementById('dialKnob').style.transform = `rotate(${dialDeg(n)}deg)`;
   if (n !== R.temp) return;
@@ -1219,8 +1220,8 @@ HANDLERS['food-*'] = Object.assign(HANDLERS['food-*'] || {}, MODE === 'pack' ? {
       cp.parentNode.insertBefore(cp, after || cp.parentNode.querySelector('.label')); cp.style.visibility = ''; }, 360); };   // it goes back to its place
     if (!near(d, b, 30)) { back(); return true; }
     const n = NEED[k] || 0, got = have[k] || 0;
-    if (!n) { back(); beep(SAD, 'sine'); showToast(`We don't need ${FOODS[k][1]} today.`); return true; }
-    if (got >= n) { back(); beep(SAD, 'sine'); showToast(`We only need ${n} ${n === 1 ? FOODS[k][0] : FOODS[k][1]}.`); return true; }
+    if (!n) { back(); beep(SAD, 'bad'); showToast(`We don't need ${FOODS[k][1]} today.`); return true; }
+    if (got >= n) { back(); beep(SAD, 'bad'); showToast(`We only need ${n} ${n === 1 ? FOODS[k][0] : FOODS[k][1]}.`); return true; }
     have[k] = got + 1; inBox.push(k); drawList(); lightNextFood(false); d.copy.remove();
     // it goes over the box, then down inside it (behind the front of the box)
     const [sx, sb] = boxSlot(k), h = fh(k), lift = h + 50;

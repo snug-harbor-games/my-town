@@ -80,7 +80,7 @@ New rules go under the heading they belong to. Section numbers never change, bec
 - **This is the standard for every payout in every game (Mac, Nov 26, 2026)**: the Vet Clinic thanks card. Copy it exactly, changing only the career, its color and the "help more" words.
 - The card's bottom sits just above the tallest pet's head (`#allDone`: `align-items: safe flex-end; padding-bottom: 28.4%`), the same in every game (Mac, Nov 26).
 - When the job is done, one card shows the career person from the career card (in their outfit, on a lavender `#f3edf8` panel). Above the thanks, the **career name** sits in a soft pill in the career's color ("Veterinarian"). It says **"Thanks for your help!"** in big green (`#5fae7a`) letters, with a short line about what you did.
-- A spinning dollar bill shows "+$10". **1.4 s** after the card opens, **6 bills** fly from it into the money button in the toolbar, **0.11 s** apart, each taking **0.76 s**, with a rising tick sound as each one lands. Then the money is added.
+- A spinning dollar bill shows "+$10". **1.4 s** after the card opens, **6 bills** fly from it into the money button in the toolbar, **0.11 s** apart, each taking **0.76 s**. Then the money is added, with the cash register sound.
 - Only once all the money is in do the buttons fade in (0.35 s): **a help-more button** in the career's color ("Care for another pet") and **"Back to town"** (pink `#e0457b`).
 - **Bigger, roomier, over a clear room** (Mac, Nov 29, 2026): the card is up to 780 px wide with 34 px by 42 px padding, 30 px between the doll and the words, a 310 px doll with more lavender around it, and bigger words (title up to 46 px). While it is up, everything the job put on the screen goes away: charts, tool name tags, pop-outs and the direction line. Only the room, the patient or pet, and the card show. When there is no pet to show under it (the Hospital), the card sits in the middle of the room, clear of the task bar.
 - Shops (the Hair Salon) take money only at their Pay step. Trying things is free.
@@ -101,10 +101,12 @@ New rules go under the heading they belong to. Section numbers never change, bec
 - "Not yet": two soft falling notes (330 then 262 Hz, sine) plus a toast that says what to do first.
 
 ## 7. Sounds
-- Short Web Audio tones only.
-- Good things play rising notes: give a toy C-E-G-C (523, 659, 784, 1047). Get paid uses the same rising notes, plus one high tick per bill.
-- Rubbing, rinsing and drying make no sound, so the bath stays calm. Snipping nails clicks three times.
-- Every sound goes through the toolbar's `tbBeep`, so the toolbar's sound setting works.
+- **Real recordings only, never a computer-made beep** (Mac, Dec 28, 2026: "when I hear those sounds, I know AI made the game"; a game rule). No oscillators or tones. If there is no real sound for something, it stays quiet, and Mac can download one (Pixabay). The Music Room instruments still make their own notes until Mac has recordings.
+- **Don't overdo it** (Mac, Dec 28, 2026): not everything needs a sound. Dragging, rubbing, rinsing, drying, pointing, doors, tabs, toolbar buttons and closing pop-ups are quiet.
+- The sounds are in `sounds/`, made by `tools/make_sounds.py` (cuts the silence, evens out how loud they are). Add a new one there and to `SND` in tools/toolbar.html, then `beep(0, 'name')`.
+- By themselves (toolbar): click on main buttons with words (Play, Next, OK, Buy); cash when money comes in or goes out; tada for a trophy.
+- By name: good (a step done, a right answer), bad (a wrong answer), whoosh and pop (into the backpack; pop also for a piece that lands), tada (you win a game), hit (tennis, pickleball), bounce (basketball).
+- Every sound goes through the toolbar, so Sounds on / Sounds off in Settings works for all of them.
 
 ## 8. Glows in the room
 - Room glows always follow each item's real outline (a traced glow picture, like the Vet Clinic sink), never a rectangle around the area (Mac, Nov 26, 2026).
