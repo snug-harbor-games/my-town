@@ -2644,6 +2644,7 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   #clGlow { left: 35%; top: 19.892%; width: 30%; height: 67.921%; opacity: 0; transition: opacity .105s; }
   #clWard:hover ~ #clGlow, #clWard:focus-visible ~ #clGlow { opacity: 1; }
   #closet:not(.open):not(:has(.cl-item:hover)) #clGlow { animation: clPulse 1.68s ease-in-out infinite; }
+  #closet.shelf-first #clGlow { opacity: 0 !important; animation: none !important; }   /* first visit: the wardrobe doesn't glow until the first thing is on the shelf (Mac, Dec 29, 2026) */
   #closet.open #clGlow { opacity: 0 !important; animation: none; }
   @keyframes clPulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
   #clWard { position: absolute; left: 35.9%; top: 21.505%; width: 28.2%; height: 64.695%; border: none; background: none; padding: 0; cursor: pointer; outline: none; }
@@ -4658,16 +4659,17 @@ if (CLOSET) (function () {
   // the first time in My Closet (Mac, Dec 3 and Dec 17, 2026): the backpack opens and the guided white glove hand (tbGuide, the game's one hand)
   // carries a thing from the backpack onto the first empty shelf place, three times, then never again. closetGuide2: shown again once with the new hand.
   (function guide() {
-    if (data.closetGuide2 || TUTORIAL) return;
+    if ((data.closetGuide2 && data.closetTip !== 'shelf') || TUTORIAL) return;   // left before anything was on the shelf: the hand shows again
     const bag = window.tbBagButton && tbBagButton(), panel = document.getElementById('tbPanel'); if (!bag || !window.tbGuide) return;
     const pack = data.backpack || [], k = pack.findIndex(x => !(window.tbIsBoard && tbIsBoard(x))), pic = tbItemPic(k >= 0 ? pack[k] : 'plush-bear');
     const spot = () => { const r = room.getBoundingClientRect(); let j = data.shelf.slice(page * 20, page * 20 + 20).findIndex(x => !x); if (j < 0) j = 0;
       return [r.left + XS[j & 3] / W * r.width, r.top + (FLOORS[j >> 2] - 40) / H * r.height]; };
     const go = () => {
       if (k >= 0 && panel) panel.classList.add('open');   // the backpack opens so the hand starts on the real thing
-      data.closetGuide = data.closetGuide2 = true; tbSave();   // only once it really plays
+      data.closetGuide = data.closetGuide2 = true; if (k >= 0) { data.closetTip = 'shelf'; } tbSave();   // only once it really plays
       setTimeout(() => tbGuide(() => ({ k: 'closet', from: k >= 0 && panel && panel.classList.contains('open') && panel.children[k] || bag, to: spot(), pic }), { times: 3 }), 340);
     };
+    if (k >= 0) closet.classList.add('shelf-first');
     const tb = document.getElementById('tb');
     Promise.all((tb ? tb.getAnimations() : []).map(x => x.finished.catch(() => {}))).then(() => setTimeout(go, 600));
   })();
@@ -4847,6 +4849,30 @@ if (CLOSET) (function () {
     data.shelf[i] = id; tbSave(); place(i, true); sndPut(); setTimeout(hint, 0); arrows();
     return true;
   };
+  // after the first thing goes on the shelf (Mac, Dec 29, 2026): what you can do next. The wardrobe and Back to town both light up and the guided
+  // hand taps one, then the other. Nothing is blocked: OK, the wardrobe or Back to town ends it. data.closetTip: 'shelf' (waiting), 'choose', then 'done'.
+  const tipBox = document.getElementById('tbFtTipBox'), tipBack = () => document.querySelector('#tb .cl-back');
+  function closetTip() {
+    if (root.classList.contains('dressing') || closet.classList.contains('open')) return;
+    if (data.closetTip !== 'choose') return; const b = tipBack(), ward = document.getElementById('clWard'); let n = 0; if (!b || !tipBox) return;
+    document.getElementById('tbPanel').classList.remove('open'); closePop();
+    root.style.setProperty('--ftB', bar.offsetHeight + 'px');
+    document.getElementById('tbFtTip').textContent = 'Tap the wardrobe to change your clothes, or tap Back to town.';
+    const ok = document.getElementById('tbFtTipOk'); ok.className = 'ft-ok'; ok.textContent = 'OK'; ok.setAttribute('aria-label', 'OK'); ok.onclick = () => { sndPut(); closetTipDone(); };
+    tipBox.classList.add('on'); b.classList.add('ft-lit'); b.addEventListener('click', closetTipDone, { capture: true, once: true });
+    tbGuide(() => ({ k: 'choose', from: n++ % 2 ? b : ward }));
+  }
+  function closetTipDone() {
+    closet.classList.remove('shelf-first'); if (data.closetTip !== 'choose') return;
+    data.closetTip = 'done'; tbSave(); tbGuideOff(); tipBox.classList.remove('on'); const b = tipBack(); if (b) b.classList.remove('ft-lit');
+  }
+  const useItem = window.tbUseItem;
+  window.tbUseItem = (id, x, y) => {
+    const put = useItem(id, x, y);
+    if (put && data.closetTip === 'shelf') { data.closetTip = 'choose'; tbSave(); closet.classList.remove('shelf-first'); setTimeout(closetTip, 900); }
+    return put;
+  };
+  if (data.closetTip === 'choose') setTimeout(closetTip, 1200);   // left before choosing: it shows again
   // holding a thing from the backpack over a full shelf (Mac, Dec 14, 2026): after a moment the blue arrow presses itself and the next
   // shelf slides in, so you can let go there. If that one is full too, it goes on to the next.
   let held = null, holdT = 0;
@@ -4863,7 +4889,7 @@ if (CLOSET) (function () {
   window.tbHoldItem = (id, x, y) => { held = id ? { id, x, y } : null; holdCheck(); };
   let busy = false;
   window.closetOpen = () => {
-    if (busy || root.classList.contains('dressing')) return; busy = true;
+    if (busy || root.classList.contains('dressing')) return; busy = true; closetTipDone();
     sndPut(); closet.classList.add('open');
     setTimeout(() => { root.classList.add('dressing'); busy = false; }, 420);
   };
