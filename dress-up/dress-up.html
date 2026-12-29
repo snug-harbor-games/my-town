@@ -3806,7 +3806,7 @@ function hatMask(hat, hair) { const f = hatFit(hat, hair); return f ? f.t : null
 const HATS = { s: 0.935, x: 44.965, y: 19.363 };   // short hair and bald: the hat shrinks toward the middle of its brim
 function hatBox(hat, hair) {   // the hat's place for this hairstyle
   const a = ART[hat], f = hatFit(hat, hair); if (!f || !f.s) return a;
-  return { l: HATS.x + (a.l - HATS.x) * HATS.s, t: HATS.y + (a.t - HATS.y) * HATS.s, w: a.w * HATS.s, h: a.h * HATS.s };
+  return { src: a.src, l: HATS.x + (a.l - HATS.x) * HATS.s, t: HATS.y + (a.t - HATS.y) * HATS.s, w: a.w * HATS.s, h: a.h * HATS.s };
 }
 function maskFor(hat, hair) { const f = hatFit(hat, hair); return f ? (hair ? f.h : null) : (hat && hair) ? MASKS[(MASKHAT[hat] || hat) + '_' + (HAIRSRC[hair] || hair)] : null; }
 function setMask(el, uri) {
