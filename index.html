@@ -767,7 +767,6 @@
   #opening h1, #opPlay, #opLoad, #opAbout { position: relative; z-index: 3; }
   /* the buildings stand on the grass, just above the sidewalk; the grass reaches up behind their corners, so nothing floats (Mac, Dec 28, 2026) */
   .op-land { position: absolute; left: 0; right: 0; bottom: 0; height: 31vh; background: linear-gradient(#9dc56d 0 53%, #e9e4d6 53% 66%, #d3cdbc 66% 68%, #9e9ea0 68%); }
-  .op-land::after { content: ''; position: absolute; left: 0; right: 0; top: 82.5%; height: 3%; background: repeating-linear-gradient(90deg, #fff 0 7vh, transparent 7vh 13vh); opacity: .85; }
   #opRow { position: absolute; left: 0; bottom: 15.9vh; display: flex; align-items: flex-end; width: max-content; will-change: transform; animation: opStreet var(--t, 90s) linear infinite; }
   .op-b { position: relative; flex: none; margin-right: 5vh; animation: opRise .7s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: calc(var(--n) * 90ms); transform-origin: 50% 100%; }
   .op-b img { display: block; position: relative; height: calc(var(--h) * min(1vh, 1.7vw)); width: auto; }
