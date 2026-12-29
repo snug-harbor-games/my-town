@@ -817,6 +817,9 @@
   .og-grid .og-c img { flex: none; width: var(--z, 62%); height: var(--z, 62%); object-fit: contain; transform: translateY(var(--y, 0)); }
   .og-grades { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; } .og-grades button { min-height: 40px; padding: 0 14px; border: 2px solid #c5dcef; border-radius: 20px; background: #fff; color: #2f6ea8; font: bold 14px Verdana, Geneva, sans-serif; cursor: pointer; }
   .og-grades button[aria-selected="true"] { background: #eaf4fc; border-color: #4a9be0; color: #24507a; } .og-grades button:focus-visible { outline: 3px solid #ffe970; outline-offset: 2px; }
+  .og-flags { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 22px; padding: 0; border: 0; } .og-flags[hidden] { display: none; } .og-flags legend { padding: 0; margin: 0 0 10px; font-weight: bold; } .og-flags label { position: relative; cursor: pointer; }
+  .og-flags input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .og-flags span { display: flex; align-items: center; gap: 10px; min-height: 48px; box-sizing: border-box; padding: 6px 16px 6px 8px; border: 2px solid #c5dcef; border-radius: 12px; background: #fff; color: #2f6ea8; font-weight: bold; } .og-flags img { height: 30px; border-radius: 3px; box-shadow: 0 0 0 1px #0002; }
+  .og-flags input:checked + span { background: #eaf4fc; border-color: #4a9be0; color: #24507a; } .og-flags input:focus-visible + span { outline: 3px solid #ffe970; outline-offset: 2px; }
   .og-std { margin-top: 8px !important; font-size: 14px; } .og-std b { color: #24507a; } .og-note { margin: 24px 0 0 !important; padding-top: 14px; border-top: 2px solid #eaf4fc; font-size: 14px; }
   /* Safety: the short answers first, then each one explained (Mac, Dec 29, 2026) */
   .og-page .og-yes { list-style: none; margin: 0 0 22px; padding: 14px 16px; border-radius: 14px; background: #eaf6ee; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 16px; font-weight: bold; font-size: 15px; line-height: 1.3; } .og-page .og-yes li { margin: 0; display: flex; align-items: center; gap: 10px; }
@@ -886,6 +889,7 @@
     </div>
     <div class="og-page" id="ogLearn" role="tabpanel" hidden>
       <div class="og-grades" role="tablist" aria-label="Grade"><button role="tab" aria-selected="true" aria-controls="ogG0">All grades</button><button role="tab" aria-selected="false" aria-controls="ogG1">Kindergarten</button><button role="tab" aria-selected="false" aria-controls="ogG2">1st grade</button><button role="tab" aria-selected="false" aria-controls="ogG3">2nd grade</button><button role="tab" aria-selected="false" aria-controls="ogG4">3rd grade</button></div>
+      <fieldset class="og-flags" id="ogFlags" hidden><legend>Which standards do you want to see?</legend><label><input type="radio" name="ogFlag" value="us" checked><span><img src="items/flag-us.svg" alt="">National</span></label><label><input type="radio" name="ogFlag" value="co"><span><img src="items/flag-co.svg" alt="">Colorado</span></label></fieldset>
       <div id="ogG0" role="tabpanel"></div><div id="ogG1" role="tabpanel" hidden></div><div id="ogG2" role="tabpanel" hidden></div><div id="ogG3" role="tabpanel" hidden></div><div id="ogG4" role="tabpanel" hidden></div>
     </div>
     <div class="og-page" id="ogHow" role="tabpanel" hidden><div class="og-how">
@@ -5503,7 +5507,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   wrap.inert = true; H.classList.add('op-ready');
   // For grown-ups
   const grown = $('opGrown'), lists = [...grown.querySelectorAll('[role="tablist"]')];
-  // What kids learn: the subjects, then each grade with the Colorado standard it goes with (Mac, Dec 28, 2026).
+  // What kids learn: the subjects, then each grade with the national or Colorado standard it goes with (Mac, Dec 28 and 29, 2026).
   // Subject: [name, ring color, picture, how big it is in its circle, bullets]. Pictures are ones already in the game.
   const it = n => 'items/' + n + '.webp', AREAS = {
     math: ['Math', '#4c6fc4', it('act-arcade'), '78%', ['Add and subtract, starting with small numbers', 'Find the missing number in a problem', 'Practice times tables when ready', 'Learn what a clock\u2019s short and long hands show, set them, and work out what time it will be later', 'Find what comes next in a pattern', 'Cut a whole into equal parts, such as halves and fourths', 'Find a wrong answer and fix it', 'Get harder or easier problems to fit how they are doing']],
@@ -5578,14 +5582,75 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     ['music', 'Play harder songs and keep them on the beat.', 'Music: Expression of Music 1', 'Perform music with rhythm and melody patterns you learned.', 'Perseverance and Resilience'],
     ['art', 'Decide when your painting is finished.', 'Visual Arts: Invent and Discover to Create 1', 'Plan and make art, and decide when it is done.', 'Creativity and Innovation'],
   ]];
+  // The national standard for each line above, in the same order (Mac, Dec 29, 2026). Common Core, Next Generation Science, CSTA 2026, national health, C3, personal finance and Core Arts. Keep the same as the website's tools/facts.json.
+  const GRADES_US = [null, [
+    ["Common Core Math, K.OA.A.2", "Add and subtract within 10, with objects or drawings to help."],
+    ["Common Core Language, L.K.2.D", "Spell simple words by listening to their sounds."],
+    ["Next Generation Science Standards, K-PS2-1", "Compare how strong and weak pushes change the way things move."],
+    ["Next Generation Science Standards, K-ESS3-3", "Share ways people can do less harm to the land, water and air."],
+    ["Next Generation Science Standards, K-LS1-1", "Learn what plants and animals need to live."],
+    ["CSTA Computer Science, EK-ALG-PS-01", "Follow step-by-step instructions."],
+    ["National Health Education Standards, Standard 1", "Learn how healthy choices help people feel well."],
+    ["National Health Education Standards, Standard 7", "Practice healthy habits, such as washing hands."],
+    ["C3 Framework, Social Studies, D2.Civ.2.K-2", "Explain how all people can help their community."],
+    ["Personal Financial Education, Spending 4-1", "Think about what you want and how much you have to spend."],
+    ["National Core Arts, Music, MU:Pr6.1.K", "Perform music with help."],
+    ["National Core Arts, Visual Arts, VA:Cr2.1.Ka", "Build skills with different art tools and materials."],
+  ], [
+    ["Common Core Math, 1.OA.C.6", "Add and subtract within 20."],
+    ["Common Core Math, 1.MD.B.3", "Tell time in hours and half-hours."],
+    ["Common Core Math, 1.G.A.3", "Divide shapes into halves and fourths."],
+    ["Common Core Language, L.1.2.D", "Spell words with common patterns."],
+    ["Next Generation Science Standards, 1-PS4-3", "Test what happens when different materials are in the path of light."],
+    ["Next Generation Science Standards, K-2-ETS1-1", "Ask questions and gather information about a problem to solve."],
+    ["CSTA Computer Science, E1-PRO-TR-07", "Find and fix errors in a set of steps."],
+    ["National Health Education Standards, Standard 3", "Know trusted people who help others stay healthy, such as doctors."],
+    ["National Health Education Standards, Standard 1", "Learn which choices help you stay healthy."],
+    ["C3 Framework, Social Studies, D2.Eco.6.K-2", "Explain how people earn money."],
+    ["Personal Financial Education, Saving 4-1", "Learn that saving money now lets you buy something later."],
+    ["National Core Arts, Music, MU:Pr4.2.1", "Show what you know about beat and melody, and play rhythm patterns."],
+    ["National Core Arts, Visual Arts, VA:Cr2.2.1a", "Use art tools and materials the right way."],
+  ], [
+    ["Common Core Math, 2.OA.B.2", "Add and subtract within 20."],
+    ["Common Core Math, 2.MD.C.7", "Tell time to the nearest five minutes."],
+    ["Common Core Math, 2.NBT.B.5", "Add and subtract within 100."],
+    ["Common Core Language, L.2.2.D", "Use spelling patterns to write words."],
+    ["Common Core Language, L.2.1", "Use correct grammar in sentences."],
+    ["Next Generation Science Standards, 2-PS1-2", "Test materials to find which has the best properties for a job."],
+    ["CSTA Computer Science, E2-PRO-PD-04", "Create code with steps in order to solve a problem."],
+    ["C3 Framework, Social Studies, D2.Civ.14.K-2", "Describe how people have tried to improve their communities."],
+    ["Personal Financial Education, Spending 4-4", "Think about costs and benefits before spending."],
+    ["National Health Education Standards, Standard 7", "Identify and practice healthy habits."],
+    ["National Core Arts, Music, MU:Pr4.2.2", "Read and perform rhythm and melody patterns."],
+    ["National Core Arts, Visual Arts, VA:Cr2.1.2a", "Experiment with art materials and tools to explore your own ideas."],
+  ], [
+    ["Common Core Math, 3.OA.C.7", "Multiply and divide within 100."],
+    ["Common Core Math, 3.MD.A.1", "Work out lengths of time in minutes."],
+    ["Common Core Math, 3.G.A.2", "Divide shapes into equal parts and name each part as a fraction."],
+    ["Common Core Language, L.3.2.F", "Use spelling patterns and word parts to spell words."],
+    ["Next Generation Science Standards, 3-PS2-2", "Use patterns of motion to predict where something will move."],
+    ["Next Generation Science Standards, 3-LS4-4", "Judge a solution to a problem caused by a change in the environment."],
+    ["CSTA Computer Science, E3-PRO-TR-08", "Find and fix errors in code."],
+    ["National Health Education Standards, Standard 1", "Learn health information, such as how doctors check the body."],
+    ["National Health Education Standards, Standard 7", "Practice healthy habits, such as making good food choices."],
+    ["C3 Framework, Social Studies, D2.Eco.4.3-5", "Explain why people and businesses do different jobs and trade with each other."],
+    ["Personal Financial Education, Saving 4-2", "Make a plan to save for something you want."],
+    ["National Core Arts, Music, MU:Pr6.1.3", "Perform music with expression and accuracy."],
+    ["National Core Arts, Visual Arts, VA:Cr2.1.3a", "Make art you are happy with, using different steps and materials."],
+  ]];
   const circle = k => { const [, c, src, z] = AREAS[k]; return z === 'logo' ? `<span class="og-c" style="--z:100%;border:none"><img src="${src}" alt=""></span>` : `<span class="og-c" style="--c:${c}${z ? ';--z:' + z : ''}"><img src="${src}" alt=""></span>`; };
   $('ogG0').innerHTML = `<div class="og-grid">${Object.keys(AREAS).map(k => `<div>${circle(k)}<div><h3>${AREAS[k][0]}</h3><ul>${AREAS[k][4].map(l => `<li>${l}</li>`).join('')}</ul></div></div>`).join('')}</div>`;
-  GRADES.forEach((g, n) => { if (g) $('ogG' + n).innerHTML = `<div class="og-grid">${g.map(([k, does, std, says, skill]) => `<div>${circle(k)}<div><h3>${AREAS[k][0]}</h3><p>${does}</p><p class="og-std"><b>${std.replace(/ (\d)$/, '\u00a0$1')}</b><br>${says}</p><p class="og-std"><b>Essential Skill:</b> ${skill}</p></div></div>`).join('')}</div>
-    <p class="og-note">The blue names are from the Colorado Academic Standards, put into plain words. The number is the grade level expectation. Essential Skills are from the Colorado Essential Skills. My Town gives kids practice with these ideas. It does not teach a whole standard, and the state has not reviewed it.</p>`; });
+  const NOTE = { us: "The blue names are from national standards, put into plain words. States choose their own standards, so yours may be a little different. The money standards are the ones to reach by the end of 4th grade. My Town gives kids practice with these ideas. It does not teach a whole standard, and these groups have not reviewed it.",
+    co: "The blue names are from the Colorado Academic Standards, put into plain words. The number is the grade level expectation. Essential Skills are from the Colorado Essential Skills. My Town gives kids practice with these ideas. It does not teach a whole standard, and the state has not reviewed it." };
+  const drawGrades = f => GRADES.forEach((g, n) => { if (g) $('ogG' + n).innerHTML = `<div class="og-grid">${g.map(([k, does, std, says, skill], i) => { const [name, words] = f === 'us' ? [GRADES_US[n][i][0].replace(/-/g, '\u2011'), GRADES_US[n][i][1]] : [std.replace(/ (\d)$/, '\u00a0$1'), says];
+    return `<div>${circle(k)}<div><h3>${AREAS[k][0]}</h3><p>${does}</p><p class="og-std"><b>${name}</b><br>${words}</p>${f === 'us' ? '' : `<p class="og-std"><b>Essential Skill:</b> ${skill}</p>`}</div></div>`; }).join('')}</div>
+    <p class="og-note">${NOTE[f]}</p>`; });
+  drawGrades('us');   // the American flag shows national standards; the Colorado flag shows Colorado's (Mac, Dec 29, 2026)
+  $('ogFlags').onchange = e => drawGrades(e.target.value);
   $('opInfo').onclick = () => { stopShow(); tbReadStop(); beep([[440, 0, .1], [660, .07, .15]]); grown.showModal(); };
   $('ogX').onclick = () => grown.close(); grown.onclick = e => { if (e.target === grown) grown.close(); };
   lists.forEach(l => { const tabs = [...l.querySelectorAll('[role="tab"]')];
-    tabs.forEach(b => b.onclick = () => { tabs.forEach(o => { o.setAttribute('aria-selected', o === b); $(o.getAttribute('aria-controls')).hidden = o !== b; }); $(b.getAttribute('aria-controls')).closest('.og-page').scrollTop = 0; }); });
+    tabs.forEach(b => b.onclick = () => { tabs.forEach(o => { o.setAttribute('aria-selected', o === b); $(o.getAttribute('aria-controls')).hidden = o !== b; }); $(b.getAttribute('aria-controls')).closest('.og-page').scrollTop = 0; if (/^ogG/.test(b.getAttribute('aria-controls'))) $('ogFlags').hidden = b.getAttribute('aria-controls') === 'ogG0'; }); });
   // the hand taps the Read to me button, sound waves come out and the words light up; twice, then again a little later, until the player touches anything
   const say = $('opAbout'); let shows = [];
   const stopShow = () => { shows.forEach(clearTimeout); shows = []; tbGuideOff(); tbReadMark(); const b = say.querySelector('.tb-read'); if (b) b.classList.remove('wave'); };
