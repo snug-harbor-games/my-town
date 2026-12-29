@@ -34,7 +34,7 @@ Use only these. If a new thing needs a color, pick from this list instead of add
 - **The town icon** is the same picture everywhere: a pink house and a sky blue house with a yellow roof (no green), straight on colored buttons with a soft shadow (no white badge, no sticker edge; Mac, Dec 7, 2026).
 
 ## Words
-- Easy words for Pre-K to 3rd grade, as few as possible: the checklist and highlights already say what to do.
+- Easy words for kindergarten to 3rd grade, as few as possible: the checklist and highlights already say what to do.
 - Periods, not exclamation points. Save "!" for celebrations ("Just right!", "Great job!", "All done!").
 - Tasks are actions: Pick a pet, Weigh, Food, Bath, Treat (never a result like "16 lb").
 - **Three kinds of text look different:**
