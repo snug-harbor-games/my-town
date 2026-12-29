@@ -142,6 +142,7 @@
   .clues.find { left: 1.6%; top: 14%; width: 21.6%; }
   #room { transition: opacity .32s ease-in-out; } #room.turn { opacity: 0; }   /* one picture softly turns into the next; nobody slides through a wall (Mac, Dec 29, 2026) */
   .shade { transition: opacity .2s; pointer-events: none; }
+  html body.walking #tb { visibility: hidden; }   /* no toolbar while the arrow keys are out, like the go-karts; its space stays, so nothing on the screen moves */
   body.up.way .play { aspect-ratio: 1550 / 1034; }
   body.up .clues { position: static; width: auto; margin: 12px 12px 0; font-size: 18px; border-radius: 18px; padding: 14px; gap: 9px; box-shadow: 0 0 0 2px #e8eef7; }
   body.up .clues .who { margin: -14px -14px 0; } body.side .clues .who { margin: -9px -9px 0; } body.up .clues.read .ok { margin-top: 4px; } body.side .clues .who { padding: 3px 9px; } body.side .clues .who img { width: 1.9em; height: 1.9em; } body.side .clues.read { top: 8px; max-height: calc(100vh - 92px); overflow-y: auto; } body.side .clues.read > * { flex: none; }
@@ -467,7 +468,8 @@ async function nextPet() {
   G('goWalk').onclick = () => {
     if (busy || step) return; step = 1; drawTasks(true); G('goWalk').remove(); T('pet').classList.add('on');
     box.querySelectorAll('.clue').forEach(c => { c.classList.remove('in'); c.style.animationDelay = '0s'; }); box.className = 'clues find'; nowLine();
-    if (!turn) guide(`Drag ${PETS[pet]} along the streets.`);
+    padShow(true);
+    if (!turn) guide(`Use the arrow keys or drag ${PETS[pet]}.`);
   };
   busy = false;
 }
@@ -483,7 +485,7 @@ const HANDLERS_WAY = {
     for (let n = 0; n < 14; n++) {
       const at = W.path[W.i], next = W.path[W.i + 1], [cx, cy] = corner(at); if (!next) break;   // home is in reach: the pet goes anywhere
       const along = ([a, b]) => (x - cx) / MAP.dx * a + (y - cy) / MAP.dy * b, go = [next[0] - at[0], next[1] - at[1]];
-      if (along(go) >= .6) { d.off = null; W.i++; beep(TICK); const n0 = lineNow(); nowLine(); if (n0 < 0) reachedHome(); continue; }
+      if (along(go) >= .6) { d.off = null; W.i++; keyMoved = true; showKey = ''; padLight(); beep(TICK); const n0 = lineNow(); nowLine(); if (n0 < 0) reachedHome(); continue; }
       const dirs = Object.values(WAYS).filter(([a, b]) => at[0] + a >= 0 && at[0] + a <= 4 && at[1] + b >= 0 && at[1] + b <= 3).map(w => [along(w), w]).sort((a, b) => b[0] - a[0]), [far, w] = dirs[0], prev = W.path[W.i - 1];
       const right = w[0] === go[0] && w[1] === go[1], back = prev && prev[0] === at[0] + w[0] && prev[1] === at[1] + w[1];
       let f = Math.max(0, Math.min(1, far)); if (!right) f = Math.min(f, back ? .5 : .3);   // the pet stays on the streets and doesn't go far the wrong way
@@ -500,7 +502,7 @@ const HANDLERS_WAY = {
 };
 function missWay() {   // the direction to read again lights up
   const c = rowsOf()[lineNow()]; if (!c) return; c.classList.remove('miss'); void c.offsetWidth; c.classList.add('miss'); setTimeout(() => c.classList.remove('miss'), 2600);
-  beep(SAD, 'bad'); if (++W.misses >= 3) { W.misses = 0; setTimeout(() => { if (!drag && step === 1) tbGuide(wayHint, { times: 2 }); }, 1500); }   // after three wrong turns the hand shows the way
+  beep(SAD, 'bad'); if (++W.misses >= 3) { W.misses = 0; const a = W.path[W.i], n = W.path[W.i + 1]; showKey = Object.keys(WAYS).find(k => WAYS[k][0] === n[0] - a[0] && WAYS[k][1] === n[1] - a[1]); padLight(); setTimeout(() => { if (!drag && step === 1) tbGuide(wayHint, { times: 2 }); }, 1500); }   // after three wrong turns the hand shows the way
 }
 function reachedHome() {   // the owner is waiting by the last corner
   const [cx, cy] = corner(W.path[W.i]), [, , a, b] = W.home; W.owner = [cx + a * 112, cy + b * 92]; step = 2; drawTasks(true); beep(GOOD); trail();
@@ -508,7 +510,7 @@ function reachedHome() {   // the owner is waiting by the last corner
   if (!turn) guide(`Bring ${PETS[W.pet]} to the owner.`);
 }
 async function homeNow() {
-  busy = true; quiet(); const side = W.home[2]; T('owner').classList.remove('on'); T('pet').classList.remove('on', 'pick'); petAt(W.owner[0] + side * 84, W.owner[1] + 6, 220); await wait(240);   // side by side
+  busy = true; quiet(); padShow(false); const side = W.home[2]; T('owner').classList.remove('on'); T('pet').classList.remove('on', 'pick'); petAt(W.owner[0] + side * 84, W.owner[1] + 6, 220); await wait(240);   // side by side
   step = 3; drawTasks(); beep(GOOD); starBurst(W.owner[0] + side * 42, W.owner[1]); await wait(1700);
   if (++turn < COUNT) return nextPet();
   hush(); SAVE.set('pets', PETS_NOW); SAVE.set('ways', SAVE.get('ways', 0) + 1);
@@ -521,6 +523,26 @@ const wayHint = () => {
 
 // ---------- dragging: press on a thing, carry it, let go ----------
 let drag = null;
+// the arrow keys (Mac, Dec 29, 2026): the same ones as the go-karts and arcade machines (tools/keypad.js). One press walks one block.
+@@KEYPAD@@
+const pad = WAY ? makeKeypad({ down: true }) : null, KEYS = {}; let keyMoved = false, showKey = '';
+function padLight() { const on = {}; for (const k in WAYS) on[k] = !!(KEYS[k] || pad.held[k]); pad.light(on, !keyMoved ? { up: 1, down: 1, left: 1, right: 1 } : showKey ? { [showKey]: 1 } : null); }
+function padShow(on) { pad.show(on); document.body.classList.toggle('walking', on); for (const k in KEYS) KEYS[k] = 0; showKey = ''; padLight(); }
+function keyWalk(k) {
+  if (busy || drag || (step !== 1 && step !== 2) || document.querySelector('.overlay.open')) return;
+  if (window.tbGuideOff) tbGuideOff(); quiet(); keyMoved = true; const [a, b] = WAYS[k], at = W.path[W.i], next = W.path[W.i + 1], [cx, cy] = corner(at);
+  if (!next) { if (a ? a === W.home[2] : b === W.home[3]) return homeNow(); return nudgePet(cx, cy, a, b); }   // at the last corner: walk over to the owner
+  if (next[0] - at[0] === a && next[1] - at[1] === b) { W.i++; showKey = ''; petAt(...corner(next), 220); beep(TICK); nowLine(); if (lineNow() < 0) reachedHome(); return; }
+  nudgePet(cx, cy, a, b); missWay();
+}
+function nudgePet(x, y, a, b) { petAt(x + a * 50, y + b * 50, 110); const i = W.i, w = W; setTimeout(() => { if (W === w && W.i === i && !busy && !drag) petAt(x, y, 140); }, 130); }   // a little step the wrong way and back
+if (WAY) {
+  const NAMES = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+  addEventListener('keydown', e => { const k = NAMES[e.key]; if (!k || e.metaKey || e.ctrlKey || e.altKey || pad.el.hidden) return; e.preventDefault(); if (e.repeat) return; KEYS[k] = 1; keyWalk(k); padLight(); });
+  addEventListener('keyup', e => { const k = NAMES[e.key]; if (k) { KEYS[k] = 0; padLight(); } }); addEventListener('blur', () => { for (const k in KEYS) KEYS[k] = 0; padLight(); });
+  pad.el.addEventListener('pointerdown', e => { const b = e.target.closest('.kp'); if (b) { keyWalk(b.dataset.k); padLight(); } });
+  ['pointerup', 'pointercancel', 'pointermove'].forEach(n => addEventListener(n, () => { if (!pad.el.hidden) padLight(); }));
+}
 const handlerFor = () => WAY ? (step ? HANDLERS_WAY : null) : step === 1 ? HANDLERS_FIND : null;   // each: { grab(d), drop(d) }
 room.addEventListener('pointerdown', e => {
   const g = e.target.closest('.thing'); if (!g || busy || drag) return;

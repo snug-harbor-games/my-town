@@ -10,6 +10,7 @@ loading = open('tools/loading.html').read().replace('Getting ready...', 'Opening
 for k, v in {'TITLE': 'Police Station', 'BUILDING': 'police', 'BUILDING_NAME': 'Police Station', 'COLOR': '#3d5278', 'SAVEKEY': 'police', 'LOADING': loading, 'TOOLBAR': toolbar}.items():
     page = page.replace('{{%s}}' % k, v)
 parts = open('police/game-parts.txt').read()
+parts = parts.replace('@@KEYPAD@@', open('tools/keypad.js').read())
 css, rest = parts.split('@@CSS@@')[1].split('@@HTML@@'); html, js = rest.split('@@JS@@')
 page = page.replace('</style>', css + '</style>', 1)
 a = page.index('  <div class="play" id="play">'); b = page.index('</div>', a) + 6; page = page[:a] + html.strip('\n') + page[b:]
@@ -56,8 +57,11 @@ def park():
     m = Image.new('L', (1680, 1680), 0); ImageDraw.Draw(m).ellipse((14, 14, 1666, 1666), fill=255); im.putalpha(m.resize((420, 420), Image.LANCZOS)); return im
 add('b-park', park())
 for k in re.findall(r"(\w+): '", js[js.index('const PETS = {'):js.index('const DOGS')]):   # the pet's face for its badge
-    im = Image.open(f'vet-clinic/art/{k}-sit.webp').convert('RGBA'); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()); w = round(im.height * .56)
-    top = im.crop((0, 0, im.width, round(im.height * .3))).getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox(); cx = (top[0] + top[2]) // 2; f = Image.new('RGBA', (w, w), (0, 0, 0, 0)); f.paste(im, (w // 2 - cx, round(w * .07))); add('pet-' + k, f, maxw=220)
+    im = Image.open(f'vet-clinic/art/{k}-sit.webp').convert('RGBA'); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()); px = im.load()
+    solid = [(x, y) for y in range(im.height // 2) for x in range(im.width) if px[x, y][3] > 40]; green = lambda c: c[1] > c[0] + 60 and c[1] > c[2] + 40
+    collar = max(y for x, y in solid if green(px[x, y])); head = [(x, y) for x, y in solid if y <= collar]   # everything down to the collar: ears, face and chin
+    cx, cy = (min(x for x, y in head) + max(x for x, y in head)) / 2, collar / 2; R = max(((x - cx) ** 2 + (y - cy) ** 2) ** .5 for x, y in head) * 1.05   # a circle around the whole head, with a little space
+    w = round(2 * R); f = Image.new('RGBA', (w, w), (0, 0, 0, 0)); f.paste(im, (round(R - cx), round(R - cy))); add('pet-' + k, f, maxw=260)
 with ThreadPoolExecutor(4) as ex:
     for key, url, size in ex.map(lambda j: save(*j[0], **j[1]), JOBS): ART[key], SIZE[key] = url, size
 art = 'const ART = {\n' + ''.join(f"  '{k}': '{v}',\n" for k, v in ART.items()) + '};\nconst SIZE = ' + json.dumps(SIZE) + ';\n'
