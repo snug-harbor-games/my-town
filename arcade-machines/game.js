@@ -85,16 +85,12 @@ function others(q) {   // two wrong answers near the right one, the kind a mix-u
   const n = q[4] === 'b' ? q[2] : q[3], far = q[1] === '\u00d7' ? [n + q[0], n - q[0], q[0] + q[2], n + 1] : n > 20 ? [n + 10, n - 10, n + 1, n - 1] : [n + 1, n - 1, n + 2, n - 2];
   return mix([...new Set(far)].filter(v => v !== n && v >= 0 && v < 100)).slice(0, 2);
 }
-// the words, easiest first. None sounds like another word, as the voice says them
-const WORDS = [
-  'bug mud log dig web pot bed wet fog bud hen fox bat red big nut',
-  'bug mud log dig web pot bed wet fog bud hen fox bat red big nut egg box',
-  'seed leaf stem frog pond worm tree nest twig rake grow soil vine bird corn duck pink',
-  'seed leaf stem frog pond worm tree nest twig rake grow soil vine bird corn duck pink moss',
-  'plant grass snail petal water earth fruit robin stone berry honey cloud green bloom',
-  'garden sprout shovel branch forest spring carrot tomato insect pollen turtle spider rabbit',
-  'blossom pumpkin rainbow ladybug cricket sparrow compost',
-].map(s => s.toUpperCase().split(' '));
+// the words, easiest first, in the order of their pictures (art/words.webp, 8 across). None sounds like another word, as the voice says them. Every word needs a picture
+const PICS = ('bug mud log web pot bed bud hen fox bat nut egg box cup hat pig ' +
+  'seed leaf stem frog pond worm tree nest twig rake vine bird corn duck boot drum ' +
+  'plant grass snail petal water earth fruit robin stone berry honey cloud train apple chair clock ' +
+  'garden sprout shovel branch forest carrot tomato turtle spider rabbit pumpkin rainbow ladybug cricket sparrow tractor').toUpperCase().split(' ');
+const WORDS = [3, 3, 4, 4, 5, 6, 7].map(n => PICS.filter(w => w.length === n));   // one list for each step
 const VOWEL = /[AEIOU]/;
 const slots = (w, tier) => [...w].map(ch => !voiceOn() || tier === 0 ? 1 : tier <= 2 ? (VOWEL.test(ch) ? 0 : 1) : 0);   // 1: the letter shows in gray to copy, 0: a blank to work out. With no voice every letter shows
 
@@ -350,14 +346,18 @@ addEventListener('keyup', e => { const k = NAMES[e.key.toLowerCase()]; if (k) ke
 addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
 // the speaker beside the word or the problem: tap it to hear it (again)
 if (window.tbReadBtn) { const b = tbReadBtn('arcade', () => game.sayIt()); b.id = 'hearIt'; b.hidden = true; $('hearIt').replaceWith(b); }
+$('wordPic').style.backgroundImage = `url(${ART.words})`; $('wordPic').onclick = () => say(game.sayIt());
 const pad = makeKeypad({ down: true, onPress: () => { moved = true; }, onBuild: p => layout(p) });
 function layout(p) {   // the game screen is as big as it can be without the arrow keys covering it
-  const w = innerWidth, h = innerHeight, side = Math.min(w - 2 * p.width, h * 4 / 3), under = Math.min(w, (h - p.height - 72) * 4 / 3), s = Math.max(200, side, under), el = $('screen').style;
-  el.width = s + 'px'; el.height = s * .75 + 'px'; el.fontSize = Math.max(14, s * .04) + 'px'; el.left = (w - s) / 2 + 'px'; el.top = (side >= under ? (h - s * .75) / 2 : 72 + Math.max(0, h - p.height - 72 - s * .75) / 2) + 'px';
+  const w = innerWidth, h = innerHeight, side = Math.min(w - 2 * p.width, h * 4 / 3), keep = which === 'yellow' ? 96 : 0, under = Math.min(w, (h - p.height - 72 - keep) * 4 / 3), s = Math.max(200, side, under), el = $('screen').style;
+  const top = side >= under ? (h - s * .75) / 2 : 72 + keep + Math.max(0, h - p.height - 72 - keep - s * .75) / 2, pc = $('wordPic').style;
+  const free = (w - s) / 2, size = side >= under ? Math.min(free - 24, h * .3, 200) : Math.min(top - 84, 170);   // the word's picture: left of the game, or above it on a phone
+  pc.width = pc.height = size + 'px'; pc.left = (side >= under ? (free - size) / 2 : (w - size) / 2) + 'px'; pc.top = (side >= under ? Math.max(96, h * .4 - size / 2) : (72 + top - size) / 2) + 'px';
+  el.width = s + 'px'; el.height = s * .75 + 'px'; el.fontSize = Math.max(14, s * .04) + 'px'; el.left = (w - s) / 2 + 'px'; el.top = top + 'px';
 }
 const paused = () => document.hidden || $('tbSet').classList.contains('open');
 { const ic = document.querySelector('#tbCard .tb-plain'); if (ic) document.querySelector('#mPlay .buy-ic').innerHTML = ic.outerHTML; }   // the money card on the Buy button
-function menu(m) { mode = m; $('hearIt').hidden = true; if (window.tbReadStop) tbReadStop(); pad.show(false); for (const k in keys) keys[k] = 0; $('menu').hidden = false; }
+function menu(m) { mode = m; $('hearIt').hidden = $('wordPic').hidden = true; if (window.tbReadStop) tbReadStop(); pad.show(false); for (const k in keys) keys[k] = 0; $('menu').hidden = false; }
 function over(score) { endScore = score; newBest = score > SAVE.get(game.key, 0); if (newBest) SAVE.set(game.key, score); bits.length = 0; told = game.told(); menu('over'); beep(newBest ? [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .3]] : [[392, 0, .15], [330, .15, .15], [262, .3, .3]]); }
 $('mPlay').onclick = () => {
   if (window.tbMoney && tbMoney() < 5) { note = 'You need $5 to play'; noteT = 3; beep([[220, 0, .12], [165, .12, .2]]); return; }
@@ -374,6 +374,7 @@ function tick(ms) {
     const on = {}; for (const d in DIRS) on[d] = !!(keys[d] || pad.held[d]);
     pad.light(on, moved ? null : { up: 1, down: 1, left: 1, right: 1 });
     game.step(dt, on); if (mode !== 'play') return; game.draw(dt, t); drawBits(dt); { const b = $('hearIt'), w = game.sayIt(); b.hidden = !w || !window.tbCanRead; if (!b.hidden) b.style.left = game.talkAt() / W * 100 + '%'; }
+    if (which === 'yellow') { const e = $('wordPic'), n = PICS.indexOf(game.word); e.hidden = n < 0; if (n >= 0) e.style.backgroundPosition = `${n % 8 / 7 * 100}% ${(n / 8 | 0) / 7 * 100}%`; }
     if (game.say) { const w = wide(game.say, 2) + 20; g.fillStyle = '#000'; g.fillRect(W / 2 - w / 2, 106, w, 26); txt(game.say, W / 2, 114, game.color, 2, 'mid'); }
     return;
   }
