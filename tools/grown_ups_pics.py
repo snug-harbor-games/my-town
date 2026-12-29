@@ -38,10 +38,9 @@ for (cx, cy), col in {(178, 115): (226, 62, 62), (92, 209): (245, 140, 50), (97,
             c = px[x, y]; a = max(0, min(1, (base - L(c) - 3) / (base - well - 5))); k = L(c) / well
             if a: px[x, y] = tuple(round(c[i] * (1 - a) + min(255, col[i] * k) * a) for i in range(3)) + (c[3],)
 save(p, 'art')
-# music: the beamed eighth notes, in the piano game's note color
-n = Image.open('school-art/piano/notes-1.png').convert('L'); w, h = n.size
-n = n.crop((0, int(h * .53), int(w * .5), h)).point(lambda v: 255 - v)
-m = Image.new('RGBA', n.size, (36, 30, 51, 0)); m.putalpha(n); save(m, 'music')
+# music: the guitar
+g = Image.open('school-art/music-icons-sheet.jpg'); f = g.width / 1932
+save(cut_paper(g.crop(tuple(round(v * f) for v in (110, 110, 620, 630))), 246), 'guitar')
 
 # every building logo on one sheet, same size boxes, white paper
 G = lambda n: data(re.search(n + r"_LOGO = '([^']+)'", t).group(1))
