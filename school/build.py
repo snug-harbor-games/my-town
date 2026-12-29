@@ -1,6 +1,6 @@
 """Rebuild school/school.html from the game starter, the game's code (school/game-parts.txt) and its pictures.
 python3 school/build.py   (run from the My Game folder). The town's school rooms are tools/school_rooms.py."""
-import base64, hashlib, io, json, os, tempfile
+import base64, hashlib, io, json, os, re, tempfile
 from PIL import Image
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 page = open('tools/game-starter.html').read()
@@ -47,6 +47,11 @@ for f in sorted(os.listdir(SC)):
 RB = 'school/art/robots/'; raw('rb-course', RB + 'course.jpg', 90); add('mechatronics', 'items/career-mechatronics.webp'); add('environmental', 'items/career-environmental.webp')
 for f in sorted(os.listdir(RB)):
     if f.endswith('.png'): raw('rb-' + f[:-4], RB + f, 92)
+# the Homeroom's Teacher's helper: cut by school/homeroom_art.py (Dec 29, 2026); the word pictures are Bloom Bot's
+HR = 'school/art/homeroom/'; add('teacher', 'items/career-teacher.webp'); raw('hr-words', 'arcade-machines/art/words.webp', 86)
+for f in sorted(os.listdir(HR)):
+    if f.endswith(('.png', '.jpg')): raw('hr-' + f[:-4], HR + f, 90)
+SIZE['hrWords'] = {w.lower(): i for i, w in enumerate(re.search(r"const PICS = \((.*?)\)\.toUpperCase", open('arcade-machines/game.js').read(), re.S).group(1).replace("' +\n  '", '').strip("'").split())}   # where each word's picture is
 # the Engineering Lab's problems: they go in once all of Mac's pictures are in (school-art/engineering-lab-plan.md). ENG_ART and OUT: a test build with stand-ins, never the real file
 EN = os.environ.get('ENG_ART', 'school/art/engineering/')
 if os.path.exists(EN + 'under.jpg'):

@@ -211,9 +211,9 @@
   </div>
   <div id="toast"></div>
 @@JS@@
-// The School's jobs (Mac, Dec 18, 2026): #science is the Science Lab, #piano, #guitar and #drums are the Music Room's, #art is the Art Room's easel, #engineering is the Engineering Lab, #robots its robot course. The other instruments come later (the plan is in games.md).
+// The School's jobs (Mac, Dec 18, 2026): #science is the Science Lab, #piano, #guitar and #drums are the Music Room's, #art is the Art Room's easel, #engineering is the Engineering Lab, #robots its robot course, #teacher the Homeroom's chalkboard. The other instruments come later (the plan is in games.md).
 // Units are 2000 x 1116. Timing and dragging follow activity-rules.md; the frame, dragging and thanks card are the Waste Center's.
-const MODE = /robots/.test(location.hash) ? 'robots' : /piano/.test(location.hash) ? 'piano' : /guitar/.test(location.hash) ? 'guitar' : /drums/.test(location.hash) ? 'drums' : /art/.test(location.hash) ? 'art' : /engineering/.test(location.hash) && ART['eng-under'] ? 'engineering' : 'science';
+const MODE = /teacher/.test(location.hash) ? 'teacher' : /robots/.test(location.hash) ? 'robots' : /piano/.test(location.hash) ? 'piano' : /guitar/.test(location.hash) ? 'guitar' : /drums/.test(location.hash) ? 'drums' : /art/.test(location.hash) ? 'art' : /engineering/.test(location.hash) && ART['eng-under'] ? 'engineering' : 'science';
 const NS = 'http://www.w3.org/2000/svg';
 const MUSIC = ['piano', 'guitar', 'drums'].includes(MODE);   // the Music Room's instruments all play the same way
 const room = document.getElementById('room'), guideEl = document.getElementById('guide'), play = document.getElementById('play');
@@ -329,7 +329,8 @@ const PIANO = { start: piano, steps: [['copy', 'Copy'], ['song', 'Song']] };
 const EASEL = { start: artRoom, steps: [['mixing', 'Mix'], ['paint', 'Paint'], ['clean', 'Clean'], ['framing', 'Frame']] };
 const ENGINEER = { start: engineering, steps: [['ask', 'Ask'], ['plan', 'Plan'], ['create', 'Create'], ['test', 'Test']] };
 const ROBOTS = { start: robots, steps: [['drive', 'Drive'], ['code', 'Code'], ['fix', 'Fix']] };
-const LAB = MODE === 'robots' ? ROBOTS : MUSIC ? PIANO : MODE === 'art' ? EASEL : MODE === 'engineering' ? ENGINEER : LABS[SAVE.get('lab', 0) % LABS.length], STEPS = LAB.steps;
+const TEACHER = { start: homeroom, steps: [['hrclock', 'Clock'], ['hrteach', 'Teach'], ['hrcheck', 'Check'], ['hrclean', 'Clean up']] };
+const LAB = MODE === 'teacher' ? TEACHER : MODE === 'robots' ? ROBOTS : MUSIC ? PIANO : MODE === 'art' ? EASEL : MODE === 'engineering' ? ENGINEER : LABS[SAVE.get('lab', 0) % LABS.length], STEPS = LAB.steps;
 
 // Lab 1: What should it be made of? (Mac, Dec 22, 2026; pictures cut by school/science_art.py.) Someone in town needs a thing, shown as a gray shape.
 // Drag one of three materials onto it and it is made of that. Then you test it yourself: pour, shine, press or swing (at least 2 seconds, it ends when you let go).
@@ -510,7 +511,7 @@ function unsureHint() {   // the guided hand, when a player seems unsure: the ne
   if (L.tool) { const h = labMove(); return { k: 'tool' + step + L.mat, from: tbAt(room, h[0], h[1]), to: tbAt(room, h[2], h[3]) }; }
   const g = room.querySelector('.thing.pick.on'); return g && { k: g.dataset.id, from: tbAt(room, g.at[0], g.at[1] - g.hh / 2), to: tbAt(room, ...labTo()) };
 }
-addEventListener('load', () => tbUnsure('#play', MUSIC ? pianoHint : MODE === 'art' ? artHint : MODE === 'engineering' ? engUnsure : MODE === 'robots' ? robHint : unsureHint));
+addEventListener('load', () => tbUnsure('#play', MUSIC ? pianoHint : MODE === 'art' ? artHint : MODE === 'engineering' || MODE === 'teacher' ? engUnsure : MODE === 'robots' ? robHint : unsureHint));
 
 // ---------- Music Room: the piano (Mac, Dec 18, 2026) ----------
 // You see the piano up close, then a split pop-up opens: the notes on a staff above, the keys below. Every note has its letter on it.
@@ -1397,9 +1398,193 @@ if (MODE === 'robots') {
 }
 
 
+// ---------- Homeroom: Teacher's helper (Mac, Dec 29, 2026; pictures cut by school/homeroom_art.py, plan in school-art/homeroom-plan.md) ----------
+// Help the teacher through a school day. Clock: turn the two hands to the time on the chalkboard, twice. Teach: a pattern, a sentence with a missing word, a pizza cut into equal parts.
+// Check: stamp the right answers on a student's paper and fix the wrong one. Clean up: rub the board with the eraser, then you get paid (career Teacher).
+// Each kind of question gets a step harder after one with no mistakes, and a step easier after two mistakes or more (SAVE 'teach'). The game writes every word and number itself.
+const CHALK = '#f8f6ea', hr = k => 'hr-' + k;
+let miss = 0;
+const hrLevel = k => SAVE.get('teach', {})[k] || 0;
+function hrGrade(k, top) { const s = { ...SAVE.get('teach', {}) }; s[k] = clip((s[k] || 0) + (miss === 0 ? 1 : miss > 1 ? -1 : 0), 0, top); SAVE.set('teach', s); miss = 0; }
+const oops = (g, msg) => { miss++; return no(g, msg); };
+const chalk = (x, y, t, size = 64, o = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="bold" fill="${CHALK}" ${o}>${t}</text>`;
+const fit = (key, cx, cy, box) => { const [W, H] = SIZE[key], k = box / Math.max(W, H); return `<image href="${ART[key]}" x="${cx - W * k / 2}" y="${cy - H * k / 2}" width="${W * k}" height="${H * k}"/>`; };
+const ERASER = { x: 1480, y: 907, h: 64 };
+const hrBoard = (art = '', eraser = true) => { scene(`${photo(hr('board'))}${eraser ? at(ERASER.x, ERASER.y, 1, png(hr('eraser'), ERASER.h)) : ''}${art}`); R.hint = null; };
+const hint = (k, x, y, X, Y, now) => now ? engHint(k, x, y, X, Y) : (swipeHintOff(), R.hint = { k, x, y, X, Y });   // now: the hand shows the move right away; else it waits until a player seems unsure
+function homeroom() { R = { hint: null }; busy = false; miss = 0; const early = rnd(DAY.slice(0, 5)), late = rnd(DAY.slice(5)); R.day = [early, late]; setClock(0); }
+
+// ---------- Clock ----------
+const DAY = [['School starts', 8], ['Art class', 9], ['Music class', 10], ['Science class', 11], ['Lunch', 12], ['Recess', 1], ['Reading time', 2], ['School ends', 3]];
+const CK = { x: 1375, y: 530, k: 1.15, hand: .49 };
+const PIVOT = { h: ['hour', 304 / 357], m: ['minute', 409 / 457] };   // how far down each hand its hole is
+const clockText = (h, m) => `${h}:${String(m).padStart(2, '0')}`;
+function setClock(n) {
+  const lv = hrLevel('time'), [what, H] = R.day[n], M = lv === 0 ? 0 : lv === 1 ? (n ? 30 : 0) : lv === 2 ? rnd([15, 30, 45]) : 5 * rnd([1, 2, 4, 5, 7, 8, 10, 11]);
+  const time = clockText(H, M); R.time = `${what} ${time}`; busy = false;
+  let h = (H + 3 + Math.floor(Math.random() * 6)) % 12, m = M === 30 || M === 0 ? 20 : 0; if (Math.abs(h * 30 + m / 2 - m * 6) < 40) h = (h + 4) % 12 === H % 12 ? (h + 5) % 12 : (h + 4) % 12;
+  const { x, y, k } = CK, D = 497 * k, nums = [...Array(12)].map((_, i) => { const a = (i + 1) * Math.PI / 6, r = 131 * k; return `<text x="${x + Math.sin(a) * r}" y="${y - Math.cos(a) * r + 15}" text-anchor="middle" font-size="42" font-weight="bold" fill="#4a3428">${i + 1}</text>`; }).join('');
+  hrBoard(chalk(620, 480, what, 76) + chalk(620, 660, time, 150) + `<image href="${ART[hr('clock')]}" x="${x - D / 2}" y="${y - D / 2}" width="${D}" height="${D}"/>${nums}`);
+  const tip = {}, ang = { h: () => h * 30 + m / 2, m: () => m * 6 };
+  const turn = () => ['h', 'm'].forEach(i => T('hand' + i).querySelectorAll('.pose').forEach(e => e.setAttribute('transform', `translate(${x} ${y}) rotate(${ang[i]()})`)));
+  const ok = { h: () => h === H % 12, m: () => m === M };
+  ['h', 'm'].forEach(i => {
+    const [key, p] = PIVOT[i], [w, l] = SIZE[hr(key)], s = CK.hand; tip[i] = l * p * s;
+    thing('hand' + i, `<g class="pose"><rect x="-42" y="${-tip[i] - 20}" width="84" height="${tip[i] + 50}" fill="rgba(255,255,255,0)"/><image href="${ART[hr(key)]}" x="${-w * s / 2}" y="${-tip[i]}" width="${w * s}" height="${l * s}"/></g>`, 'pick');
+    HANDLERS['hand' + i] = { move(d) {
+      d.g.style.transform = ''; if (Math.hypot(d.x - x, d.y - y) < 36) return; const a = (Math.atan2(d.x - x, y - d.y) * 180 / Math.PI + 360) % 360;
+      if (i === 'h') h = ((Math.round((a - m / 2) / 30) % 12) + 12) % 12; else m = Math.round(a / 30) % 12 * 5; turn();
+    }, drop(d) {
+      d.g.style.transform = ''; if (ok.h() && ok.m()) { done(); return true; }
+      if (!ok[i]()) { miss++; beep(SAD, 'bad'); R.off = (R.off || 0) + 1; showToast(i === 'h' ? (R.off > 1 ? `Point the short hand to the ${H}.` : 'The short hand shows the hour.') : (R.off > 1 ? `Point the long hand to the ${M / 5 || 12}.` : 'The long hand shows the minutes.')); } else R.off = 0;
+      next(); return true;
+    } };
+  });
+  function next(now) {   // the hand that still has to move glows, on top of the other one
+    const i = ok.h() ? 'm' : 'h', g = T('hand' + i); ['h', 'm'].forEach(j => T('hand' + j).classList.toggle('on', j === i)); g.parentNode.appendChild(g);
+    const a = ang[i]() * Math.PI / 180, b = (i === 'h' ? H * 30 + m / 2 : M * 6) * Math.PI / 180, r = tip[i] * .8; hint('c' + n + i, x + Math.sin(a) * r, y - Math.cos(a) * r, x + Math.sin(b) * r, y - Math.cos(b) * r, now);
+  }
+  async function done() {
+    busy = true; noHint(); quiet(); R.off = 0; ['h', 'm'].forEach(j => T('hand' + j).classList.remove('on', 'pick')); beep(GOOD); starBurst(x, y); await wait(1500);
+    if (!n) return setClock(1); hrGrade('time', 3); step = 1; drawTasks(true); pattern();
+  }
+  turn(); next(!n); guide(`Set the clock to ${time}.`);
+}
+
+// ---------- Teach: a pattern ----------
+const MAGNETS = ['apple', 'star', 'fish', 'leaf', 'flower'];
+function pattern() {
+  busy = false; const lv = hrLevel('pattern'), rule = rnd([[[0, 1]], [[0, 0, 1], [0, 1, 1]], [[0, 1, 2]], [[0, 0, 1, 1], [0, 1, 2, 1], [0, 1, 1, 2]]][lv]), n = rule.length === 4 ? 8 : 6;
+  const kinds = mix(MAGNETS), row = [...Array(n)].map((_, i) => kinds[rule[i % rule.length]]), right = row[n - 1], gap = Math.min(236, 1480 / n), size = gap * .78, X = i => 1000 + (i - (n - 1) / 2) * gap, Y = 400;
+  hrBoard(row.slice(0, -1).map((k, i) => fit(hr(k), X(i), Y, size)).join('') + `<rect x="${X(n - 1) - size / 2 - 6}" y="${Y - size / 2 - 6}" width="${size + 12}" height="${size + 12}" rx="26" fill="rgba(255,255,255,.08)" stroke="${CHALK}" stroke-width="6" stroke-dasharray="18 14"/>`);
+  const inRow = [...new Set(row)], picks = mix([...inRow, ...kinds.filter(k => !inRow.includes(k))].slice(0, 3)), H = 180, spots = [660, 1000, 1340];
+  picks.forEach((k, i) => {
+    const id = 'mag-' + k, g = part(id, '', spots[i], 830, H, fit(hr(k), 0, -H / 2, H));
+    HANDLERS[id] = { drop(d) {
+      const [x, y] = held(d); if (Math.hypot(x - X(n - 1), y - Y) > 170) return false;
+      if (k !== right) return oops(null, 'Look at the start of the pattern again.');
+      busy = true; noHint(); quiet(); snapTo(g, X(n - 1), Y + size / 2, size / H).then(async () => { beep(GOOD); starBurst(X(n - 1), Y); await wait(1500); hrGrade('pattern', 3); sentence(); }); return true;
+    } };
+  });
+  hint('p', spots[picks.indexOf(right)], 740, X(n - 1), Y); guide('What comes next?');
+}
+
+// ---------- Teach: a sentence with a missing word (the first word is the right one). The picture shows from the start only on the easiest step ----------
+const SAYS = [
+  [['The _ is green.', 'frog', 'hat', 'pig'], ['I see a pink _.', 'pig', 'bird', 'cup'], ['The _ can fly.', 'bird', 'log', 'boot'], ['My _ is yellow.', 'hat', 'fox', 'worm'], ['The _ says quack.', 'duck', 'tree', 'bed'], ['I sleep in my _.', 'bed', 'nest', 'egg']],
+  [['I drink _ when I am thirsty.', 'water', 'chair', 'stone'], ['A bird lays eggs in a _.', 'nest', 'boot', 'drum'], ['A _ can hop very fast.', 'rabbit', 'pumpkin', 'tractor'], ['I dig a hole with a _.', 'shovel', 'spider', 'cloud'], ['A _ has a hard shell.', 'turtle', 'worm', 'robin'], ['The _ tells me the time.', 'clock', 'carrot', 'snail']],
+  [['Yesterday we _ to the park.', 'walked', 'walk', 'walking'], ['The children _ playing outside.', 'are', 'is', 'am'], ['She _ her lunch every day.', 'eats', 'eat', 'eating'], ['Two _ swim in the pond.', 'ducks', 'duck', 'ducking'], ['He _ his bike last week.', 'rode', 'ride', 'rides'], ['My sister _ a good singer.', 'is', 'are', 'am']],
+];
+function sentence() {
+  busy = false; const lv = hrLevel('word'), [line, right, ...wrong] = rnd(SAYS[lv].filter(s => s[1] !== R.word)); R.word = right; const pics = lv < 2, whole = line.replace('_', right), [a, b] = line.split('_').map(t => t.trim());
+  R.sentence = whole; const FS = 62, cy = pics ? 520 : 400;
+  hrBoard(`<g id="line"><text font-size="${FS}" font-weight="bold" fill="${CHALK}" y="${cy}">${a}</text><rect id="blank" y="${cy - 74}" width="270" height="104" rx="22" fill="rgba(255,255,255,.08)" stroke="${CHALK}" stroke-width="6" stroke-dasharray="18 14"/><text font-size="${FS}" font-weight="bold" fill="${CHALK}" y="${cy}">${b}</text></g>`);
+  const L = G('line'), [ta, tb] = L.querySelectorAll('text'), wa = ta.getComputedTextLength(), wb = tb.getComputedTextLength(), read = window.speechSynthesis ? 96 : 0, stop = /^[.!?]$/.test(b) ? 8 : 26, W = read + wa + 26 + 270 + stop + wb; let x = 1000 - W / 2;
+  if (read) { READS.hrline = () => line.replace('_', R.filled ? right : ', blank, '); L.insertAdjacentHTML('beforeend', tbReadSvg('hrline', x, cy - 60, 74)); } R.filled = false;   // its own read button: the missing word is read as "blank"
+  x += read; ta.setAttribute('x', x); const bx = x + wa + 26; G('blank').setAttribute('x', bx); tb.setAttribute('x', bx + 270 + stop);
+  const show = () => { const i = SIZE.hrWords[right]; add(`<g class="hrpic"><rect x="880" y="236" width="240" height="196" rx="26" fill="#fff"/><svg x="912" y="246" width="176" height="176" viewBox="${i % 8 * 256} ${Math.floor(i / 8) * 256} 256 256"><image href="${ART['hr-words']}" width="2048" height="2048"/></svg></g>`, G('behind')); };
+  if (lv === 0) show(); const spots = [600, 1000, 1400], cards = mix([right, ...wrong]), CW = 330, CH = 120;
+  cards.forEach((w, i) => {
+    const id = 'word-' + i, g = part(id, '', spots[i], 800, CH, `<rect x="${-CW / 2}" y="${-CH}" width="${CW}" height="${CH}" rx="26" fill="#fffaf5"/><text y="-40" text-anchor="middle" font-size="${FS}" font-weight="bold" fill="#4a3b5c">${w}</text>`);
+    HANDLERS[id] = { drop(d) {
+      const [px, py] = held(d); if (Math.abs(px - bx - 135) > 240 || Math.abs(py - cy + 22) > 130) return false;
+      if (w !== right) return oops(null, 'Read it again. Try another word.');
+      busy = true; noHint(); quiet(); snapTo(g, bx + 135, cy + 30, .87).then(async () => { beep(GOOD); starBurst(1000, cy); R.filled = true; if (lv === 1) show(); await wait(700); hrGrade('word', 2); goOn(whole, 'Next', share); }); return true;
+    } };
+  });
+  hint('w', spots[cards.indexOf(right)], 740, bx + 135, cy - 22); guide('Which word is missing?');
+}
+
+// ---------- Teach: equal parts. The first cut stays at the top; turn the others until every part is the same, then Cut ----------
+const PZ = { x: 1000, y: 552, r: 285 }, PART = { 2: 'one half', 3: 'one third', 4: 'one fourth', 6: 'one sixth' };
+function share() {
+  busy = false; const lv = hrLevel('share'), n = [2, 4, 3, 6][lv], cuts = { 2: [0, 60], 4: [0, 45, 150, 210], 3: [0, 60, 180], 6: [0, 30, 120, 150, 240, 330] }[n].slice(), { x, y, r } = PZ, at2 = (a, q) => [x + Math.sin(a * Math.PI / 180) * q, y - Math.cos(a * Math.PI / 180) * q];
+  R.parts = n; const pz = `<image href="${ART[hr('pizza')]}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="none"/>`, side = add2 => [String(n), 'equal', 'parts'].map((t, i) => chalk(440, 480 + i * 96, t, i ? 70 : 110)).join('') + (add2 || '');
+  hrBoard(`<g id="side">${side()}</g><g id="pie">${pz}</g><g id="cuts"></g>`);
+  const lines = () => { G('cuts').innerHTML = cuts.map(a => { const [X, Y] = at2(a, r - 4); return `<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="#a8501f" stroke-width="17" stroke-linecap="round"/><line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="#fffaf5" stroke-width="9" stroke-linecap="round"/>`; }).join(''); };
+  const put = i => { const [X, Y] = at2(cuts[i], r + 6); T('cut-' + i).querySelectorAll('.pose').forEach(e => e.setAttribute('transform', `translate(${X} ${Y})`)); };
+  const wrongOne = () => { const o = cuts.map((a, i) => [a, i]).slice(1).sort((p, q) => p[0] - q[0]); const j = o.findIndex(([a], k) => a !== (k + 1) * 360 / n); return j < 0 ? null : [o[j][1], (j + 1) * 360 / n]; };
+  const aim = now => { const w = wrongOne(); if (!w) { R.hint = null; swipeHintOff(); return; } hint('s' + cuts.join(), ...at2(cuts[w[0]], r + 6), ...at2(w[1], r + 6), now); };
+  const ask = () => goOn(`Make ${n} equal parts.`, 'Cut', cut);
+  cuts.forEach((a, i) => { if (!i) return;
+    thing('cut-' + i, `<g class="pose"><circle r="60" fill="rgba(255,255,255,0)"/><circle r="36" fill="#2f8ca3" stroke="#fff" stroke-width="7"/></g>`, 'pick on'); put(i);
+    HANDLERS['cut-' + i] = { move(d) { d.g.style.transform = ''; const v = Math.round((Math.atan2(d.x - x, y - d.y) * 180 / Math.PI + 360) / 15) * 15 % 360; if (v && !cuts.some((c, j) => j !== i && c === v)) { cuts[i] = v; lines(); put(i); } }, drop(d) { d.g.style.transform = ''; aim(); return true; } };
+  });
+  async function cut() {
+    busy = true; noHint(); const s = [...cuts].sort((p, q) => p - q), eq = s.every((a, i) => (s[i + 1] ?? 360) - a === 360 / n);
+    G('things').style.opacity = 0; G('cuts').style.opacity = 0;
+    G('pie').innerHTML = s.map((a, i) => { const z = s[i + 1] ?? 360, pts = [[x, y]]; for (let q = a; q <= z; q += 5) pts.push(at2(q, r * 1.1)); return `<clipPath id="pc${i}"><polygon points="${pts.map(p => p.join()).join(' ')}"/></clipPath><g class="slice" data-a="${(a + z) / 2}"><g clip-path="url(#pc${i})">${pz}</g></g>`; }).join('');
+    const spread = q => room.querySelectorAll('.slice').forEach(e => { const a = e.dataset.a * Math.PI / 180; e.setAttribute('transform', `translate(${Math.sin(a) * 34 * q} ${-Math.cos(a) * 34 * q})`); });
+    await animate(450, q => spread(ease(q)));
+    if (eq) { beep(GOOD); starBurst(x, y); await wait(700); hrGrade('share', 3); return goOn(`${n} equal parts. Each part is ${PART[n]}.`, 'Next', () => { step = 2; drawTasks(true); paper(); }); }
+    miss++; beep(SAD, 'bad'); showToast('Some parts are bigger. Try again.'); await wait(1700); await animate(350, q => spread(1 - ease(q)));
+    G('pie').innerHTML = pz; G('things').style.opacity = G('cuts').style.opacity = ''; busy = false; ask(); aim();
+  }
+  lines(); aim(true); ask();
+}
+
+// ---------- Check: a student's paper. Three answers are right and one is not ----------
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const SUMS4 = [() => { const a = ri(1, 5), b = ri(1, 4); return [a, '+', b, a + b]; },
+  () => { const a = ri(6, 9), b = ri(2, 9); return Math.random() < .5 ? [a, '+', b, a + b] : [a + b, '\u2212', b, a]; },
+  () => { const a = ri(12, 58), b = ri(11, 39); return Math.random() < .5 ? [a, '+', b, a + b] : [a + b, '\u2212', b, a]; },
+  () => { const a = ri(2, 9), b = ri(3, 9); return [a, '\u00d7', b, a * b]; }];
+function paper() {
+  busy = false; const lv = hrLevel('math'), P = []; while (P.length < 4) { const q = SUMS4[lv](); if (!P.some(o => o[0] === q[0] && o[2] === q[2])) P.push(q); }
+  const bad = ri(0, 3), far = lv === 2 ? 10 : lv === 3 ? P[bad][0] : 1, right = P[bad][3], said = right + (right > far + 1 && Math.random() < .5 ? -far : far), Y = i => 330 + i * 165, stamped = new Set(); let fixed = false;
+  const sum = (i, v) => `${P[i][0]} ${P[i][1]} ${P[i][2]} = ${v}`, INK = '#3d4660';
+  scene(photo(hr('paper'))); R.hint = null; R.sum = sum(0, P[0][3]);
+  add(`<text x="1000" y="190" text-anchor="middle" font-size="58" font-weight="bold" fill="#2f8ca3">Math</text><rect id="lit" x="672" y="${Y(bad) - 92}" width="656" height="132" rx="26" fill="#fff1c2" opacity="0"/>` + P.map((q, i) => `<text id="sum${i}" x="690" y="${Y(i)}" font-size="70" font-weight="bold" fill="${INK}">${sum(i, i === bad ? said : q[3])}</text>`).join(''), G('behind'));
+  const g = part('stamp', hr('stamp'), 1670, 800, 300); add(tag(1670, 826, 'Stamp', '#4f9c69', 30), G('front'));
+  const nextRow = () => [0, 1, 2, 3].find(i => !stamped.has(i) && (i !== bad || fixed));
+  const aim = now => { const i = nextRow(); if (i === undefined) return; hint('k' + stamped.size + fixed, 1670, 640, 1230, Y(i) - 170, now); };
+  HANDLERS.stamp = { drop(d) {
+    const x = g.at[0] + d.x - d.x0, y = g.at[1] + d.y - d.y0, i = [0, 1, 2, 3].find(j => Math.abs(y - Y(j) + 20) < 84); if (x < 560 || x > 1440 || i === undefined || stamped.has(i)) return false;
+    if (i === bad && !fixed) { setTimeout(fix, 320); return false; }
+    stamped.add(i); beep(0, 'pop'); add(`<g transform="translate(1282 ${Y(i) - 24})"><g class="popMade"><circle r="42" fill="#5fae7a"/><path d="M-19 0 L-6 14 L21 -15" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g></g>`, G('behind'));
+    if (stamped.size === 4) { busy = true; noHint(); quiet(); g.classList.remove('on', 'pick'); beep(GOOD); starBurst(1000, 560); wait(1500).then(() => { hrGrade('math', 3); step = 3; drawTasks(true); cleanUp(); }); }
+    else if (stamped.size === 3 && !fixed) setTimeout(fix, 650); else aim();
+    return false;
+  } };
+  function fix() {   // the wrong one: help the student with it
+    noHint(); g.classList.add('gone'); G('front').innerHTML = ''; G('lit').setAttribute('opacity', 1); const [a, op, b] = P[bad], N = 1650;
+    const opts = [...new Set([right, said, right + (said > right ? -far : far), right + far * 2])].filter(v => v >= 0).slice(0, 3).sort((p, q) => p - q), top = lv ? 250 : 400;
+    if (!lv) { const dot = (n, y, c) => [...Array(n)].map((_, i) => `<circle cx="${N + (i - (n - 1) / 2) * 62}" cy="${y}" r="25" fill="${c}" stroke="#fff" stroke-width="5"/>`).join(''); add(`<g id="dots">${dot(a, 190, '#3f9fe6')}${dot(b, 262, '#e0457b')}</g>`, G('front')); }   // the easiest step: dots to count
+    opts.forEach((v, i) => {
+      const id = 'num-' + i, cy = top + i * 176, c = thing(id, `<rect x="${N - 120}" y="${cy - 68}" width="240" height="136" rx="28" fill="#fffaf5"/><text x="${N}" y="${cy + 27}" text-anchor="middle" font-size="76" font-weight="bold" fill="#4a3b5c">${v}</text>`, 'on'); c.style.cursor = 'pointer';
+      if (v === right) R.hint = { k: 'fix', x: N, y: cy, X: N, Y: cy + 14 };
+      HANDLERS[id] = { tap() {
+        if (busy) return; if (v !== right) return void oops(c, 'Not yet. Try another number.');
+        busy = true; noHint(); quiet(); beep(GOOD); const t = G('sum' + bad); room.querySelectorAll('[data-id^="num-"]').forEach(e => e.classList.add('gone')); if (G('dots')) G('dots').remove();
+        animate(300, q => t.setAttribute('opacity', 1 - q)).then(() => { t.textContent = sum(bad, right); return animate(300, q => t.setAttribute('opacity', q)); }).then(() => { G('lit').setAttribute('opacity', 0); room.querySelectorAll('[data-id^="num-"]').forEach(e => e.remove()); fixed = true; g.classList.remove('gone'); add(tag(1670, 826, 'Stamp', '#4f9c69', 30), G('front')); busy = false; guide('Now stamp the right answers.'); aim(); });
+      } };
+    });
+    guide(`Almost! What is ${a} ${op} ${b}?`, false, null, null);
+  }
+  aim(true); guide('Stamp the answers that are right.');
+}
+
+// ---------- Clean up: rub today's lessons off the board (40% and 2 seconds; it ends when you let go) ----------
+function cleanUp() {
+  busy = false; const seen = new Set(), COL = 12, ROW = 6; let used = 0, path = '', last = 0, end = 0;
+  hrBoard(`<mask id="wipe" maskUnits="userSpaceOnUse" x="0" y="0" width="2000" height="1116"><rect width="2000" height="1116" fill="#fff"/><path id="wiped" fill="none" stroke="#000" stroke-width="170" stroke-linecap="round" stroke-linejoin="round"/></mask>
+    <g mask="url(#wipe)"><g id="notes">${chalk(620, 370, R.time, 58)}${chalk(1390, 370, R.sum, 74)}<g data-say="">${chalk(1000, 570, R.sentence.replace(/[.]$/, ''), 60)}</g>${chalk(620, 770, `${R.parts} equal parts`, 60)}${chalk(1390, 770, `1/${R.parts}`, 90)}</g></g>`, false);
+  const g = part('eraser', hr('eraser'), ERASER.x, ERASER.y, ERASER.h);
+  HANDLERS.eraser = { grab() { clearTimeout(end); last = 0; }, move(d) {
+    const [x, y] = held(d), now = performance.now(); if (x < 200 || x > 1800 || y < 200 || y > 900) { last = 0; return; }
+    path += `${last ? 'L' : 'M'}${x.toFixed(0)} ${y.toFixed(0)}`; if (!last) path += 'h.1'; else used += Math.min(120, now - last); last = now; G('wiped').setAttribute('d', path);
+    for (let c = 0; c < COL; c++) for (let r = 0; r < ROW; r++) if (Math.hypot(260 + (c + .5) * 1480 / COL - x, 270 + (r + .5) * 560 / ROW - y) < 95) seen.add(c * 10 + r);
+  }, drop() { if (seen.size >= COL * ROW * .4) end = setTimeout(finish, Math.max(700, RUB_MIN - used)); return false; } };
+  async function finish() {
+    busy = true; noHint(); quiet(); g.classList.remove('on', 'pick'); beep(GOOD); await animate(400, q => G('notes').setAttribute('opacity', 1 - q)); starBurst(1000, 520); await wait(1200);
+    step = 4; drawTasks(); payMe(10, 'Helped the teacher in the Homeroom at the School', 'Teachers plan lessons, check work and help students learn from mistakes. You did it all today!', 'Help the teacher again', 'teacher');
+  }
+  hint('e', ERASER.x, ERASER.y - 40, 700, 560, true); guide('Erase the board.');
+}
+
 // ---------- task bar ----------
 const im = (k, w) => { const h = w * SIZE[k][1] / SIZE[k][0]; return `<image href="${ART[k]}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/>`; };
-const ICON = { copy: im('note-quarter', 13), song: `<g transform="translate(-9 2)">${im('note-quarter', 12)}</g><g transform="translate(10 -2)">${im('note-half', 11)}</g>`, umbrella: im('umb-plastic', 38), window: im('win-frame', 36), pillow: im('pil-cotton', 40), jumprope: im('m-rope', 38), mirror: im('mir-metal', 25),
+const ICON = { hrclock: im('hr-clock', 42), hrteach: im('hr-apple', 35), hrcheck: im('hr-stamp', 37), hrclean: im('hr-eraser', 42), copy: im('note-quarter', 13), song: `<g transform="translate(-9 2)">${im('note-quarter', 12)}</g><g transform="translate(10 -2)">${im('note-half', 11)}</g>`, umbrella: im('umb-plastic', 38), window: im('win-frame', 36), pillow: im('pil-cotton', 40), jumprope: im('m-rope', 38), mirror: im('mir-metal', 25),
   mixing: im('pot-red', 38), paint: `<g transform="rotate(40)">${im('artbrush', 7.4)}</g>`, clean: im('cup', 31), framing: im('frame', 40),
   drive: im('rb-r-frontside', 40), code: im('rb-b-up', 36), fix: im('rb-cone', 30),
   color: '<circle cx="-9" cy="7" r="10" fill="#d9534a"/><circle cx="9" cy="7" r="10" fill="#3f86c9"/><circle cy="-9" r="10" fill="#ffc94d"/>',
@@ -1514,7 +1699,8 @@ function payMe(amount, words, say, again, who = 'scientist', after) {
 }
 document.getElementById('adAgain').addEventListener('click', () => {
   if (MODE === 'robots') { const ad = document.getElementById('allDone'); ad.classList.remove('open', 'paid'); ad.setAttribute('aria-hidden', 'true'); step = 0; ready = false; drawTasks(); return robots(); }   // again: the next courses, right away
-  if (!MUSIC) return toRoom({ art: 'schoolArt', engineering: 'schoolEngineering' }[MODE] || 'schoolScience');
+  if (MODE === 'teacher') { const ad = document.getElementById('allDone'); ad.classList.remove('open', 'paid'); ad.setAttribute('aria-hidden', 'true'); step = 0; ready = false; drawTasks(); return homeroom(); }   // again: a new school day, right away
+  if (!MUSIC) return toRoom({ art: 'schoolArt', engineering: 'schoolEngineering', teacher: 'schoolHomeroom' }[MODE] || 'schoolScience');
   const ad = document.getElementById('allDone'); ad.classList.remove('open', 'paid'); ad.setAttribute('aria-hidden', 'true');   // the instrument opens again, just like tapping it in the Music Room (Mac, Dec 20, 2026)
   step = 0; ready = false; drawTasks(); piano();
 });

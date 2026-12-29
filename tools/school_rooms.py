@@ -6,7 +6,7 @@ import base64, io, json, os, re, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 TOP = 4   # the 2000 x 1125 pictures lose 4 rows at the top and 5 at the bottom, like every room
 def load(f, h): return Image.open(f'school-art/{f}.jpg').convert('RGB').resize((2000, h), Image.LANCZOS)
-ROOMS = {k: load(f, 1125).crop((0, TOP, 2000, TOP + 1116)) for k, f in (('HALL', 'hallway'), ('SCIENCE', 'science'), ('MUSIC', 'music'), ('ART', 'art'), ('HOMEROOM', 'homeroom'), ('BOARD', 'homeroom-board'))}
+ROOMS = {k: load(f, 1125).crop((0, TOP, 2000, TOP + 1116)) for k, f in (('HALL', 'hallway'), ('SCIENCE', 'science'), ('MUSIC', 'music'), ('ART', 'art'), ('HOMEROOM', 'homeroom'))}
 ROOMS['ENGINEERING'] = load('engineering', 1012)   # Mac's whole wide picture
 # outlines traced in the 2000-wide pictures; [room, outline, things in front (the glow hides behind them)]
 SHAPES = {
@@ -91,7 +91,7 @@ def big(f, h):
     im = Image.open(f'school-art/{f}.jpg').convert('RGB'); k = im.width / 2000
     if h == 1125: im = im.crop((0, round(TOP * k), im.width, round((TOP + 1116) * k))); h = 1116
     return im.resize((3740, round(h * 1.87)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.4, percent=70, threshold=2))
-ROOMS = {k: big(f, 1012 if k == 'ENGINEERING' else 1125) for k, f in (('HALL', 'hallway'), ('SCIENCE', 'science'), ('MUSIC', 'music'), ('ART', 'art'), ('ENGINEERING', 'engineering'), ('HOMEROOM', 'homeroom'), ('BOARD', 'homeroom-board'))}
+ROOMS = {k: big(f, 1012 if k == 'ENGINEERING' else 1125) for k, f in (('HALL', 'hallway'), ('SCIENCE', 'science'), ('MUSIC', 'music'), ('ART', 'art'), ('ENGINEERING', 'engineering'), ('HOMEROOM', 'homeroom'))}
 ROOMS['ROBOTS'] = robots()
 block = '\n'.join(['// SCHOOL_ROOMS start (made by tools/school_rooms.py)'] + [f"const SCHOOL_{k} = '{url(im, 'JPEG', quality=90, optimize=True, progressive=True)}';" for k, im in ROOMS.items()] +
   [f"const SCHOOL_LOGO = '{url(logo, 'WEBP', quality=92)}';", 'const SCHOOL_GLOW = ' + json.dumps({k: {'box': b, 'shape': url(g, 'WEBP', lossless=True)} for k, (b, g) in G.items()}) + ';', '// SCHOOL_ROOMS end'])
