@@ -166,7 +166,7 @@ const bloom = {
       if (this.spelled < 3) this.newWord();
       else {
         this.map.forEach((r, y) => r.forEach((v, x) => { const k = x + ',' + y; if (!v && !this.grown[k]) this.grown[k] = 1 + (x * 7 + y * 11) % 5; }));
-        this.word = ''; this.score += 500; this.say = 'All in bloom!'; this.hold = 2; this.after = () => this.next(); return;
+        this.word = ''; this.score += 500; this.say = 'All in bloom!'; SAVE.set('gardenDone', 1); this.hold = 2; this.after = () => this.next(); return;
       }
     }
     if ((this.idle += dt) > 14) { this.idle = 0; this.hint = 6; this.wrong += 2; } this.hint -= dt; this.tiles.forEach(o => { o.shy -= dt; });
@@ -301,7 +301,7 @@ const comet = {
     this.foes.push(...(this.more || [])); this.more = []; this.foes = this.foes.filter(f => !f.gone && f.y < H + 14);
     this.bolts.forEach(b => { if (Math.hypot(b.x - me.x, b.y - me.y) < 6 && this.bump()) b.gone = 1; });
     this.gifts = this.gifts.filter(p => { p.y += 38 * dt; if (!this.after && Math.hypot(p.x - me.x, p.y - me.y) < 12) { if (p.k === 'two') me.two = 9; else me.guard = 1; this.score += 50; beep([[523, 0, .06], [784, .06, .06], [1047, .12, .12]]); return false; } return p.y < H + 8; });
-    if (this.sums >= SUMN && !this.sum && this.gap < 0 && !this.foes.length && !this.after) { this.tug = 0; this.score += 100; this.next(); beep([[523, 0, .08], [659, .08, .08], [784, .16, .16]]); }
+    if (this.sums >= SUMN && !this.sum && this.gap < 0 && !this.foes.length && !this.after) { this.tug = 0; this.score += 100; SAVE.set('waveDone', 1); this.next(); beep([[523, 0, .08], [659, .08, .08], [784, .16, .16]]); }
   },
   pop(f) {
     f.gone = 1; this.score += f.pts; burst(f.x, f.y, { rock: 't', num: 't', bit: 't', dish: 'b', dart: 'r', tug: 'p' }[f.k], f.k === 'tug' ? 50 : 12, f.k === 'tug' ? 120 : 70); beep([[196, 0, .05], [130, .05, .08]]);
@@ -357,7 +357,9 @@ function layout(p) {   // the game screen is as big as it can be without the arr
 }
 const paused = () => document.hidden || $('tbSet').classList.contains('open');
 { const ic = document.querySelector('#tbCard .tb-plain'); if (ic) document.querySelector('#mPlay .buy-ic').innerHTML = ic.outerHTML; }   // the money card on the Buy button
-function menu(m) { mode = m; $('hearIt').hidden = $('wordPic').hidden = true; if (window.tbReadStop) tbReadStop(); pad.show(false); for (const k in keys) keys[k] = 0; $('menu').hidden = false; }
+// the grand prize trophy: a garden and a wave, on any day. It waits for the menu, never in the middle of a game (Mac, Dec 29, 2026)
+const prize = () => { if (mode !== 'play' && window.tbTrophy && SAVE.get('gardenDone', 0) && SAVE.get('waveDone', 0)) tbTrophy(['am1']); };
+function menu(m) { setTimeout(prize, m === 'over' ? 1600 : 700); mode = m; $('hearIt').hidden = $('wordPic').hidden = true; if (window.tbReadStop) tbReadStop(); pad.show(false); for (const k in keys) keys[k] = 0; $('menu').hidden = false; }
 function over(score) { endScore = score; newBest = score > SAVE.get(game.key, 0); if (newBest) SAVE.set(game.key, score); bits.length = 0; told = game.told(); menu('over'); beep(newBest ? [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .3]] : [[392, 0, .15], [330, .15, .15], [262, .3, .3]]); }
 $('mPlay').onclick = () => {
   if (window.tbMoney && tbMoney() < 5) { note = 'You need $5 to play'; noteT = 3; beep([[220, 0, .12], [165, .12, .2]]); return; }
