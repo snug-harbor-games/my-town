@@ -76,6 +76,7 @@
   .boxed .guide button { margin: 0; white-space: nowrap; font-size: clamp(11px, 1.8cqw, 20px); }
   .boxed .guide .keep-done { grid-column: 3; grid-row: 1; justify-self: end; }
   @media (max-height: 600px) { .boxed .guide { width: 92%; grid-template-columns: auto 1fr auto; gap: 6px; font-size: 10px; line-height: 1.2; } .boxed .guide .say { max-width: none; } .boxed .guide .keep-done { min-height: 30px; padding: 0 8px; font-size: 10px; white-space: normal; max-width: 92px; } }   /* phones */
+  @media (max-height: 600px), (max-width: 600px) { .play.teacher .guide .keep-done { min-height: 26px; padding: 0 10px; margin-left: 8px; font-size: 11px; } .play.teacher .guide { white-space: nowrap; font-size: 11px; padding: 4px 10px; } }   /* phones: the button stays on the words' line, off the clock */
   .guide.nudge { animation: nudge .45s ease-out; }
   @keyframes nudge { 0%, 100% { transform: translate(-50%, var(--gy, 0)) scale(1); } 40% { transform: translate(-50%, var(--gy, 0)) scale(1.12); } }
   .readout { opacity: 0; transition: opacity .2s; pointer-events: none; }
@@ -1399,9 +1400,10 @@ if (MODE === 'robots') {
 
 
 // ---------- Homeroom: Teacher's helper (Mac, Dec 29, 2026; pictures cut by school/homeroom_art.py, plan in school-art/homeroom-plan.md) ----------
-// Help the teacher through a school day. Clock: turn the two hands to the time on the chalkboard, twice. Teach: a pattern, a sentence with a missing word, a pizza cut into equal parts.
-// Check: stamp the right answers on a student's paper and fix the wrong one. Clean up: rub the board with the eraser, then you get paid (career Teacher).
+// Help the teacher through a school day. Clock: learn what the hands show (the first time), then turn the two hands to the time on the chalkboard, twice. Teach: a pattern, a sentence with a missing word, a pizza cut into equal parts.
+// Check: go down a student's paper; press the stamp on each right answer and fix the wrong one with the pencil. Clean up: rub the board with the eraser, then you get paid (career Teacher).
 // Each kind of question gets a step harder after one with no mistakes, and a step easier after two mistakes or more (SAVE 'teach'). The game writes every word and number itself.
+if (MODE === 'teacher') play.classList.add('teacher');
 const CHALK = '#f8f6ea', hr = k => 'hr-' + k;
 let miss = 0;
 const hrLevel = k => SAVE.get('teach', {})[k] || 0;
@@ -1412,43 +1414,100 @@ const fit = (key, cx, cy, box) => { const [W, H] = SIZE[key], k = box / Math.max
 const ERASER = { x: 1480, y: 907, h: 64 };
 const hrBoard = (art = '', eraser = true) => { scene(`${photo(hr('board'))}${eraser ? at(ERASER.x, ERASER.y, 1, png(hr('eraser'), ERASER.h)) : ''}${art}`); R.hint = null; };
 const hint = (k, x, y, X, Y, now) => now ? engHint(k, x, y, X, Y) : (swipeHintOff(), R.hint = { k, x, y, X, Y });   // now: the hand shows the move right away; else it waits until a player seems unsure
-function homeroom() { R = { hint: null }; busy = false; miss = 0; const early = rnd(DAY.slice(0, 5)), late = rnd(DAY.slice(5)); R.day = [early, late]; setClock(0); }
+function homeroom() { R = { hint: null }; busy = false; miss = 0; const early = rnd(DAY.slice(0, 5)), late = rnd(DAY.slice(5)); R.day = [early, late];
+  if (!SAVE.get('clock')) SAVE.set('teach', { ...SAVE.get('teach', {}), time: 0 });   // never had the clock lesson: start with o'clock
+  setClock(0); }
 
 // ---------- Clock ----------
+// The first time each kind of time comes up (o'clock, half past, by fives) a short lesson shows it, then you try it (Mac, Dec 29, 2026: teach first). "Show me how" on the job's line plays it again.
 const DAY = [['School starts', 8], ['Art class', 9], ['Music class', 10], ['Science class', 11], ['Lunch', 12], ['Recess', 1], ['Reading time', 2], ['School ends', 3]];
-const CK = { x: 1375, y: 530, k: 1.15, hand: .49 };
+const CK = { x: 1400, y: 522, k: .98, hand: .49, ink: { h: '#5b4437', m: '#d9531f' } };
 const PIVOT = { h: ['hour', 304 / 357], m: ['minute', 409 / 457] };   // how far down each hand its hole is
-const clockText = (h, m) => `${h}:${String(m).padStart(2, '0')}`;
-function setClock(n) {
-  const lv = hrLevel('time'), [what, H] = R.day[n], M = lv === 0 ? 0 : lv === 1 ? (n ? 30 : 0) : lv === 2 ? rnd([15, 30, 45]) : 5 * rnd([1, 2, 4, 5, 7, 8, 10, 11]);
-  const time = clockText(H, M); R.time = `${what} ${time}`; busy = false;
-  let h = (H + 3 + Math.floor(Math.random() * 6)) % 12, m = M === 30 || M === 0 ? 20 : 0; if (Math.abs(h * 30 + m / 2 - m * 6) < 40) h = (h + 4) % 12 === H % 12 ? (h + 5) % 12 : (h + 4) % 12;
-  const { x, y, k } = CK, D = 497 * k, nums = [...Array(12)].map((_, i) => { const a = (i + 1) * Math.PI / 6, r = 131 * k; return `<text x="${x + Math.sin(a) * r}" y="${y - Math.cos(a) * r + 15}" text-anchor="middle" font-size="42" font-weight="bold" fill="#4a3428">${i + 1}</text>`; }).join('');
-  hrBoard(chalk(620, 480, what, 76) + chalk(620, 660, time, 150) + `<image href="${ART[hr('clock')]}" x="${x - D / 2}" y="${y - D / 2}" width="${D}" height="${D}"/>${nums}`);
-  const tip = {}, ang = { h: () => h * 30 + m / 2, m: () => m * 6 };
-  const turn = () => ['h', 'm'].forEach(i => T('hand' + i).querySelectorAll('.pose').forEach(e => e.setAttribute('transform', `translate(${x} ${y}) rotate(${ang[i]()})`)));
-  const ok = { h: () => h === H % 12, m: () => m === M };
+const clockText = (h, m) => `${h}:${String(m).padStart(2, '0')}`, two = m => String(m).padStart(2, '0');
+// The clock and, on the left, its time on two cards: the short hand's picture under the hour, the long hand's under the minutes.
+// want: [hour, minutes] the cards show; without it they show what the clock says. even: the short hand sits right on its number.
+function clockFace(head, h, m, { want, even, fives } = {}) {
+  const { x, y, k, ink } = CK, D = 497 * k, on = (n, r) => { const a = n * Math.PI / 6; return [x + Math.sin(a) * r, y - Math.cos(a) * r]; };
+  const nums = [...Array(12)].map((_, i) => { const [X, Y] = on(i + 1, 227 * k); return `<g class="ck-n"><circle cx="${X}" cy="${Y}" r="32" fill="#fffaf5" opacity="0"/><text x="${X}" y="${Y + 13}" text-anchor="middle" font-size="36" font-weight="bold" fill="#fff">${i + 1}</text></g>`; }).join('');
+  const mins = [...Array(12)].map((_, i) => { const [X, Y] = on(i + 1, 289 * k); return `<text class="ck-m" x="${X}" y="${Y + 11}" text-anchor="middle" font-size="30" font-weight="bold" fill="#ffb48f" opacity="${fives ? 1 : 0}">${(i + 1) * 5 % 60 || '00'}</text>`; }).join('');
+  const card = (i, cx) => { const [key] = PIVOT[i], [w, l] = SIZE[hr(key)], s = .42; return `<g class="ck-card"><rect x="${cx - 118}" y="440" width="236" height="180" rx="26" fill="#fffaf5"/><text x="${cx}" y="577" text-anchor="middle" font-size="128" font-weight="bold" fill="${ink[i]}"></text><g transform="translate(${cx - l * s / 2} 690) rotate(-90) translate(${-w * s / 2} 0)"><rect x="-7" y="-10" width="${w * s + 14}" height="${l * s + 20}" rx="26" fill="#fffaf5"/><image href="${ART[hr(key)]}" width="${w * s}" height="${l * s}"/></g></g>`; };
+  hrBoard(chalk(620, 370, head, 70) + `<g id="ckCards">${card('h', 480)}${chalk(620, 570, ':', 110)}${card('m', 760)}</g><image href="${ART[hr('clock')]}" x="${x - D / 2}" y="${y - D / 2}" width="${D}" height="${D}"/>${nums}${mins}`);
+  const F = { h, m, tip: {}, g: {}, ink }, N = [...room.querySelectorAll('.ck-n')], L = [...room.querySelectorAll('.ck-m')], cards = [...room.querySelectorAll('.ck-card')], digits = cards.map(c => c.querySelector('text'));
   ['h', 'm'].forEach(i => {
-    const [key, p] = PIVOT[i], [w, l] = SIZE[hr(key)], s = CK.hand; tip[i] = l * p * s;
-    thing('hand' + i, `<g class="pose"><rect x="-42" y="${-tip[i] - 20}" width="84" height="${tip[i] + 50}" fill="rgba(255,255,255,0)"/><image href="${ART[hr(key)]}" x="${-w * s / 2}" y="${-tip[i]}" width="${w * s}" height="${l * s}"/></g>`, 'pick');
-    HANDLERS['hand' + i] = { move(d) {
-      d.g.style.transform = ''; if (Math.hypot(d.x - x, d.y - y) < 36) return; const a = (Math.atan2(d.x - x, y - d.y) * 180 / Math.PI + 360) % 360;
-      if (i === 'h') h = ((Math.round((a - m / 2) / 30) % 12) + 12) % 12; else m = Math.round(a / 30) % 12 * 5; turn();
-    }, drop(d) {
-      d.g.style.transform = ''; if (ok.h() && ok.m()) { done(); return true; }
-      if (!ok[i]()) { miss++; beep(SAD, 'bad'); R.off = (R.off || 0) + 1; showToast(i === 'h' ? (R.off > 1 ? `Point the short hand to the ${H}.` : 'The short hand shows the hour.') : (R.off > 1 ? `Point the long hand to the ${M / 5 || 12}.` : 'The long hand shows the minutes.')); } else R.off = 0;
-      next(); return true;
-    } };
+    const [key, p] = PIVOT[i], [w, l] = SIZE[hr(key)], s = CK.hand, t = F.tip[i] = l * p * s;
+    F.g[i] = thing('hand' + i, `<g class="pose"><rect x="-42" y="${-t - 20}" width="84" height="${t + 50}" fill="rgba(255,255,255,0)"/><image href="${ART[hr(key)]}" x="${-w * s / 2}" y="${-t}" width="${w * s}" height="${l * s}"/></g>`, '');
+    F.g[i].poses = F.g[i].querySelectorAll('.pose');
   });
-  function next(now) {   // the hand that still has to move glows, on top of the other one
-    const i = ok.h() ? 'm' : 'h', g = T('hand' + i); ['h', 'm'].forEach(j => T('hand' + j).classList.toggle('on', j === i)); g.parentNode.appendChild(g);
-    const a = ang[i]() * Math.PI / 180, b = (i === 'h' ? H * 30 + m / 2 : M * 6) * Math.PI / 180, r = tip[i] * .8; hint('c' + n + i, x + Math.sin(a) * r, y - Math.cos(a) * r, x + Math.sin(b) * r, y - Math.cos(b) * r, now);
-  }
+  F.ang = { h: () => F.h * 30 + (even ? 0 : F.m / 2), m: () => F.m * 6 };
+  F.draw = () => { ['h', 'm'].forEach(i => F.g[i].poses.forEach(e => e.setAttribute('transform', `translate(${x} ${y}) rotate(${F.ang[i]()})`)));
+    const [a, b] = want || [Math.floor(F.h + 1e-6) % 12 || 12, Math.round(F.m / 5) * 5 % 60]; digits[0].textContent = a; digits[1].textContent = two(b); };
+  F.light = (n, i) => N.forEach((g, j) => { const yes = j + 1 === (n || 12) && n !== null; g.firstChild.setAttribute('opacity', yes ? 1 : 0); g.lastChild.setAttribute('fill', yes ? ink[i] : '#fff'); });   // one number stands out, in its hand's color
+  F.fives = upTo => L.forEach((t, j) => t.setAttribute('opacity', j < upTo ? 1 : 0));
+  F.only = i => ['h', 'm'].forEach((j, q) => { const o = !i || i === j ? 1 : .25; F.g[j].style.opacity = o; cards[q].style.opacity = o; });
+  F.live = () => F.g.h.isConnected;
+  F.turn = (i, ok, onDone, onMiss, moved) => {   // this hand can be turned
+    F.g[i].classList.add('pick'); HANDLERS['hand' + i] = { move(d) {
+      d.g.style.transform = ''; if (Math.hypot(d.x - x, d.y - y) < 36) return; const a = (Math.atan2(d.x - x, y - d.y) * 180 / Math.PI + 360) % 360;
+      if (i === 'h') F.h = ((Math.round((a - (even ? 0 : F.m / 2)) / 30) % 12) + 12) % 12; else F.m = Math.round(a / 30) % 12 * 5; F.draw(); if (moved) moved();
+    }, drop(d) { d.g.style.transform = ''; if (ok()) onDone(i); else onMiss(i); return true; } };
+  };
+  F.glow = i => { ['h', 'm'].forEach(j => F.g[j].classList.toggle('on', j === i)); if (i) F.g[i].parentNode.appendChild(F.g[i]); };   // the glowing hand is on top of the other one
+  F.aim = (key, i, H, M, now) => { const a = F.ang[i]() * Math.PI / 180, b = (i === 'h' ? H * 30 + (even ? 0 : F.m / 2) : M * 6) * Math.PI / 180, r = F.tip[i] * .8; hint(key, x + Math.sin(a) * r, y - Math.cos(a) * r, x + Math.sin(b) * r, y - Math.cos(b) * r, now); };
+  F.stop = () => { noHint(); quiet(); F.glow(null); ['h', 'm'].forEach(j => F.g[j].classList.remove('pick')); };
+  F.draw(); return F;
+}
+
+// ---------- learning the clock: watch a hand move, then turn it yourself. Nothing here counts as a mistake ----------
+const kindOf = m => m === 0 ? 'hour' : m === 30 ? 'half' : 'five';
+const LESSON = {
+  hour: async () => {
+    await watch('The short hand shows the hour.', 12, 0, 'h', async F => { for (let n = 0; n < 12 && F.live(); n++) { F.h = n; F.draw(); F.light(n, 'h'); await wait(620); if (F.live()) await animate(260, q => { F.h = n + ease(q); F.draw(); }); } });
+    const t = rnd([3, 4, 5]); await tryIt(`Point the short hand to ${t}.`, 12, 0, 'h', t, 0);
+    await watch('The long hand shows the minutes.', t, 0, 'm', async F => { F.light(12, 'm'); await wait(700); if (F.live()) F.light(null); await animate(4200, q => { F.h = t; F.m = q * 60; F.draw(); }); F.m = 0; F.draw(); if (F.live()) F.light(12, 'm'); await wait(700); });
+    await tryIt('Point the long hand to 12.', t, 20, 'm', t, 0, `The long hand is on 12. It is ${t} o'clock.`);
+  },
+  half: async () => {
+    await watch('Halfway around is 30 minutes.', 4, 0, 'm', async F => { F.m = 0; F.draw(); F.light(12, 'm'); await wait(800); if (F.live()) F.light(null); await animate(1900, q => { F.m = 30 * ease(q); F.draw(); }); if (F.live()) F.light(6, 'm'); await wait(1500); });
+    await tryIt('Point the long hand to 6.', 4, 0, 'm', 4, 30, 'It is 4:30. The short hand is halfway to 5.');
+  },
+  five: async () => {
+    await watch('Count by 5 at each number.', 4, 0, 'm', async F => { F.m = 0; F.draw(); F.fives(0); F.light(12, 'm'); await wait(700); for (let n = 1; n < 12 && F.live(); n++) { await animate(260, q => { F.m = (n - 1 + ease(q)) * 5; F.draw(); }); F.fives(n); F.light(n, 'm'); await wait(560); } await wait(900); });
+    const t = rnd([2, 4, 8]); await tryIt(`Point the long hand to ${t * 5} minutes.`, 4, 0, 'm', 4, t * 5, `The long hand is on ${t}. That is ${t * 5} minutes.`, true);
+  },
+};
+function watch(words, h, m, i, show) {   // it plays over and over until Next
+  busy = true; const F = clockFace('Telling time', h % 12, m); F.only(i); F.glow(i);
+  (async () => { while (F.live() && !F.over) await show(F); })();
+  return new Promise(res => goOn(words, 'Next', () => { F.over = true; res(); }));
+}
+function tryIt(words, h, m, i, H, M, after, fives) {
+  busy = false; const F = clockFace('Telling time', h % 12, m, { fives, even: i === 'h' || M === 0 }), n = i === 'h' ? H : M / 5; F.only(i); F.glow(i); if (!fives) F.light(n, i);
+  const aim = now => F.aim('L' + words, i, H, M, now); aim(true); guide(words);
+  return new Promise(res => F.turn(i, () => i === 'h' ? F.h === H % 12 : F.m === M, async () => {
+    busy = true; F.stop(); F.only(null); F.light(n, i); beep(GOOD); starBurst(CK.x, CK.y);
+    if (after) goOn(after, 'Next', res); else { await wait(1500); res(); }
+  }, () => { F.light(n, i); aim(true); }));
+}
+async function teachClock(kind, back) { await LESSON[kind](); SAVE.set('clock', { ...SAVE.get('clock', {}), [kind]: 1 }); back(); }
+
+function setClock(n) {
+  const lv = hrLevel('time'), [what, H] = R.day[n], T0 = R.set = R.set || []; T0[n] = T0[n] ?? (lv === 0 ? 0 : lv === 1 ? (n ? 30 : 0) : lv === 2 ? rnd([15, 30, 45]) : 5 * rnd([1, 2, 4, 5, 7, 8, 10, 11]));
+  const M = T0[n], kind = kindOf(M); if (!SAVE.get('clock', {})[kind]) return teachClock(kind, () => setClock(n));
+  const time = clockText(H, M); R.time = `${what} ${time}`; R.off = 0; busy = false;
+  let h = (H + 3 + Math.floor(Math.random() * 6)) % 12; const m = M === 0 ? 20 : 0; if (Math.abs(h * 30 + m / 2 - m * 6) < 40) h = (h + 4) % 12 === H % 12 ? (h + 5) % 12 : (h + 4) % 12;
+  const F = clockFace(what, h, m, { want: [H, M], even: M === 0, fives: lv === 2 && kind === 'five' }), ok = { h: () => F.h === H % 12, m: () => F.m === M };
+  const next = now => { const i = ok.h() ? 'm' : 'h'; F.glow(i); F.aim('c' + n + i, i, H, M, now); };   // the hand that still has to move glows
+  const drop = i => {
+    if (ok.h() && ok.m()) return done(); if (ok[i]()) { R.off = 0; F.light(null); return next(); }
+    miss++; beep(SAD, 'bad'); R.off++; F.light(i === 'h' ? H : M / 5, i); if (i === 'm' && kind === 'five') F.fives(12);   // the number to point at stands out
+    showToast(i === 'h' ? `That is ${F.h || 12}. Point the short hand to ${H}.` : `That is ${two(F.m)}. Point the long hand to ${M / 5 || 12}.`); next();
+  };
+  ['h', 'm'].forEach(i => F.turn(i, ok[i], drop, drop));
   async function done() {
-    busy = true; noHint(); quiet(); R.off = 0; ['h', 'm'].forEach(j => T('hand' + j).classList.remove('on', 'pick')); beep(GOOD); starBurst(x, y); await wait(1500);
+    busy = true; F.stop(); F.light(null); beep(GOOD); starBurst(CK.x, CK.y); await wait(1500);
     if (!n) return setClock(1); hrGrade('time', 3); step = 1; drawTasks(true); pattern();
   }
-  turn(); next(!n); guide(`Set the clock to ${time}.`);
+  next(!n); guide(`Set the clock to ${time}.`, false, () => teachClock(kind, () => setClock(n)), 'Show me how');
 }
 
 // ---------- Teach: a pattern ----------
@@ -1523,45 +1582,60 @@ function share() {
   lines(); aim(true); ask();
 }
 
-// ---------- Check: a student's paper. Three answers are right and one is not ----------
+// ---------- Check: a student's paper, one answer at a time. Three are right (press the stamp on them) and one is not (fix it with the pencil, then stamp it) ----------
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const SUMS4 = [() => { const a = ri(1, 5), b = ri(1, 4); return [a, '+', b, a + b]; },
   () => { const a = ri(6, 9), b = ri(2, 9); return Math.random() < .5 ? [a, '+', b, a + b] : [a + b, '\u2212', b, a]; },
   () => { const a = ri(12, 58), b = ri(11, 39); return Math.random() < .5 ? [a, '+', b, a + b] : [a + b, '\u2212', b, a]; },
   () => { const a = ri(2, 9), b = ri(3, 9); return [a, '\u00d7', b, a * b]; }];
+const BOX = { x: 1260, w: 150, h: 104 };   // where the stamp goes on each line
 function paper() {
   busy = false; const lv = hrLevel('math'), P = []; while (P.length < 4) { const q = SUMS4[lv](); if (!P.some(o => o[0] === q[0] && o[2] === q[2])) P.push(q); }
-  const bad = ri(0, 3), far = lv === 2 ? 10 : lv === 3 ? P[bad][0] : 1, right = P[bad][3], said = right + (right > far + 1 && Math.random() < .5 ? -far : far), Y = i => 330 + i * 165, stamped = new Set(); let fixed = false;
-  const sum = (i, v) => `${P[i][0]} ${P[i][1]} ${P[i][2]} = ${v}`, INK = '#3d4660';
+  const bad = ri(1, 3), far = lv === 2 ? 10 : lv === 3 ? P[bad][0] : 1, right = P[bad][3], said = right + (right > far + 1 && Math.random() < .5 ? -far : far), Y = i => 345 + i * 175; let at1 = 0, fixed = false;   // the first one is always right, so the hand can show the stamp
+  const sum = (i, v) => `${P[i][0]} ${P[i][1]} ${P[i][2]} = ${v}`, INK = '#3d4660', ASK = 'Right? Stamp it. Wrong? Use the pencil.';
   scene(photo(hr('paper'))); R.hint = null; R.sum = sum(0, P[0][3]);
-  add(`<text x="1000" y="190" text-anchor="middle" font-size="58" font-weight="bold" fill="#2f8ca3">Math</text><rect id="lit" x="672" y="${Y(bad) - 92}" width="656" height="132" rx="26" fill="#fff1c2" opacity="0"/>` + P.map((q, i) => `<text id="sum${i}" x="690" y="${Y(i)}" font-size="70" font-weight="bold" fill="${INK}">${sum(i, i === bad ? said : q[3])}</text>`).join(''), G('behind'));
-  const g = part('stamp', hr('stamp'), 1670, 800, 300); add(tag(1670, 826, 'Stamp', '#4f9c69', 30), G('front'));
-  const nextRow = () => [0, 1, 2, 3].find(i => !stamped.has(i) && (i !== bad || fixed));
-  const aim = now => { const i = nextRow(); if (i === undefined) return; hint('k' + stamped.size + fixed, 1670, 640, 1230, Y(i) - 170, now); };
+  add(`<text x="1000" y="190" text-anchor="middle" font-size="58" font-weight="bold" fill="#2f8ca3">Math</text><rect id="lit" x="660" width="680" height="148" rx="26" fill="#fff1c2"/><rect id="box" x="${BOX.x - BOX.w / 2}" width="${BOX.w}" height="${BOX.h}" rx="22" fill="#fff" stroke="#4f9c69" stroke-width="5" stroke-dasharray="16 12"/>` + P.map((q, i) => `<text id="sum${i}" x="684" y="${Y(i)}" font-size="${lv > 1 ? 62 : 70}" font-weight="bold" fill="${INK}">${sum(i, i === bad ? said : q[3])}</text>`).join(''), G('behind'));
+  const g = part('stamp', hr('stamp'), 1670, 800, 300), pen = part('pencil', hr('pencil'), 509, 917, 668), mid = i => Y(i) - 25, tags = () => { G('front').innerHTML = tag(1670, 826, 'Stamp', '#4f9c69', 30) + tag(484, 180, 'Pencil', '#a8501f', 30); };
+  const isBad = () => at1 === bad && !fixed, over = d => d.x > 640 && d.x < 1400 && d.y > 90 && d.y < 1040;
+  const rest = () => [g, pen].forEach(t => { t.style.transition = 'transform .3s ease-out'; t.style.transform = ''; t.classList.add('pick', 'on'); });
+  const aim = now => isBad() ? hint('pen' + at1, 520, 620, 1000, mid(at1), now) : hint('k' + at1 + fixed, 1670, 640, BOX.x, mid(at1), now);
+  const line = () => { G('lit').setAttribute('y', mid(at1) - 74); G('box').setAttribute('y', mid(at1) - BOX.h / 2); if (G('dots')) G('dots').remove();
+    if (!lv) { const [a, , b] = P[at1], dot = (n, y, c) => [...Array(n)].map((_, i) => `<circle cx="${1650 + (i - (n - 1) / 2) * 62}" cy="${y}" r="25" fill="${c}" stroke="#fff" stroke-width="5"/>`).join(''); add(`<g id="dots">${dot(a, 190, '#3f9fe6')}${dot(b, 262, '#e0457b')}</g>`, G('behind')); } };   // the easiest step: dots to count
   HANDLERS.stamp = { drop(d) {
-    const x = g.at[0] + d.x - d.x0, y = g.at[1] + d.y - d.y0, i = [0, 1, 2, 3].find(j => Math.abs(y - Y(j) + 20) < 84); if (x < 560 || x > 1440 || i === undefined || stamped.has(i)) return false;
-    if (i === bad && !fixed) { setTimeout(fix, 320); return false; }
-    stamped.add(i); beep(0, 'pop'); add(`<g transform="translate(1282 ${Y(i) - 24})"><g class="popMade"><circle r="42" fill="#5fae7a"/><path d="M-19 0 L-6 14 L21 -15" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g></g>`, G('behind'));
-    if (stamped.size === 4) { busy = true; noHint(); quiet(); g.classList.remove('on', 'pick'); beep(GOOD); starBurst(1000, 560); wait(1500).then(() => { hrGrade('math', 3); step = 3; drawTasks(true); cleanUp(); }); }
-    else if (stamped.size === 3 && !fixed) setTimeout(fix, 650); else aim();
-    return false;
+    if (!over(d)) return false; if (isBad()) { const [a, op, b] = P[at1]; return oops(null, `Check it again. ${a} ${op} ${b} is not ${said}.`); }
+    press(); return true;
   } };
+  HANDLERS.pencil = { drop(d) { if (!over(d)) return false; if (!isBad()) return oops(null, 'This one is right. Stamp it.'); fix(); return false; } };
+  async function press() {   // it lands on the box, presses down, lifts, and its check stays on the paper
+    busy = true; noHint(); quiet(); const s = .56, y = mid(at1) + BOX.h / 2, i = at1;
+    await snapTo(g, BOX.x, y - 46, s, 200); await snapTo(g, BOX.x, y, s, 110);
+    beep(0, 'pop'); G('box').setAttribute('opacity', 0); add(`<g transform="translate(${BOX.x} ${mid(i)}) rotate(${[-4, 3, -2, 4][i]})"><rect x="-71" y="-45" width="142" height="90" rx="18" fill="#4f9c69"/><path d="M-27 0 L-8 20 L30 -21" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g>`, G('behind'));
+    await wait(170); await snapTo(g, BOX.x, y - 90, s, 200); await wait(120);
+    if (++at1 === 4) {   // all four: a star for the student
+      g.style.transition = 'transform .3s ease-out'; g.style.transform = ''; pen.classList.remove('pick', 'on'); G('lit').setAttribute('opacity', 0); if (G('dots')) G('dots').remove();
+      await wait(250); add(`<g class="popMade">${fit(hr('star'), 1255, 185, 130)}</g>`, G('behind')); beep(GOOD); starBurst(1255, 185); await wait(1700); hrGrade('math', 3); step = 3; drawTasks(true); return cleanUp();
+    }
+    rest(); line(); G('box').setAttribute('opacity', 1); busy = false; aim(); guide(ASK);
+  }
   function fix() {   // the wrong one: help the student with it
-    noHint(); g.classList.add('gone'); G('front').innerHTML = ''; G('lit').setAttribute('opacity', 1); const [a, op, b] = P[bad], N = 1650;
+    noHint(); [g, pen].forEach(t => t.classList.remove('pick', 'on')); g.classList.add('gone'); G('front').innerHTML = ''; const [a, op, b] = P[bad], N = 1650;
     const opts = [...new Set([right, said, right + (said > right ? -far : far), right + far * 2])].filter(v => v >= 0).slice(0, 3).sort((p, q) => p - q), top = lv ? 250 : 400;
-    if (!lv) { const dot = (n, y, c) => [...Array(n)].map((_, i) => `<circle cx="${N + (i - (n - 1) / 2) * 62}" cy="${y}" r="25" fill="${c}" stroke="#fff" stroke-width="5"/>`).join(''); add(`<g id="dots">${dot(a, 190, '#3f9fe6')}${dot(b, 262, '#e0457b')}</g>`, G('front')); }   // the easiest step: dots to count
     opts.forEach((v, i) => {
       const id = 'num-' + i, cy = top + i * 176, c = thing(id, `<rect x="${N - 120}" y="${cy - 68}" width="240" height="136" rx="28" fill="#fffaf5"/><text x="${N}" y="${cy + 27}" text-anchor="middle" font-size="76" font-weight="bold" fill="#4a3b5c">${v}</text>`, 'on'); c.style.cursor = 'pointer';
       if (v === right) R.hint = { k: 'fix', x: N, y: cy, X: N, Y: cy + 14 };
-      HANDLERS[id] = { tap() {
-        if (busy) return; if (v !== right) return void oops(c, 'Not yet. Try another number.');
-        busy = true; noHint(); quiet(); beep(GOOD); const t = G('sum' + bad); room.querySelectorAll('[data-id^="num-"]').forEach(e => e.classList.add('gone')); if (G('dots')) G('dots').remove();
-        animate(300, q => t.setAttribute('opacity', 1 - q)).then(() => { t.textContent = sum(bad, right); return animate(300, q => t.setAttribute('opacity', q)); }).then(() => { G('lit').setAttribute('opacity', 0); room.querySelectorAll('[data-id^="num-"]').forEach(e => e.remove()); fixed = true; g.classList.remove('gone'); add(tag(1670, 826, 'Stamp', '#4f9c69', 30), G('front')); busy = false; guide('Now stamp the right answers.'); aim(); });
-      } };
+      HANDLERS[id] = { tap() { if (busy) return; if (v !== right) return void oops(c, 'Not yet. Try another number.'); write(); } };
     });
-    guide(`Almost! What is ${a} ${op} ${b}?`, false, null, null);
+    guide(`Almost! What is ${a} ${op} ${b}?`);
   }
-  aim(true); guide('Stamp the answers that are right.');
+  async function write() {   // the pencil writes the right number
+    busy = true; noHint(); quiet(); const t = G('sum' + bad), B = t.getBBox(), x = B.x + B.width - 60, y = Y(bad); room.querySelectorAll('[data-id^="num-"]').forEach(e => e.remove());
+    const say = v => { t.innerHTML = `${P[bad][0]} ${P[bad][1]} ${P[bad][2]} = <tspan>${v}</tspan>`; return t.querySelector('tspan'); }, tip = (X, Z) => { pen.style.transform = `translate(${X - 529}px, ${Z - 917}px)`; };
+    pen.style.transition = 'transform .4s ease-in-out'; tip(x, y); await wait(420); pen.style.transition = 'none'; let n = say(said);
+    await animate(300, q => n.setAttribute('opacity', 1 - q)); n = say(right); n.setAttribute('opacity', 0);
+    await animate(900, q => { tip(x + 60 * q, y - 24 + 24 * Math.sin(q * 19)); n.setAttribute('opacity', q); });
+    fixed = true; beep(GOOD); g.classList.remove('gone'); tags(); rest(); busy = false; guide('Now it is right. Stamp it.'); aim();
+  }
+  tags(); line(); aim(true); guide(ASK);
 }
 
 // ---------- Clean up: rub today's lessons off the board (40% and 2 seconds; it ends when you let go) ----------

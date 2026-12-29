@@ -22,7 +22,7 @@ box = p.crop((X0, Y0, X1, Y1)); desk = box.copy(); W, H = box.size; px = desk.lo
 for y in range(H):      # each line fades from the desk left of the pencil to the desk right of it
     l, r = (tuple(sum(box.getpixel((x, min(H - 1, max(0, y + d))))[c] for x in xs for d in (-6, 0, 6)) / 18 for c in range(3)) for xs in (range(0, 6), range(W - 6, W)))
     for x in range(W): px[x, y] = tuple(round(l[c] + (r[c] - l[c]) * x / (W - 1)) for c in range(3))
-edge = [(29, 34), (34, 23), (45, 19), (62, 19), (73, 25), (77, 36), (79, 84), (108, 592), (107, 602), (91, 676), (87, 676), (62, 604), (61, 597), (31, 90)]      # the pencil's own outline, without its shadow
+edge = [(31, 40), (31, 34), (33, 28), (37, 23), (44, 20), (54, 19), (63, 20), (70, 23), (75, 28), (77, 35), (79, 84), (108, 592), (107, 602), (91, 676), (88, 676), (65, 604), (63, 597), (33, 90)]      # the pencil's own outline, without its shadow
 m = Image.new('L', (W * 4, H * 4), 0); ImageDraw.Draw(m).polygon([(x * 4, y * 4) for x, y in edge], fill=255); m = m.resize((W, H), Image.LANCZOS)
 pen = box.convert('RGBA'); pen.putalpha(m); pen.crop((24, 14, 114, 682)).save(sa.OUT + 'pencil.png')
 soft = Image.new('L', (W, H), 0); soft.paste(255, (8, 8, W - 8, H - 8)); p.paste(desk, (X0, Y0), soft.filter(ImageFilter.GaussianBlur(3))); p.save(sa.OUT + 'paper.jpg', quality=93)
