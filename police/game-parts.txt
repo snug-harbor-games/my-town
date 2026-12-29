@@ -128,16 +128,26 @@
   .clues .clue.in { animation: popSoft .45s cubic-bezier(.3, 1.5, .5, 1) backwards; }
   .clues .clue.miss { background: #ffe38a; animation: shake .47s; }
   .clues .ok { align-self: center; min-width: 0; height: auto; min-height: 46px; padding: 8px 30px; font-size: max(15px, calc(var(--u) * 1.8)); }
-  .clues.talk { left: 71.5%; top: 41%; width: 27%; } .clues.talk::before { content: ''; position: absolute; right: 99%; top: calc(var(--u) * 3); border: calc(var(--u) * 1.1) solid transparent; border-right-color: #fffaf5; border-left: 0; }
+  /* the lost card (Mac, Dec 29, 2026): read it big in the middle, then it waits beside the shelf, then it goes on the tray with the thing */
+  .clues { transition: opacity .25s, transform .25s, left .45s ease-in-out, top .45s ease-in-out, width .45s ease-in-out; overflow: hidden; }
+  .clues .who { display: flex; align-items: center; gap: .6em; margin: calc(var(--u) * -1.4) calc(var(--u) * -1.4) 0; padding: .45em .7em; background: #3d5278; color: #fff; font-size: 1.25em; }
+  .clues .who img { width: 2.6em; height: 2.6em; border-radius: 50%; background: #f3edf8; object-fit: cover; }
+  .clues.read { left: 33%; top: 15%; width: 34%; font-size: max(13px, calc(var(--u) * 2.1)); }
+  .clues.slide { animation: cardIn .5s ease-out backwards; } @keyframes cardIn { from { transform: translateX(calc(var(--u) * -75)); opacity: 0; } }
+  .clues .clue.yes { background: #d5eedd; }
+  .clues.go { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 0 0 5px #ffe970, 0 6px 16px rgba(74, 59, 92, .2) !important; } .clues.go.held { cursor: grabbing; box-shadow: 0 10px 22px rgba(74, 59, 92, .3) !important; z-index: 4; }
+  .clues .stamp { position: absolute; left: 50%; top: 50%; width: 74%; transform: translate(-50%, -50%); } .clues .stamp svg { display: block; width: 100%; animation: popSoft .45s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+  .stage.clip { overflow: hidden; }
   .clues.find { left: 1.6%; top: 14%; width: 21.6%; }
   #room { transition: opacity .32s ease-in-out; } #room.turn { opacity: 0; }   /* one picture softly turns into the next; nobody slides through a wall (Mac, Dec 29, 2026) */
-  .pose { transition: transform .25s ease-out; transform-box: view-box; transform-origin: 0 0; } .shade { transition: opacity .2s; pointer-events: none; }
-  body.up .clues { position: static; width: auto; margin: 12px 12px 0; font-size: 18px; border-radius: 18px; padding: 14px; gap: 9px; box-shadow: 0 0 0 2px #e8eef7; } body.up .clues::before { display: none; }
+  .shade { transition: opacity .2s; pointer-events: none; }
+  body.up .clues { position: static; width: auto; margin: 12px 12px 0; font-size: 18px; border-radius: 18px; padding: 14px; gap: 9px; box-shadow: 0 0 0 2px #e8eef7; }
+  body.up .clues .who { margin: -14px -14px 0; } body.side .clues .who { margin: -9px -9px 0; } body.up .clues.read .ok { margin-top: 4px; } body.side .clues .who { padding: 3px 9px; } body.side .clues .who img { width: 1.9em; height: 1.9em; } body.side .clues.read { top: 8px; max-height: calc(100vh - 92px); overflow-y: auto; } body.side .clues.read > * { flex: none; }
   body.up .clues.hide, body.up .guide.hide { display: none; }
   body.up .guide { --gfs: 17px !important; position: static; transform: none; margin: 12px auto 14px; animation: none; } body.up .stage { padding-bottom: 14px; }
   body.up #allDone { position: fixed; z-index: 50; padding-bottom: 130px; }
   body.side .guide { position: fixed; bottom: 78px; }   /* a phone on its side: in the space under the picture, so it never covers the tray */
-  body.side .clues { position: fixed; left: 8px; top: 74px; width: calc((100vw - var(--u) * 100) / 2 - 18px); font-size: 13px; padding: 9px; gap: 6px; border-radius: 14px; } body.side .clues::before { display: none; } body.side .clues .ok { padding: 8px 14px; font-size: 14px; }
+  body.side .clues { position: fixed; left: 8px; top: 74px; width: calc((100vw - var(--u) * 100) / 2 - 18px); font-size: 13px; padding: 9px; gap: 6px; border-radius: 14px; } body.side .clues .ok { padding: 8px 14px; font-size: 14px; }
 
 @@HTML@@
   <div class="frame" id="frame">
@@ -166,7 +176,7 @@
   </div>
   <div id="toast"></div>
 @@JS@@
-// Lost and Found (Mac, Dec 29, 2026; ideas/police-station-plan.md): three people each lost something. Listen to the clues, find it on the shelf, give it back.
+// Lost and Found (Mac, Dec 29, 2026; ideas/police-station-plan.md): three lost cards, played at the shelf. Read the card, find the thing on the shelf, put the card on the tray with it. No dolls talk or hold things (Mac: no other game does).
 // Units are the pictures' pixels (2000 x 1116). Timing and dragging follow activity-rules.md.
 const NS = 'http://www.w3.org/2000/svg';
 const room = document.getElementById('room'), guideEl = document.getElementById('guide'), play = document.getElementById('play');
@@ -271,19 +281,12 @@ const THINGS = {
   'sport-skate-tiedye': T_('rainbow skateboard', 'skate', 238, 'swirl wheels play', 'red blue yellow green pink orange sport gray stars'),
 };
 const IDS = Object.keys(THINGS);
-// how tall each picture really is, in cm, so a thing beside a person is its real size (Mac, Dec 29, 2026). On the shelf's close-up everything is big enough to see and grab.
-const CM = { 'junk-backpack': 42, 'junk-umbrella': 34, 'junk-camera': 13, 'junk-flashlight': 17, 'junk-food-box': 14, 'junk-metal-bottle': 25, 'junk-notebook': 25, 'junk-pencil-case': 11, 'junk-thermos': 25, 'junk-travel-mug': 20, 'junk-water-bottle': 25,
-  'junk-tote-bag': 44, 'junk-radio': 21, 'junk-shovel-pail': 26, 'plush-bear': 35, 'plush-bunny': 38, 'plush-puppy': 33, 'plush-potato': 32, 'toy-basketball': 24, 'toy-soccer-ball': 22, 'dog-tennis-ball': 9, 'paddle-black': 40, 'paddle-green': 40 };
-const cm = id => CM[id] || { puff: 30, racket: 60, skate: 68 }[THINGS[id].kind];
-// where a hand holds it (parts of the picture's width and height) and how far it leans: a racket by its handle, a bag by its strap
-const GRIP = { 'junk-backpack': [.5, .06], 'junk-umbrella': [.86, .13], 'junk-camera': [.93, .6], 'junk-flashlight': [.8, .24], 'junk-food-box': [.8, .3], 'junk-notebook': [.86, .5], 'junk-pencil-case': [.8, .5], 'junk-travel-mug': [.88, .4], 'junk-tote-bag': [.5, .07], 'junk-shovel-pail': [.36, .1], 'junk-radio': [.7, .6] };
-const grip = id => GRIP[id] || { racket: [.5, .89, -32], skate: [.55, .5, -6], bottle: [.6, .5], ball: [.86, .5], puff: [.88, .5], pet: [.84, .56] }[THINGS[id].kind];
 const mix = l => l.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
 // a clue is [key, true or false ("does not")]. fits: 1 surely, 0 surely not, .5 a player could argue
 const fits = (id, [k, yes]) => { const t = THINGS[id]; return t.maybe.includes(k) ? .5 : t.is.includes(k) === yes ? 1 : 0; };
 const says = ([k, yes]) => COLORS.includes(k) ? `It is ${yes ? '' : 'not '}${k}.` : Array.isArray(CLUE[k]) ? CLUE[k][yes ? 0 : 1] : CLUE[k];
 const canNot = k => COLORS.includes(k) || Array.isArray(CLUE[k]);
-// one person's puzzle: a lost thing, its clues and the 9 things on the shelf. Exactly one thing fits every clue, and at least two of the clues are needed to find it (every "not" clue is); for the first person one can be enough, so bags, umbrellas and cameras get lost too
+// one card's puzzle: a lost thing, its clues and the 9 things on the shelf. Exactly one thing fits every clue, and at least two of the clues are needed to find it (every "not" clue is); for the first card one can be enough, so bags, umbrellas and cameras get lost too
 function puzzle(level, used) {
   // never two of a kind in one job (three rackets), and every kind comes up as often as the others, however many there are of it (Mac, Dec 29, 2026)
   const kinds = used.map(i => THINGS[i].kind), order = mix([...new Set(IDS.map(i => THINGS[i].kind))].filter(k => !kinds.includes(k))).flatMap(k => mix(IDS.filter(i => THINGS[i].kind === k)));
@@ -328,30 +331,26 @@ function talk(html, cls) { box.className = 'clues ' + cls; box.innerHTML = html;
 const hush = () => box.classList.add('hide');
 const clueRows = pop => P.clues.map((c, i) => `<p class="clue${pop ? ' in' : ''}" style="animation-delay:${.7 + i * 1.1}s">${says(c)}</p>`).join('');
 
-// ---------- the job: 3 people, each a little harder ----------
-const PEOPLE = mix(['a', 'b', 'c', 'd', 'e', 'f']).slice(0, 3), COUNT = 3;
-const WHO = { x: 1270, y: 975, h: 460 }, OFFICER = { x: 789, y: 872, h: 440 }, DESK = { x: 660, y: 690 }, TRAY = { x: 1000, y: 1009 };   // people are the size of the desk and the room (Mac, Dec 29, 2026)
-const PX = WHO.h / 140;   // how many units a cm is beside the person
+// ---------- the job: 3 lost cards, each a little harder ----------
+const PEOPLE = mix(['a', 'b', 'c', 'd', 'e', 'f']).slice(0, 3), COUNT = 3;   // whose card it is
+const TRAY = { x: 940, y: 1009 }, CARD = { x: 1155, y: 1009, w: 165, h: 215 };   // in the tray: where the thing stands, and the card beside it
 const COLS = [679, 1000, 1321], ROWS = [324, 630, 938];
 let turn = 0, P = null, step = 0, misses = 0, lastTap = null;
 const used = (SAVE.get('last', []) || []).slice();   // not the same lost things as last time
-const whoArt = (k, more = '') => { const [W, H] = SIZE['person-' + PEOPLE[turn]], w = WHO.h * W / H; WHO.w = w; return `<image href="${ART[k]}" x="${WHO.x - w / 2}" y="${WHO.y - WHO.h}" width="${w}" height="${WHO.h}"${more}/>`; };
-function frontRoom() {   // the officer stands behind the desk, the person in front of it
-  const [W, H] = SIZE.officer, h = OFFICER.h, w = h * W / H;
-  scene(photo('bgRoom') + `<svg x="0" y="0" width="2000" height="668" viewBox="0 0 2000 668"><image href="${ART.officer}" x="${OFFICER.x - w / 2}" y="${OFFICER.y - h}" width="${w}" height="${h}"/></svg>
-    <g id="person"><ellipse cx="${WHO.x}" cy="${WHO.y - 6}" rx="82" ry="12" fill="#5a3412" opacity=".22"/>${whoArt('person-' + PEOPLE[turn])}<g id="hand" pointer-events="none">${whoArt('hand-' + PEOPLE[turn])}</g></g>`);
-}
-// the picture softly turns into the next one, like a page (people come and go this way: the room has no door to walk through)
+const stage = G('stage');
+const shelfScene = () => { scene(photo('bgShelf') + `<image id="tray" href="${ART.tray}" x="670" y="930" width="660" height="170"/>`); P.shelf.forEach((id, i) => { put(id, COLS[i % 3], ROWS[Math.floor(i / 3)], 1, 'pick'); }); };
+// the picture softly turns into the next one, like a page
 async function turnTo(draw) { room.classList.add('turn'); await wait(340); draw(); void room.getBoundingClientRect(); room.classList.remove('turn'); await wait(340); }
-async function nextPerson() {
+async function nextCard() {
   step = 0; misses = 0; busy = true; P = puzzle(turn + 1, used) || puzzle(turn + 1, used.slice(3)); used.push(P.id); quiet(); hush();
-  if (turn) await turnTo(() => { drawTasks(true); frontRoom(); }); else { drawTasks(true); frontRoom(); await wait(500); }
-  talk(`<p>I lost something. Can you help me find it?</p>${clueRows(true)}<button class="ok" id="goFind">Find it</button>`, 'talk'); G('goFind').onclick = find; busy = false;
+  const draw = () => { drawTasks(true); shelfScene(); }; if (turn) await turnTo(draw); else { draw(); await wait(400); }
+  box.style.cssText = ''; talk(`<div class="who"><img src="${ART['person-' + PEOPLE[turn]]}" alt="The person who lost it"><span>Lost</span></div>${clueRows(true)}<button class="ok" id="goFind">Find it</button>`, 'read slide');
+  G('goFind').onclick = find; busy = false;
 }
 function find() {
-  if (busy || step) return; busy = true; hush(); step = 1; drawTasks(true); lastTap = null;
-  turnTo(() => { scene(photo('bgShelf')); P.shelf.forEach((id, i) => { put(id, COLS[i % 3], ROWS[Math.floor(i / 3)], 1, 'pick'); }); talk(clueRows(), 'find'); })
-    .then(() => { if (!turn) guide('Put it on the tray.'); busy = false; });
+  if (busy || step) return; step = 1; drawTasks(true); lastTap = null; G('goFind').remove();
+  box.querySelectorAll('.clue').forEach(c => { c.classList.remove('in'); c.style.animationDelay = '0s'; }); box.className = 'clues find';
+  if (!turn) guide('Put it on the tray.');
 }
 const HANDLERS_FIND = {
   grab(d) { lift(d); lastTap = d.id; quiet(); },
@@ -365,50 +364,50 @@ const HANDLERS_FIND = {
       return back(d);
     }
     busy = true; quiet(); d.g.classList.remove('pick', 'on'); moveTo(d.g, TRAY.x - d.g.at[0], TRAY.y - d.g.at[1], 200);
-    setTimeout(() => { beep(GOOD); starBurst(TRAY.x, TRAY.y - d.g.hh / 2); }, 220); setTimeout(giveBack, 1500); return true;
+    setTimeout(() => { beep(GOOD); starBurst(TRAY.x, TRAY.y - d.g.hh / 2); }, 220);
+    const rows = [...box.querySelectorAll('.clue')]; rows.forEach((c, i) => setTimeout(() => c.classList.add('yes'), 500 + i * 300));   // every clue fits
+    setTimeout(() => { step = 2; drawTasks(true); box.classList.add('go'); busy = false; if (!turn) guide('Put the card on the tray.'); }, 700 + rows.length * 300); return true;
   },
 };
-// how a thing sits: long flat things lie on the desk; in your hand they stand up; in the person's hand they lean the way you hold them
-const pose = (g, tilt, flat) => g.querySelectorAll('.pose').forEach(p => { const [x, y] = g.mid; p.style.transform = `translate(${x}px, ${y}px) scale(1, ${flat || 1}) rotate(${tilt}deg) translate(${-x}px, ${-y}px)`; });
-function deskThing(id) {
-  const [W, H] = SIZE[id], h = Math.max(30, cm(id) * PX * .94), w = h * W / H, flat = /racket|skate/.test(THINGS[id].kind), x = DESK.x, y = flat ? DESK.y - 8 + h / 2 : DESK.y, box = Math.max(w, 110), boy = Math.max(flat ? w : h, 110);
-  const g = thing(id, `<g class="pose"><image href="${ART[id]}" x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}"/></g>`, 'pick on');
-  g.at = [x, y]; g.hh = h; g.ww = w; g.mid = [x, y - h / 2]; g.flat = flat; if (flat) pose(g, -84, .42); else pose(g, 0);
-  g.insertAdjacentHTML('afterbegin', `<rect x="${x - (flat ? h : box) / 2}" y="${y - h / 2 - boy / 2}" width="${flat ? h : box}" height="${boy}" fill="transparent"/>`);
-  g.shade = add(`<ellipse class="shade" cx="${x}" cy="${flat ? DESK.y + 4 : y - 1}" rx="${(flat ? h : w) * .46}" ry="6" fill="#3b1c08" opacity=".22"/>`, G('behind'));
+// ---------- the card goes on the tray with the thing, then the tray slides away ----------
+let card = null;
+box.addEventListener('pointerdown', e => {
+  if (step !== 2 || busy || card || e.target.closest('button')) return;
+  e.preventDefault(); try { box.setPointerCapture(e.pointerId); } catch (err) {}
+  card = { x: e.clientX, y: e.clientY, r: box.getBoundingClientRect() }; box.classList.add('held'); box.style.transition = 'none'; quiet();
+});
+box.addEventListener('pointermove', e => { if (card) box.style.transform = `translate(${e.clientX - card.x}px, ${e.clientY - card.y}px)`; });
+function cardDown(e) {
+  if (!card) return; const { r, x, y } = card, dx = e.clientX - x, dy = e.clientY - y; card = null; box.classList.remove('held');
+  const a = tbAt(room, 640, 700), b = tbAt(room, 1360, 1116), hit = (px, py) => px > a[0] && px < b[0] && py > a[1] && py < b[1];
+  if (e.type === 'pointercancel' || !(hit(e.clientX, e.clientY) || hit(r.left + r.width / 2 + dx, r.top + r.height / 2 + dy))) { box.style.transition = 'transform .3s ease-out'; box.style.transform = ''; return; }
+  busy = true; onTray(r);
 }
-function giveBack() {
-  hush(); turnTo(() => { step = 2; drawTasks(true); frontRoom(); deskThing(P.id); }).then(() => { busy = false; if (!turn) guide('Give it back.'); });
-}
-const HANDLERS_GIVE = {
-  grab(d) { lift(d); quiet(); pose(d.g, 0); },
-  drop(d) {
-    const g = d.g, [x, y] = held(d); if (Math.abs(x - WHO.x) > WHO.w / 2 + 110 || y < WHO.y - WHO.h - 60) { if (g.flat) pose(g, -84, .42); return back(d); }
-    busy = true; g.classList.remove('pick', 'on');   // it goes into their hand: the hand closes over the handle, the strap or the side of it
-    const [fx, fy, lean = 0] = grip(P.id), a = lean * Math.PI / 180, vx = (fx - .5) * g.ww, vy = (fy - .5) * g.hh, [hx, hy] = HAND[PEOPLE[turn]], k = WHO.h / SIZE['person-' + PEOPLE[turn]][1];
-    const X = WHO.x - WHO.w / 2 + hx * k - (vx * Math.cos(a) - vy * Math.sin(a)), Y = WHO.y - WHO.h + hy * k - (vx * Math.sin(a) + vy * Math.cos(a));
-    G('person').insertBefore(g, G('hand')); void g.getBBox(); pose(g, lean); moveTo(g, X - g.mid[0], Y - g.mid[1], 260).then(thanks); return true;
-  },
-};
-async function thanks() {
-  beep(GOOD); starBurst(WHO.x, WHO.y - WHO.h * .6);
-  talk(`<p>That is my ${THINGS[P.id].name}! Thank you!</p>`, 'talk'); step = 3; drawTasks();
-  await wait(window.tbReadMs ? tbReadMs('') : 4500); for (let i = 0; i < 20 && window.speechSynthesis && speechSynthesis.speaking; i++) await wait(300);
-  hush();
-  if (++turn < COUNT) return nextPerson();
+box.addEventListener('pointerup', cardDown); box.addEventListener('pointercancel', cardDown);
+async function onTray(r) {
+  const u = room.getScreenCTM().a, k = Math.min(CARD.w * u / r.width, CARD.h * u / r.height), at = tbAt(room, CARD.x, CARD.y - r.height * k / u / 2), dx = at[0] - r.left - r.width / 2, dy = at[1] - r.top - r.height / 2;
+  box.classList.remove('go'); box.style.transition = 'transform .35s ease-in-out'; box.style.transform = `translate(${dx}px, ${dy}px) scale(${k})`; await wait(380);
+  box.insertAdjacentHTML('beforeend', '<div class="stamp"><svg viewBox="-22 -22 44 44"><circle r="21" fill="#5fae7a" stroke="#fff" stroke-width="2"/><path d="M-9 0 L-3 7 L10 -7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>');
+  step = 3; drawTasks(); beep(GOOD); starBurst(CARD.x, CARD.y - 110); await wait(1300);
+  // the tray, the thing and the card leave together
+  const far = 1400, ease = '.9s cubic-bezier(.5, 0, .8, .6)', g = T(P.id), tray = G('tray'); stage.classList.add('clip');
+  g.style.transition = tray.style.transition = `transform ${ease}`; g.style.transform = `translate(${TRAY.x - g.at[0] + far}px, ${TRAY.y - g.at[1]}px)`; tray.style.transform = `translate(${far}px, 0)`;
+  box.style.transition = `transform ${ease}, opacity .2s .5s`; box.style.transform = `translate(${dx + far * u}px, ${dy}px) scale(${k})`; box.style.opacity = 0; await wait(950);
+  stage.classList.remove('clip'); hush();
+  if (++turn < COUNT) return nextCard();
   SAVE.set('last', used.slice(-3)); SAVE.set('done', SAVE.get('done', 0) + 1);
-  payMe(10, 'Helped with Lost and Found at the Police Station', 'You helped 3 people find the things they lost.', 'Help more people');
+  payMe(10, 'Helped with Lost and Found at the Police Station', 'You found 3 lost things for people in our town.', 'Help more people');
 }
-// the guided hand, when a player seems unsure: the thing they tapped goes to the tray, or the thing on the desk goes to the person (activity-rules.md 6)
-addEventListener('load', () => tbUnsure('#play', () => {
-  if (busy || drag || !P) return null;
-  if (step === 1) { const g = T(lastTap || P.shelf[0]); return { k: 'find' + turn, from: g.querySelector('.art'), to: tbAt(room, TRAY.x, TRAY.y - 30) }; }
-  return step === 2 ? { k: 'give' + turn, from: T(P.id).querySelector('.art'), to: tbAt(room, WHO.x, WHO.y - WHO.h * .4) } : null;
+// the guided hand, when a player seems unsure: the thing they tapped goes to the tray, or the card goes to the tray (activity-rules.md 6)
+addEventListener('load', () => tbUnsure('#stage', () => {
+  if (busy || drag || card || !P) return null;
+  if (step === 1) { const g = T(lastTap || P.shelf[0]); return { k: 'find' + turn, from: g.querySelector('.art'), to: tbAt(room, 1000, TRAY.y - 30) }; }
+  return step === 2 ? { k: 'card' + turn, from: box, to: tbAt(room, CARD.x, CARD.y - 60) } : null;
 }));
 
 // ---------- dragging: press on a thing, carry it, let go ----------
 let drag = null;
-const handlerFor = () => step === 1 ? HANDLERS_FIND : step === 2 ? HANDLERS_GIVE : null;   // each: { grab(d), drop(d) }
+const handlerFor = () => step === 1 ? HANDLERS_FIND : null;   // each: { grab(d), drop(d) }
 room.addEventListener('pointerdown', e => {
   const g = e.target.closest('.thing'); if (!g || busy || drag) return;
   const id = g.dataset.id, h = handlerFor(id);
@@ -444,11 +443,11 @@ function starBurst(cx, cy) {
 // ---------- task bar ----------
 const im = (k, h) => { const [W, H] = SIZE[k], w = h * W / H; return `<image href="${ART[k]}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/>`; };
 const ICON = {
-  listen: () => { const k = 'person-' + PEOPLE[Math.min(turn, COUNT - 1)], [W, H] = SIZE[k]; return `<svg x="-20" y="-20" width="40" height="40" viewBox="0 0 ${W} ${W}" preserveAspectRatio="xMidYMin slice"><image href="${ART[k]}" width="${W}" height="${H}"/></svg>`; },
-  find: () => im('junk-umbrella', 36), give: () => im('junk-backpack', 38),
+  read: () => `<image href="${ART['person-' + PEOPLE[Math.min(turn, COUNT - 1)]]}" x="-20" y="-20" width="40" height="40"/>`,
+  find: () => im('junk-umbrella', 36), back: () => im('junk-backpack', 38),
   check: () => `<circle r="20" fill="#5fae7a"/><path d="M-9 0 L-3 7 L10 -7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
-const STEPS = [['listen', 'Listen'], ['find', 'Find'], ['give', 'Give back']];
+const STEPS = [['read', 'Read'], ['find', 'Find'], ['back', 'Return']];
 function fitTasks() { const t = document.getElementById('tasks'); t.classList.remove('tight'); t.classList.toggle('tight', t.scrollWidth > t.clientWidth || t.lastElementChild.getBoundingClientRect().right > t.getBoundingClientRect().right - 56); }
 window.addEventListener('resize', () => fitTasks());
 function drawTasks(pop) {
@@ -523,7 +522,7 @@ document.getElementById('bldgLogo').innerHTML = `<img src="${ART.logo}" alt="Pol
 
 document.getElementById('adAgain').addEventListener('click', () => location.reload());
 document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });
-placeBack(); nextPerson();
+placeBack(); nextCard();
 // the logo goes back to the station's front room, with no welcome pop-up (Mac, Dec 6, 2026)
 function toRoom() { try { sessionStorage.setItem('myTown.noCard', '1'); } catch (e) {} location.href = '../index.html#police'; }
 { const l = document.getElementById('bldgLogo'); l.style.cursor = 'pointer'; l.setAttribute('role', 'link'); l.setAttribute('aria-label', 'Back to the start of the building'); l.addEventListener('click', toRoom); }
