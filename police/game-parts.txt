@@ -137,10 +137,12 @@
   .clues .clue.yes { background: #d5eedd; }
   .clues.go { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 0 0 5px #ffe970, 0 6px 16px rgba(74, 59, 92, .2) !important; } .clues.go.held { cursor: grabbing; box-shadow: 0 10px 22px rgba(74, 59, 92, .3) !important; z-index: 4; }
   .clues .stamp { position: absolute; left: 50%; top: 50%; width: 74%; transform: translate(-50%, -50%); } .clues .stamp svg { display: block; width: 100%; animation: popSoft .45s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+  .clues .clue.now { box-shadow: 0 0 0 3px #ffc94d; } .clues .clue[data-way]::after { content: attr(data-way); float: right; margin-left: .3em; font-size: 1.15em; line-height: 1; color: #3d5278; }
   .stage.clip { overflow: hidden; }
   .clues.find { left: 1.6%; top: 14%; width: 21.6%; }
   #room { transition: opacity .32s ease-in-out; } #room.turn { opacity: 0; }   /* one picture softly turns into the next; nobody slides through a wall (Mac, Dec 29, 2026) */
   .shade { transition: opacity .2s; pointer-events: none; }
+  body.up.way .play { aspect-ratio: 1550 / 1034; }
   body.up .clues { position: static; width: auto; margin: 12px 12px 0; font-size: 18px; border-radius: 18px; padding: 14px; gap: 9px; box-shadow: 0 0 0 2px #e8eef7; }
   body.up .clues .who { margin: -14px -14px 0; } body.side .clues .who { margin: -9px -9px 0; } body.up .clues.read .ok { margin-top: 4px; } body.side .clues .who { padding: 3px 9px; } body.side .clues .who img { width: 1.9em; height: 1.9em; } body.side .clues.read { top: 8px; max-height: calc(100vh - 92px); overflow-y: auto; } body.side .clues.read > * { flex: none; }
   body.up .clues.hide, body.up .guide.hide { display: none; }
@@ -157,7 +159,7 @@
     <div class="tasks" id="tasks" aria-label="Things to do"></div>
   </div>
   <div class="stage" id="stage">
-    <div class="play" id="play"><svg id="room" viewBox="0 0 2000 1116" preserveAspectRatio="xMidYMid meet" aria-label="Lost and Found at the Police Station"></svg></div>
+    <div class="play" id="play"><svg id="room" viewBox="0 0 2000 1116" preserveAspectRatio="xMidYMid meet" aria-label="A job at the Police Station"></svg></div>
     <div class="clues hide" id="clues" aria-live="polite"></div>
     <div class="guide hide" id="guide"></div>
     <div class="overlay" id="allDone" aria-hidden="true">
@@ -186,6 +188,7 @@ GOOD.snd = 'good';   // a step done or a right answer: Mac's sound (Dec 28, 2026
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let busy = false;
+const WAY = /map/.test(location.hash);   // police.html is Lost and Found; police.html#map is Find the Way
 
 function svgPt(e) { const p = room.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(room.getScreenCTM().inverse()); }
 function add(markup, parent) { (parent || room).insertAdjacentHTML('beforeend', markup); return (parent || room).lastElementChild; }
@@ -322,6 +325,14 @@ function put(id, x, y, s, cls) {
   g.shade = add(`<ellipse class="shade" cx="${x}" cy="${y - 1}" rx="${w * .44}" ry="${9 * (s || 1)}" fill="#3b1c08" opacity=".28"/>`, G('behind'));
   return g;
 }
+// on the tray, a thing that can't stand by itself lies down (Mac, Dec 29, 2026): [turn, how flat it looks from the front, how far its lowest edge is below its middle (part of its height, measured on the turned picture)]. Bottles, bags, toys and boxes sit up by themselves.
+const LIE = { racket: [-84, .42, .232], skate: [-84, .42, .195], umbrella: [42, .72, .297], light: [27, .9, .308], radio: [-88, .5, .278], book: [-7, .42, .536] }, lies = id => id === 'junk-tote-bag' ? [-5, .5, .517] : LIE[THINGS[id].kind];
+function layDown(g, id) {   // turns and settles on the tray; its lowest edge rests where the others stand
+  const l = lies(id); if (!l) { g.shade.style.opacity = ''; g.shade.style.transform = `translate(${TRAY.x - g.at[0]}px, ${TRAY.y - g.at[1]}px)`; return; }
+  const a = l[0] * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)), below = (l[2] ? l[2] * g.hh : (g.ww * s + g.hh * c) / 2) * l[1], wide = g.ww * c + g.hh * s, mx = g.at[0], my = g.at[1] - g.hh / 2;
+  g.querySelectorAll('image').forEach(p => { p.style.transition = 'transform .25s ease-out'; p.style.transformBox = 'view-box'; p.style.transformOrigin = '0 0'; p.style.transform = `translate(${mx}px, ${g.at[1] - below}px) scale(1, ${l[1]}) rotate(${l[0]}deg) translate(${-mx}px, ${-my}px)`; });
+  g.shade.setAttribute('rx', wide * .47); g.shade.style.opacity = ''; g.shade.style.transform = `translate(${TRAY.x - g.at[0]}px, ${TRAY.y - g.at[1]}px)`;
+}
 const held = d => [d.g.at[0] + d.x - d.x0, d.g.at[1] - d.g.hh / 2 + d.y - d.y0];   // the middle of the thing in your hand
 const lift = d => { d.g.shade.style.opacity = 0; }, back = d => { setTimeout(() => { d.g.shade.style.opacity = ''; }, 260); return false; };
 
@@ -333,7 +344,7 @@ const clueRows = pop => P.clues.map((c, i) => `<p class="clue${pop ? ' in' : ''}
 
 // ---------- the job: 3 lost cards, each a little harder ----------
 const PEOPLE = mix(['a', 'b', 'c', 'd', 'e', 'f']).slice(0, 3), COUNT = 3;   // whose card it is
-const TRAY = { x: 940, y: 1009 }, CARD = { x: 1155, y: 1009, w: 165, h: 215 };   // in the tray: where the thing stands, and the card beside it
+const TRAY = { x: 940, y: 1009 }, CARD = { x: 1165, y: 1014, w: 190, h: 215 };   // in the tray: where the thing stands, and the card beside it
 const COLS = [679, 1000, 1321], ROWS = [324, 630, 938];
 let turn = 0, P = null, step = 0, misses = 0, lastTap = null;
 const used = (SAVE.get('last', []) || []).slice();   // not the same lost things as last time
@@ -363,7 +374,7 @@ const HANDLERS_FIND = {
       beep(SAD, 'bad'); if (++misses >= 3) T(P.id).classList.add('on');   // after three tries the right one glows
       return back(d);
     }
-    busy = true; quiet(); d.g.classList.remove('pick', 'on'); moveTo(d.g, TRAY.x - d.g.at[0], TRAY.y - d.g.at[1], 200);
+    busy = true; quiet(); d.g.classList.remove('pick', 'on'); moveTo(d.g, TRAY.x - d.g.at[0], TRAY.y - d.g.at[1], 200); layDown(d.g, d.id);
     setTimeout(() => { beep(GOOD); starBurst(TRAY.x, TRAY.y - d.g.hh / 2); }, 220);
     const rows = [...box.querySelectorAll('.clue')]; rows.forEach((c, i) => setTimeout(() => c.classList.add('yes'), 500 + i * 300));   // every clue fits
     setTimeout(() => { step = 2; drawTasks(true); box.classList.add('go'); busy = false; if (!turn) guide('Put the card on the tray.'); }, 700 + rows.length * 300); return true;
@@ -372,7 +383,7 @@ const HANDLERS_FIND = {
 // ---------- the card goes on the tray with the thing, then the tray slides away ----------
 let card = null;
 box.addEventListener('pointerdown', e => {
-  if (step !== 2 || busy || card || e.target.closest('button')) return;
+  if (WAY || step !== 2 || busy || card || e.target.closest('button')) return;
   e.preventDefault(); try { box.setPointerCapture(e.pointerId); } catch (err) {}
   card = { x: e.clientX, y: e.clientY, r: box.getBoundingClientRect() }; box.classList.add('held'); box.style.transition = 'none'; quiet();
 });
@@ -385,14 +396,14 @@ function cardDown(e) {
 }
 box.addEventListener('pointerup', cardDown); box.addEventListener('pointercancel', cardDown);
 async function onTray(r) {
-  const u = room.getScreenCTM().a, k = Math.min(CARD.w * u / r.width, CARD.h * u / r.height), at = tbAt(room, CARD.x, CARD.y - r.height * k / u / 2), dx = at[0] - r.left - r.width / 2, dy = at[1] - r.top - r.height / 2;
-  box.classList.remove('go'); box.style.transition = 'transform .35s ease-in-out'; box.style.transform = `translate(${dx}px, ${dy}px) scale(${k})`; await wait(380);
+  const u = room.getScreenCTM().a, k = Math.min(CARD.w * u / r.width, CARD.h * u / r.height), flat = .38, at = tbAt(room, CARD.x, CARD.y - r.height * k * flat / u / 2), dx = at[0] - r.left - r.width / 2, dy = at[1] - r.top - r.height / 2;
+  box.classList.remove('go'); box.style.transition = 'transform .35s ease-in-out'; box.style.transform = `translate(${dx}px, ${dy}px) scale(${k}, ${k * flat})`; await wait(380);
   box.insertAdjacentHTML('beforeend', '<div class="stamp"><svg viewBox="-22 -22 44 44"><circle r="21" fill="#5fae7a" stroke="#fff" stroke-width="2"/><path d="M-9 0 L-3 7 L10 -7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>');
-  step = 3; drawTasks(); beep(GOOD); starBurst(CARD.x, CARD.y - 110); await wait(1300);
+  step = 3; drawTasks(); beep(GOOD); starBurst(CARD.x, CARD.y - 60); await wait(1300);
   // the tray, the thing and the card leave together
   const far = 1400, ease = '.9s cubic-bezier(.5, 0, .8, .6)', g = T(P.id), tray = G('tray'); stage.classList.add('clip');
-  g.style.transition = tray.style.transition = `transform ${ease}`; g.style.transform = `translate(${TRAY.x - g.at[0] + far}px, ${TRAY.y - g.at[1]}px)`; tray.style.transform = `translate(${far}px, 0)`;
-  box.style.transition = `transform ${ease}, opacity .2s .5s`; box.style.transform = `translate(${dx + far * u}px, ${dy}px) scale(${k})`; box.style.opacity = 0; await wait(950);
+  g.style.transition = tray.style.transition = `transform ${ease}`; g.shade.style.transition = `transform ${ease}`; g.shade.style.transform = `translate(${TRAY.x - g.at[0] + far}px, ${TRAY.y - g.at[1]}px)`; g.style.transform = `translate(${TRAY.x - g.at[0] + far}px, ${TRAY.y - g.at[1]}px)`; tray.style.transform = `translate(${far}px, 0)`;
+  box.style.transition = `transform ${ease}, opacity .2s .5s`; box.style.transform = `translate(${dx + far * u}px, ${dy}px) scale(${k}, ${k * flat})`; box.style.opacity = 0; await wait(950);
   stage.classList.remove('clip'); hush();
   if (++turn < COUNT) return nextCard();
   SAVE.set('last', used.slice(-3)); SAVE.set('done', SAVE.get('done', 0) + 1);
@@ -400,14 +411,117 @@ async function onTray(r) {
 }
 // the guided hand, when a player seems unsure: the thing they tapped goes to the tray, or the card goes to the tray (activity-rules.md 6)
 addEventListener('load', () => tbUnsure('#stage', () => {
+  if (WAY) return wayHint();
   if (busy || drag || card || !P) return null;
   if (step === 1) { const g = T(lastTap || P.shelf[0]); return { k: 'find' + turn, from: g.querySelector('.art'), to: tbAt(room, 1000, TRAY.y - 30) }; }
   return step === 2 ? { k: 'card' + turn, from: box, to: tbAt(room, CARD.x, CARD.y - 60) } : null;
 }));
 
+// ---------- Find the Way (Mac, Dec 29, 2026; ideas/police-station-plan.md): three lost pets. Read the way home, walk the pet along the streets of the town map, bring it to its owner ----------
+// The map hangs on the station's own map board. It has 4 by 3 blocks with our buildings and the park; corners are [column 0 to 4, row 0 to 3].
+const PETS = { bella: 'Bella', milly: 'Milly', griffin: 'Griffin', roxy: 'Roxy', suzy: 'Suzy', willow: 'Willow', zuzu: 'Zuzu', spud: 'Spud', dachshund: 'Ralphie', felix: 'Felix', finley: 'Calum', finn: 'Finn', jax: 'Jax', luna: 'Luna', miso: 'Miso', peaches: 'Peaches', tucker: 'Tucker' };
+const DOGS = ['bella', 'milly', 'griffin', 'roxy', 'suzy', 'willow', 'zuzu', 'spud', 'dachshund'];
+const PETS_NOW = (() => { const last = SAVE.get('pets', []) || [], ok = mix(Object.keys(PETS)).filter(p => !last.includes(p)), dog = p => DOGS.includes(p); const l = [ok.find(dog), ok.find(p => !dog(p))]; return mix(l.concat(ok.find(p => !l.includes(p)))); })();   // always a dog and a cat, never the pets from last time
+const BUILDINGS = ['boutique', 'waste', 'department', 'vet', 'cafe', 'hospital', 'playcenter', 'rec', 'restaurant', 'school', 'police', 'park'];
+const MAP = { x: 550, y: 94, w: 1356, h: 834, x0: 604, y0: 146, dx: 312, dy: 243, road: 62 };   // the board's paper, the first corner, and how far apart the corners are
+const BLOCKS = mix(BUILDINGS);   // a new town map each time you play
+const corner = ([c, r]) => [MAP.x0 + c * MAP.dx, MAP.y0 + r * MAP.dy], blockAt = (c, r) => c >= 0 && c < 4 && r >= 0 && r < 3 ? BLOCKS[r * 4 + c] : null;
+const WAYS = { up: [0, -1, 'up', 'north', '\u2191'], down: [0, 1, 'down', 'south', '\u2193'], left: [-1, 0, 'left', 'west', '\u2190'], right: [1, 0, 'right', 'east', '\u2192'] };
+let W = null;
+// one pet's way home. It starts at the Police Station, turns at every new direction and never crosses itself. 1) up, down, left, right; 2) north, south, east, west; 3) a longer one
+function wayHome(level) {
+  const s = BLOCKS.indexOf('police'), sc = s % 4, sr = Math.floor(s / 4), lines = level + 1;
+  for (let n = 0; n < 4000; n++) {
+    const path = [[sc + rnd([0, 1]), sr + rnd([0, 1])]], dirs = []; let ok = true;
+    for (let i = 0; i < lines && ok; i++) {
+      const last = dirs[i - 1], k = rnd(Object.keys(WAYS).filter(d => !last || !!WAYS[d][0] !== !!WAYS[last.k][0])), len = rnd([1, 2, 2, 3]); dirs.push({ k, len });
+      for (let j = 0; j < len && ok; j++) { const [c, r] = path[path.length - 1], q = [c + WAYS[k][0], r + WAYS[k][1]]; ok = q[0] >= 0 && q[0] <= 4 && q[1] >= 0 && q[1] <= 3 && !path.some(p => p[0] === q[0] && p[1] === q[1]); path.push(q); }
+      dirs[i].end = path.length - 1;
+    }
+    if (!ok || path.length < lines + 2 || new Set(dirs.map(d => d.k)).size < Math.min(lines, 3)) continue;
+    const [c, r] = path[path.length - 1], near = mix([[c, r, 1, 1], [c - 1, r, -1, 1], [c, r - 1, 1, -1], [c - 1, r - 1, -1, -1]]).find(b => { const k = blockAt(b[0], b[1]); return k && k !== 'police'; });
+    if (Math.abs(c - path[0][0]) + Math.abs(r - path[0][1]) < 2 || !near) continue;
+    return { path, dirs, home: near };
+  }
+}
+const wayWords = (d, level) => `Go ${WAYS[d.k][level === 1 ? 2 : 3]} ${d.len} block${d.len > 1 ? 's' : ''}.`;
+function townMap(compass) {
+  const m = MAP, h = m.road / 2, X = i => m.x0 + i * m.dx, Y = i => m.y0 + i * m.dy, x1 = X(4), y1 = Y(3);
+  const line = (a, b, c, d, w, col, dash) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="${dash ? 'butt' : 'round'}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+  const roads = (w, col, dash) => [0, 1, 2, 3].map(r => line(m.x0, Y(r), x1, Y(r), w, col, dash)).join('') + [0, 1, 2, 3, 4].map(c => line(X(c), m.y0, X(c), y1, w, col, dash)).join('');
+  // the town map's own grass, sidewalk and road colors
+  return `<rect x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" rx="12" fill="#9dc56d"/>${roads(m.road + 18, '#e9e4d6')}${roads(m.road, '#9e9ea0')}${roads(3, '#e9e4d6', '16 14')}
+    ${[0, 1, 2, 3].map(r => [0, 1, 2, 3, 4].map(c => `<rect x="${X(c) - h}" y="${Y(r) - h}" width="${m.road}" height="${m.road}" rx="8" fill="#9e9ea0"/>`).join('')).join('')}
+    ${BLOCKS.map((k, i) => { const [w0, h0] = SIZE['b-' + k], z = Math.min(212 / w0, 134 / h0), w = w0 * z, hh = h0 * z, cx = X(i % 4) + m.dx / 2, by = Y(Math.floor(i / 4)) + m.dy / 2 + 70; return `<image href="${ART['b-' + k]}" x="${cx - w / 2}" y="${k === 'park' ? by - 70 - hh / 2 : by - hh}" width="${w}" height="${hh}"/>`; }).join('')}
+    ${compass ? [['N', m.x + m.w / 2, m.y - 48], ['S', m.x + m.w / 2, m.y + m.h + 48], ['W', m.x - 48, m.y + m.h / 2], ['E', m.x + m.w + 48, m.y + m.h / 2]].map(([l, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Verdana, Geneva, sans-serif" font-weight="bold" font-size="46" fill="#fff">${l}</text>`).join('') : ''}`;
+}
+const badge = (key, x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fffaf5" stroke="#3d5278" stroke-width="5"/><svg x="${x - r + 4}" y="${y - r + 4}" width="${2 * r - 8}" height="${2 * r - 8}" viewBox="0 0 100 100"><clipPath id="cp-${key}"><circle cx="50" cy="50" r="50"/></clipPath><image href="${ART[key]}" width="100" height="100" clip-path="url(#cp-${key})"/></svg>`;
+async function nextPet() {
+  const level = turn + 1, pet = PETS_NOW[turn]; step = 0; busy = true; quiet(); hush(); W = Object.assign(wayHome(level), { i: 0, level, pet, misses: 0 });
+  const draw = () => { drawTasks(true); scene(photo('bgMap') + townMap(level > 1)); mapView(); const [x, y] = corner(W.path[0]);
+    add('<polyline id="trail" fill="none" stroke="#ffc94d" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" points=""/>', G('behind'));
+    const small = document.body.classList.contains('up') || document.body.classList.contains('side'), g = thing('pet', badge('pet-' + pet, x, y, small ? 62 : 47), 'pick'); g.at = [x, y];
+    g.insertAdjacentHTML('afterbegin', `<circle cx="${x}" cy="${y}" r="${small ? 120 : 75}" fill="transparent"/>`); };   // easy to grab, bigger on a phone
+  if (turn) await turnTo(draw); else { draw(); await wait(400); }
+  box.style.cssText = ''; talk(`<div class="who"><img src="${ART['pet-' + pet]}" alt=""><span>Take ${PETS[pet]} home</span></div>${W.dirs.map((d, i) => `<p class="clue in" style="animation-delay:${.7 + i * .9}s"${level === 1 ? ` data-way="${WAYS[d.k][4]}"` : ''}>${wayWords(d, level)}</p>`).join('')}<button class="ok" id="goWalk">Start</button>`, 'read slide');
+  G('goWalk').onclick = () => {
+    if (busy || step) return; step = 1; drawTasks(true); G('goWalk').remove(); T('pet').classList.add('on');
+    box.querySelectorAll('.clue').forEach(c => { c.classList.remove('in'); c.style.animationDelay = '0s'; }); box.className = 'clues find'; nowLine();
+    if (!turn) guide(`Drag ${PETS[pet]} along the streets.`);
+  };
+  busy = false;
+}
+const mapView = () => { if (WAY) room.setAttribute('viewBox', document.body.classList.contains('up') ? '450 0 1550 1034' : '0 0 2000 1116'); };   // on a phone held up the map fills the picture
+const rowsOf = () => [...box.querySelectorAll('.clue')], lineNow = () => W.dirs.findIndex(d => d.end > W.i);
+function nowLine() { const n = lineNow(); rowsOf().forEach((c, i) => { c.classList.toggle('yes', n < 0 || i < n); c.classList.toggle('now', i === n); }); }
+function petAt(x, y, ms) { const g = T('pet'); g.style.transformBox = 'view-box'; g.style.transition = ms ? `transform ${ms}ms ease-out` : 'none'; g.style.transform = `translate(${x - g.at[0]}px, ${y - g.at[1]}px)`; W.xy = [x, y]; trail(step === 1 && !ms ? [x, y] : null); }
+function trail(end) { G('trail').setAttribute('points', W.path.slice(0, W.i + 1).map(corner).concat(end ? [end] : []).map(p => p.join()).join(' ')); }
+const HANDLERS_WAY = {
+  grab(d) { quiet(); d.c0 = corner(W.path[W.i]); d.off = null; },
+  move(d) {
+    let x = d.c0[0] + d.x - d.x0, y = d.c0[1] + d.y - d.y0;
+    for (let n = 0; n < 14; n++) {
+      const at = W.path[W.i], next = W.path[W.i + 1], [cx, cy] = corner(at); if (!next) break;   // home is in reach: the pet goes anywhere
+      const along = ([a, b]) => (x - cx) / MAP.dx * a + (y - cy) / MAP.dy * b, go = [next[0] - at[0], next[1] - at[1]];
+      if (along(go) >= .6) { d.off = null; W.i++; beep(TICK); const n0 = lineNow(); nowLine(); if (n0 < 0) reachedHome(); continue; }
+      const dirs = Object.values(WAYS).filter(([a, b]) => at[0] + a >= 0 && at[0] + a <= 4 && at[1] + b >= 0 && at[1] + b <= 3).map(w => [along(w), w]).sort((a, b) => b[0] - a[0]), [far, w] = dirs[0], prev = W.path[W.i - 1];
+      const right = w[0] === go[0] && w[1] === go[1], back = prev && prev[0] === at[0] + w[0] && prev[1] === at[1] + w[1];
+      let f = Math.max(0, Math.min(1, far)); if (!right) f = Math.min(f, back ? .5 : .3);   // the pet stays on the streets and doesn't go far the wrong way
+      if (!right && !back && far >= .6 && d.off !== w[2]) { d.off = w[2]; missWay(); }
+      return petAt(cx + w[0] * f * MAP.dx, cy + w[1] * f * MAP.dy);
+    }
+    petAt(x, y);
+  },
+  drop(d) {
+    if (W.path[W.i + 1]) { petAt(...corner(W.path[W.i]), 220); return true; }
+    if (Math.hypot(W.xy[0] - W.owner[0], W.xy[1] - W.owner[1]) < 105) { homeNow(); return true; }
+    petAt(...corner(W.path[W.i]), 220); return true;
+  },
+};
+function missWay() {   // the direction to read again lights up
+  const c = rowsOf()[lineNow()]; if (!c) return; c.classList.remove('miss'); void c.offsetWidth; c.classList.add('miss'); setTimeout(() => c.classList.remove('miss'), 2600);
+  beep(SAD, 'bad'); if (++W.misses >= 3) { W.misses = 0; setTimeout(() => { if (!drag && step === 1) tbGuide(wayHint, { times: 2 }); }, 1500); }   // after three wrong turns the hand shows the way
+}
+function reachedHome() {   // the owner is waiting by the last corner
+  const [cx, cy] = corner(W.path[W.i]), [, , a, b] = W.home; W.owner = [cx + a * 112, cy + b * 92]; step = 2; drawTasks(true); beep(GOOD); trail();
+  const o = thing('owner', badge('person-' + PEOPLE[turn], W.owner[0], W.owner[1], 50), 'on'); o.style.transformBox = 'fill-box'; o.style.transformOrigin = 'center'; o.style.animation = 'popSoft .45s cubic-bezier(.3, 1.5, .5, 1)'; o.style.pointerEvents = 'none'; T('pet').parentNode.appendChild(T('pet'));
+  if (!turn) guide(`Bring ${PETS[W.pet]} to the owner.`);
+}
+async function homeNow() {
+  busy = true; quiet(); const side = W.home[2]; T('owner').classList.remove('on'); T('pet').classList.remove('on', 'pick'); petAt(W.owner[0] + side * 84, W.owner[1] + 6, 220); await wait(240);   // side by side
+  step = 3; drawTasks(); beep(GOOD); starBurst(W.owner[0] + side * 42, W.owner[1]); await wait(1700);
+  if (++turn < COUNT) return nextPet();
+  hush(); SAVE.set('pets', PETS_NOW); SAVE.set('ways', SAVE.get('ways', 0) + 1);
+  payMe(10, 'Helped pets find the way home at the Police Station', 'You read the map and took 3 lost pets home.', 'Help more pets');
+}
+const wayHint = () => {
+  if (busy || drag || !W || !step) return null; const g = T('pet'), n = W.path[W.i + 1];
+  return { k: 'way' + turn + '-' + W.i, from: g.querySelector('.art'), to: tbAt(room, ...(n ? corner(n) : W.owner)) };
+};
+
 // ---------- dragging: press on a thing, carry it, let go ----------
 let drag = null;
-const handlerFor = () => step === 1 ? HANDLERS_FIND : null;   // each: { grab(d), drop(d) }
+const handlerFor = () => WAY ? (step ? HANDLERS_WAY : null) : step === 1 ? HANDLERS_FIND : null;   // each: { grab(d), drop(d) }
 room.addEventListener('pointerdown', e => {
   const g = e.target.closest('.thing'); if (!g || busy || drag) return;
   const id = g.dataset.id, h = handlerFor(id);
@@ -444,10 +558,11 @@ function starBurst(cx, cy) {
 const im = (k, h) => { const [W, H] = SIZE[k], w = h * W / H; return `<image href="${ART[k]}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/>`; };
 const ICON = {
   read: () => `<image href="${ART['person-' + PEOPLE[Math.min(turn, COUNT - 1)]]}" x="-20" y="-20" width="40" height="40"/>`,
+  pet: () => im('pet-' + PETS_NOW[Math.min(turn, COUNT - 1)], 42), walk: () => im('b-park', 42), home: () => im('person-' + PEOPLE[Math.min(turn, COUNT - 1)], 40),
   find: () => im('junk-umbrella', 36), back: () => im('junk-backpack', 38),
   check: () => `<circle r="20" fill="#5fae7a"/><path d="M-9 0 L-3 7 L10 -7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
-const STEPS = [['read', 'Read'], ['find', 'Find'], ['back', 'Return']];
+const STEPS = WAY ? [['pet', 'Read'], ['walk', 'Walk'], ['home', 'Home']] : [['read', 'Read'], ['find', 'Find'], ['back', 'Return']];
 function fitTasks() { const t = document.getElementById('tasks'); t.classList.remove('tight'); t.classList.toggle('tight', t.scrollWidth > t.clientWidth || t.lastElementChild.getBoundingClientRect().right > t.getBoundingClientRect().right - 56); }
 window.addEventListener('resize', () => fitTasks());
 function drawTasks(pop) {
@@ -480,7 +595,7 @@ function payMe(amount, words, say, again) {
       coin.style.left = (t.left + t.width / 2) + 'px'; coin.style.top = (t.top + t.height / 2) + 'px'; coin.style.transform = 'scale(.6) rotate(200deg)';
       setTimeout(() => { coin.remove(); beep([[1319 + i * 60, 0, .08]]); }, 760);
     }, i * 110);
-    setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); setTimeout(() => { if (window.tbTrophy) tbTrophy('lf1'); }, 900); }, 6 * 110 + 760);
+    setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); setTimeout(() => { if (window.tbTrophy) tbTrophy(WAY ? 'fw1' : 'lf1'); }, 900); }, 6 * 110 + 760);
   }, 1400);
 }
 // ---------- frame: as big as the screen allows (the room keeps its shape) ----------
@@ -514,6 +629,7 @@ function fitFrame() {
   const fw = Math.max(280, Math.min(w, tbW(g, frame, document.querySelector('.taskbar').offsetHeight, 2000 / 1116), h * 2000 / 1116));
   frame.style.width = fw + 'px'; document.documentElement.style.setProperty('--u', fw / 100 + 'px');
   document.body.classList.toggle('up', innerWidth < 760 && innerHeight > innerWidth);   // a phone held up: the clues go under the picture
+  mapView();
   document.body.classList.toggle('side', innerHeight < 600 && innerWidth > innerHeight && (innerWidth - fw) / 2 > 130);   // a phone on its side: the clues go beside it
 }
 short.addEventListener('change', placeBack); addEventListener('resize', fitFrame);
@@ -522,7 +638,8 @@ document.getElementById('bldgLogo').innerHTML = `<img src="${ART.logo}" alt="Pol
 
 document.getElementById('adAgain').addEventListener('click', () => location.reload());
 document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });
-placeBack(); nextCard();
+if (WAY) document.body.classList.add('way');
+placeBack(); if (WAY) nextPet(); else nextCard();
 // the logo goes back to the station's front room, with no welcome pop-up (Mac, Dec 6, 2026)
 function toRoom() { try { sessionStorage.setItem('myTown.noCard', '1'); } catch (e) {} location.href = '../index.html#police'; }
 { const l = document.getElementById('bldgLogo'); l.style.cursor = 'pointer'; l.setAttribute('role', 'link'); l.setAttribute('aria-label', 'Back to the start of the building'); l.addEventListener('click', toRoom); }

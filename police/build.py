@@ -2,7 +2,7 @@
 python3 police/build.py   (run from the My Game folder). People: police/people.py. Background and tray: police-art/shelf-close.jpg. Lost things: items/ (THINGS in game-parts.txt)."""
 import base64, io, json, os, re
 from concurrent.futures import ThreadPoolExecutor
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 page = open('tools/game-starter.html').read()
 toolbar = open('tools/toolbar.html').read().replace('data-root="ROOT_HERE"', 'data-root="../"')
@@ -39,6 +39,25 @@ for k in 'abcdef':   # the little picture on each lost card: the head and should
     im = Image.open(f'police/art/person-{k}.webp').convert('RGBA'); add('person-' + k, im.crop((0, 0, im.width, im.width)))
 for k in re.findall(r"^  '([\w-]+)': T_\(", js, re.M):
     im = Image.open(f'items/{k}.webp').convert('RGBA'); add(k, im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()), maxw=480)
+# Find the Way: the station's own map board up close (its corners, edges and wall from police-art/room.jpg, three times as big), the town's buildings, the park and the pets
+def map_board():
+    src = Image.open('police-art/room.jpg').convert('RGB').crop((1083, 367, 1511, 643)); Z = 3; big = src.resize((src.width * Z, src.height * Z), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=2, percent=80, threshold=2)); W, H = big.size; c = 60 * Z   # corners of 60 of its own dots
+    X, Y, R, B = 448, -8, 2008, 1030; out = Image.new('RGB', (2000, 1116)); xs, ys = [(0, c), (c, W - c), (W - c, W)], [(0, c), (c, H - c), (H - c, H)]; xd, yd = [(X, X + c), (X + c, R - c), (R - c, R)], [(Y, Y + c), (Y + c, B - c), (B - c, B)]
+    out.paste(big.crop((2, 2, 3, H - 2)).resize((2000, 1116)), (0, 0))   # the wall
+    for (a, b), (p, q) in zip(xs, xd):
+        for (e, f), (g, h) in zip(ys, yd): out.paste(big.crop((a, e, b, f)).resize((q - p, h - g), Image.LANCZOS), (p, g))
+    wall = Image.new('RGB', (2000, 1116), big.getpixel((2, H // 2))); m = out.getchannel('R').point(lambda v: max(0, min(255, (243 - v) * 18))); ImageDraw.Draw(m).rectangle((X + 60, Y + 60, R - 60, B - 60), fill=255)
+    return Image.composite(out, wall, m)   # the board and its shadow on one plain wall color
+add('bgMap', map_board(), q=92)
+town = open('index.html').read(); a = town.index('const BLDG_IMG = {'); town = town[a:town.index('\n};', a)]
+for k, v in re.findall(r"^  (\w+): \{.*?src: ['\"]data:image/\w+;base64,([^'\"]+)", town, re.M): add('b-' + k, Image.open(io.BytesIO(base64.b64decode(v))).convert('RGBA'), maxw=460)
+def park():
+    im = Image.open('images/park-landmark.jpg').convert('RGB'); box = ImageChops.invert(im.convert('L')).point(lambda v: 255 if v > 14 else 0).getbbox(); im = im.crop(box).convert('RGBA').resize((420, 420), Image.LANCZOS)
+    m = Image.new('L', (1680, 1680), 0); ImageDraw.Draw(m).ellipse((14, 14, 1666, 1666), fill=255); im.putalpha(m.resize((420, 420), Image.LANCZOS)); return im
+add('b-park', park())
+for k in re.findall(r"(\w+): '", js[js.index('const PETS = {'):js.index('const DOGS')]):   # the pet's face for its badge
+    im = Image.open(f'vet-clinic/art/{k}-sit.webp').convert('RGBA'); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()); w = round(im.height * .56)
+    top = im.crop((0, 0, im.width, round(im.height * .3))).getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox(); cx = (top[0] + top[2]) // 2; f = Image.new('RGBA', (w, w), (0, 0, 0, 0)); f.paste(im, (w // 2 - cx, round(w * .07))); add('pet-' + k, f, maxw=220)
 with ThreadPoolExecutor(4) as ex:
     for key, url, size in ex.map(lambda j: save(*j[0], **j[1]), JOBS): ART[key], SIZE[key] = url, size
 art = 'const ART = {\n' + ''.join(f"  '{k}': '{v}',\n" for k, v in ART.items()) + '};\nconst SIZE = ' + json.dumps(SIZE) + ';\n'

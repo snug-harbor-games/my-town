@@ -35,6 +35,9 @@ if len(sys.argv) > 1:
     r.convert('RGB').resize((1500, 837)).save(sys.argv[1]); print({k: b for k, (b, g) in G.items()}); sys.exit()
 def url(im, fmt, **kw): b = io.BytesIO(); im.save(b, fmt, **kw); return f'data:image/{fmt.lower()};base64,' + base64.b64encode(b.getvalue()).decode()
 big = room.resize((3740, 2087), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.4, percent=70, threshold=2))
+# the town map of Find the Way on the station's board (police-art/map-board.png, a picture of the game's own map; Dec 29, 2026)
+k = 3740 / 2000; x0, y0, x1, y1 = [round(v * k) for v in (1119, 403 - TOP, 1474, 604 - TOP)]; tm = Image.open('police-art/map-board.png').convert('RGB').resize((x1 - x0, y1 - y0), Image.LANCZOS)
+rm = Image.new('L', tm.size, 0); ImageDraw.Draw(rm).rounded_rectangle((0, 0, tm.width - 1, tm.height - 1), 9, fill=255); big.paste(tm, (x0, y0), rm)
 block = '\n'.join(['// POLICE_ROOM start (made by tools/police_room.py)', f"const POLICE_ROOM = '{url(big, 'JPEG', quality=90, optimize=True, progressive=True)}';",
   'const POLICE_GLOW = ' + json.dumps({k: {'box': b, 'shape': url(g, 'WEBP', lossless=True)} for k, (b, g) in G.items()}) + ';', '// POLICE_ROOM end'])
 t = open('index.html').read()
