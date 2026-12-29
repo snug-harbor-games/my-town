@@ -357,13 +357,13 @@
   #tbSet .ts-box { position: relative; inset: auto; display: block; width: min(510px, 100%); box-sizing: border-box; padding: 24px 26px 28px; background: #fff; border-radius: 30px; color: #4a3b5c;
     box-shadow: 0 0 0 2px #f3edf8, 0 14px 40px rgba(74, 59, 92, .25); transform: translateY(30px) scale(.7); transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
   #tbSet.open .ts-box { transform: none; }
-  #tbSet h3 { margin: 0 0 18px; text-align: center; font-size: 28px; }
+  #tbSet h3 { margin: 0 0 14px; text-align: center; font-size: 28px; }
   #tbSet .ts-x { position: absolute; right: 16px; top: 16px; width: 48px; height: 48px; border: none; border-radius: var(--br); background: var(--shine), #5f5a6b; box-shadow: var(--b3d), 0 4px 0 #46424f; cursor: pointer; }
   #tbSet .ts-x svg { width: 22px; height: 22px; display: block; margin: auto; }
-  #tbSet .ts-tabs { display: flex; gap: 6px; padding: 5px; border-radius: 18px; background: #f3edf8; margin-bottom: 18px; }
+  #tbSet .ts-tabs { display: flex; gap: 6px; padding: 5px; border-radius: 18px; background: #f3edf8; margin-bottom: 12px; }
   #tbSet .ts-tab { flex: 1; min-height: 46px; border: none; border-radius: 14px; background: none; color: #6b5a80; font: bold 16px Verdana, Geneva, sans-serif; cursor: pointer; }
   #tbSet .ts-tab.on { background: #fff; color: #4a3b5c; box-shadow: 0 3px 0 #e6dcef; }
-  #tbSet .ts-page { display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  #tbSet .ts-page { display: flex; flex-direction: column; gap: 10px; text-align: center; }
   #tbSet .ts-page[hidden] { display: none; }
   #tbSet .ts-tab { white-space: nowrap; flex: 1 1 auto; padding: 0 14px; font-size: 15px; } #tbSet .ts-hand .ts-tab { flex: 1 1 0; }   /* the same room on both sides of every word (Mac, Dec 28, 2026) */
   @media (max-width: 520px) { #tbSet .ts-box { padding: 24px 16px 24px; } #tbSet .ts-tabs { gap: 2px; } #tbSet .ts-tab { padding: 0 5px; font-size: 12px; } }
@@ -373,6 +373,7 @@
     display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: var(--b3d), 0 4px 0 var(--e); }
   #tbSet .tb-big:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 var(--e); }
   #tbSet .tb-big.blue { --c: #4a9be0; --e: #3479b8; } #tbSet .tb-big.pink { --c: #e0457b; --e: #b8336a; }
+  #tbSet .tb-big.plum { --c: #9a48b0; --e: #7a3590; }
   #tbSet .tb-big svg { width: 24px; height: 24px; }
   /* Careers (Mac, Nov 29, 2026): a page with every career card in town; a check shows the jobs you have helped with. Tap one to go to its building */
   #tbJobs { position: fixed; inset: 0; z-index: 57; display: flex; align-items: center; justify-content: center; padding: 16px 16px 120px; box-sizing: border-box;
@@ -671,7 +672,10 @@
         <button class="ts-tab" role="radio" data-snd="on">Sounds on</button><button class="ts-tab" role="radio" data-snd="off">Sounds off</button></div>
     <button class="tb-big" id="tbSaveFile"><svg viewBox="0 0 26 26"><path d="M13 4 V16 M7 11 L13 17 L19 11 M5 21 H21" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Save</button>
     <button class="tb-big blue" id="tbLoadFile"><svg viewBox="0 0 26 26"><path d="M13 18 V6 M7 11 L13 5 L19 11 M5 21 H21" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Load</button>
-    <p>Save puts a small file on this device. Load opens it again, on any computer or tablet.</p>
+    <p id="tbSetFile">Save puts a small file on this device. Load opens it again, on any computer or tablet.</p>
+    <!-- Title screen (Mac, Dec 29, 2026): the way back to the players and the page for grown-ups -->
+    <button class="tb-big plum" id="tbTitleGo"><svg viewBox="0 0 26 26"><path d="M12 5 L4 13 L12 21 M5 13 H22" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Title screen</button>
+    <p>Change players or see the page for grown-ups.</p>
     <input type="file" id="tbFile" accept=".json,application/json" hidden>
   </div>
   <!-- Which hand (Mac, Dec 18, 2026): where the arrow keys sit on a tablet or phone (tools/keypad.js) -->
@@ -681,7 +685,7 @@
     <p>On a tablet or phone, the up arrow goes on this side.</p>
   </div>
   <div class="ts-page" data-page="over" hidden>
-    <p>This clears everything: money, backpack, clothes and games. The town starts fresh.</p>
+    <p id="tbSetOver">This clears everything: money, backpack, clothes and games. The town starts fresh.</p>
     <button class="tb-big pink" id="tbRestartGo"><svg viewBox="0 0 40 40"><path d="M29.5 13.5 A12 12 0 1 0 32 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M33 5 L33 16 L22 16 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>Start over</button>
   </div>
 </div></div>
@@ -740,7 +744,21 @@
 <script data-root="../">
 // Toolbar: save | money, backpack, and your person (it opens My Closet). Saved in the browser (myTown.v1) so it follows you around town.
 (function () {
-  const ROOT = document.currentScript.dataset.root, KEY = 'myTown.v1';
+  const ROOT = document.currentScript.dataset.root;
+  // ---- up to 4 players on one computer (Mac, Dec 29, 2026): each has their own save and nothing is shared. Player 1 is 'myTown.v1' (the save from before), then 'myTown.v1.p2', p3, p4.
+  // Who is playing is kept for this tab; a new tab starts with whoever played last. The title screen (index.html) picks and adds players.
+  const store = (s, k, v) => { try { if (v === undefined) return s().getItem(k); s().setItem(k, v); return v; } catch (e) { return null; } }, tabS = () => sessionStorage, allS = () => localStorage;
+  const playersN = () => Math.max(1, Math.min(4, +store(allS, 'myTown.players') || 1));
+  const whoNow = () => { const w = +(store(tabS, 'myTown.who') || store(allS, 'myTown.who')) || 1; return w >= 1 && w <= playersN() ? w : 1; };
+  const WHO = whoNow(), keyOf = n => n > 1 ? 'myTown.v1.p' + n : 'myTown.v1', KEY = keyOf(WHO);
+  store(tabS, 'myTown.who', WHO);
+  window.tbPlayers = {
+    who: WHO, max: 4, count: playersN,
+    add: () => { const n = playersN() + 1; if (n > 4) return 0; store(allS, 'myTown.players', n); return playersN() === n ? n : 0; },
+    pick: n => { store(tabS, 'myTown.who', n); store(allS, 'myTown.who', n); },
+    doll: n => { let a = null; try { a = n === WHO ? data.avatar : (JSON.parse(localStorage.getItem(keyOf(n))) || {}).avatar; } catch (e) {} return a || ROOT + 'items/tut-doll.webp'; },
+  };
+  addEventListener('pageshow', e => { if (e.persisted && whoNow() !== WHO) location.reload(); });   // the browser's Back button onto another player's page
   let data = {};
   try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   window.tbData = data;
@@ -1747,7 +1765,11 @@
   // Settings pop-up: two tabs, My game (Save, Load) and Start over
   const setTab = t => document.querySelectorAll('#tbSet .ts-tab[data-tab]').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
     document.querySelector(`#tbSet .ts-page[data-page="${b.dataset.tab}"]`).hidden = !on; });
-  const openSet = open => { if (open) { closePanels(); openJobs(false); setTab('game'); } $('tbSet').classList.toggle('open', open); $('tbSet').setAttribute('aria-hidden', open ? 'false' : 'true'); };
+  const setWords = () => { if (playersN() < 2) return; const me = 'Player ' + WHO;   // two or more players: say whose game it is
+    $('tbSetTitle').textContent = me + ' settings';
+    $('tbSetFile').textContent = `Save puts ${me}'s game in a small file on this device. Load opens a file as ${me}'s game.`;
+    $('tbSetOver').textContent = `This clears everything in ${me}'s game: money, backpack, clothes and games. The other players keep their games.`; };
+  const openSet = open => { if (open) { setWords(); closePanels(); openJobs(false); setTab('game'); } $('tbSet').classList.toggle('open', open); $('tbSet').setAttribute('aria-hidden', open ? 'false' : 'true'); };
   $('tbSetBtn').onclick = e => { e.stopPropagation(); wiggle($('tbSetBtn')); const open = !$('tbSet').classList.contains('open'); openSet(open); beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]); };
   // left or right handed (Mac, Dec 18, 2026): right unless you pick left. Games with arrow keys listen for 'tbhand'
   window.tbHand = () => data.hand === 'left' ? 'left' : 'right';
@@ -1768,7 +1790,7 @@
   $('tbSaveFile').onclick = () => {
     try {
       const blob = new Blob([JSON.stringify({ game: 'My Town', saved: new Date().toISOString(), data })], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-town-save.json';
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = playersN() > 1 ? `my-town-player-${WHO}.json` : 'my-town-save.json';
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); tbSparkle($('tbSaveFile'), 14); tbToast('Your game is saved.');
     } catch (e) { tbToast('Saving did not work here.'); }
@@ -1776,6 +1798,7 @@
   // ---- Start over (testing): wipe the save and go to the town map ----
   $('tbRestartGo').onclick = () => {
     try { localStorage.removeItem(KEY); sessionStorage.clear(); } catch (e) {}
+    store(tabS, 'myTown.who', WHO);   // still the same player
     for (const k in data) delete data[k];   // nothing left to save back
     window.tbSave = () => {};
     beep([[784, 0, .1], [659, .08, .1], [523, .16, .2]]);
@@ -1783,6 +1806,11 @@
       const u = new URL(ROOT + 'index.html', location.href);
       if (u.pathname === location.pathname) { location.hash = 'town'; location.reload(); } else location.href = u.href + '#town';
     }, 300);
+  };
+  $('tbTitleGo').onclick = () => {
+    tbSave(); store(tabS, 'myTown.title', '1');
+    const u = new URL(ROOT + 'index.html', location.href);
+    if (u.pathname === location.pathname || u.pathname === location.pathname + 'index.html') location.reload(); else location.href = u.href + '#town';
   };
   $('tbLoadFile').onclick = () => $('tbFile').click();
   $('tbFile').onchange = () => {

@@ -746,9 +746,11 @@
 <script>(function () {
   var H = document.documentElement, seen = null, stay = 0;
   try { seen = sessionStorage.getItem('myTown.opened'); sessionStorage.setItem('myTown.opened', '1'); stay = +sessionStorage.getItem('myTown.stay') || 0; sessionStorage.removeItem('myTown.stay'); } catch (e) {}
+  // Settings' Title screen button always shows it; Play as another player reloads the page straight into the town (Mac, Dec 29, 2026)
+  var title = null, go = null; try { title = sessionStorage.getItem('myTown.title'); go = sessionStorage.getItem('myTown.go'); sessionStorage.removeItem('myTown.title'); sessionStorage.removeItem('myTown.go'); } catch (e) {}
   var nav = (performance.getEntriesByType('navigation')[0] || {}).type;
   // already playing: back from a game, the browser's Back button, or a trophy or job card that reloads this page
-  var inside = Date.now() - stay < 5000 || nav === 'back_forward' || (nav !== 'reload' && (location.protocol === 'file:' ? !!seen : document.referrer.indexOf(location.origin + '/') === 0));
+  var inside = go || !title && (Date.now() - stay < 5000 || nav === 'back_forward' || (nav !== 'reload' && (location.protocol === 'file:' ? !!seen : document.referrer.indexOf(location.origin + '/') === 0)));
   if (!inside && !/[?&]spots\b/.test(location.search)) {
     if (/^#(?!town$)\w/.test(location.hash)) history.replaceState(null, '', '#town');   // Play always goes to the town
     H.classList.remove('room-first'); H.classList.add('opening');
@@ -764,7 +766,7 @@
   html.opening body > *:not(#opening):not(.tb-hand) { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
   /* the street: the town's own buildings (BLDG_IMG) side by side, slowly passing by, in the map's grass, sidewalk and road colors */
   html.opening .tb-hand { z-index: 302; }
-  #opening h1, #opPlay, #opLoad, #opAbout { position: relative; z-index: 3; }
+  #opening h1, #opPlays, #opLoad, #opAbout { position: relative; z-index: 3; }
   /* the buildings stand on the grass, just above the sidewalk; the grass reaches up behind their corners, so nothing floats (Mac, Dec 28, 2026) */
   .op-land { position: absolute; left: 0; right: 0; bottom: 0; height: 31vh; background: linear-gradient(#9dc56d 0 53%, #e9e4d6 53% 66%, #d3cdbc 66% 68%, #9e9ea0 68%); }
   #opRow { position: absolute; left: 0; bottom: 15.9vh; display: flex; align-items: flex-end; width: max-content; will-change: transform; animation: opStreet var(--t, 90s) linear infinite; }
@@ -781,12 +783,12 @@
   #opening h1 i::before { content: attr(data-l); position: absolute; left: 0; top: 0; z-index: -1; color: #fff; text-shadow: 0.100em 0.000em 0 #fff, 0.097em 0.026em 0 #fff, 0.087em 0.050em 0 #fff, 0.071em 0.071em 0 #fff, 0.050em 0.087em 0 #fff, 0.026em 0.097em 0 #fff, 0.000em 0.100em 0 #fff, -0.026em 0.097em 0 #fff, -0.050em 0.087em 0 #fff, -0.071em 0.071em 0 #fff, -0.087em 0.050em 0 #fff, -0.097em 0.026em 0 #fff, -0.100em 0.000em 0 #fff, -0.097em -0.026em 0 #fff, -0.087em -0.050em 0 #fff, -0.071em -0.071em 0 #fff, -0.050em -0.087em 0 #fff, -0.026em -0.097em 0 #fff, -0.000em -0.100em 0 #fff, 0.026em -0.097em 0 #fff, 0.050em -0.087em 0 #fff, 0.071em -0.071em 0 #fff, 0.087em -0.050em 0 #fff, 0.097em -0.026em 0 #fff, 0 .17em .04em rgba(74, 59, 92, .2); }   /* one soft round white edge */
   #opening h1 b { display: inline-block; width: .38em; }
   @keyframes opLetter { from { opacity: 0; transform: translateY(-60%) scale(.6); } }
-  #opPlay, #opLoad { min-height: clamp(54px, 10vmin, 84px); }
-  #opPlay { display: none; align-items: center; gap: .45em; border: none; cursor: pointer; border-radius: var(--br, 10px); padding: 0 1.5em 0 1.3em; color: #fff; font: bold clamp(26px, 5vmin, 40px) Verdana, Geneva, sans-serif;
-    background: var(--shine), #5fae7a; box-shadow: 0 6px 0 #468a5e, 0 12px 22px rgba(74, 59, 92, .22); -webkit-tap-highlight-color: transparent; transition: transform .12s, box-shadow .12s, filter .2s; animation: opPop .5s cubic-bezier(.3, 1.6, .5, 1); }
-  #opPlay svg { width: .85em; height: .85em; display: block; }
-  #opPlay:hover { filter: brightness(1.05); } #opPlay:active { transform: translateY(5px); box-shadow: 0 1px 0 #468a5e; }
-  #opPlay:focus-visible { outline: 4px solid #ffe970; outline-offset: 4px; }   /* only for someone using the Tab key */
+  .op-play, #opLoad { min-height: clamp(54px, 10vmin, 84px); }
+  .op-play { display: none; align-items: center; gap: .45em; border: none; cursor: pointer; border-radius: var(--br); padding: 0 1.5em 0 1.3em; color: #fff; font: bold clamp(26px, 5vmin, 40px) Verdana, Geneva, sans-serif;
+    background: var(--shine), #5fae7a; box-shadow: var(--b3d), 0 6px 0 #468a5e, 0 12px 22px rgba(74, 59, 92, .22); -webkit-tap-highlight-color: transparent; transition: transform .12s, box-shadow .12s, filter .2s; animation: opPop .5s cubic-bezier(.3, 1.6, .5, 1); }
+  .op-play svg { width: .85em; height: .85em; display: block; }
+  .op-play:hover { filter: brightness(1.05); } .op-play:active { transform: translateY(5px); box-shadow: var(--b3d), 0 1px 0 #468a5e; }
+  .op-play:focus-visible { outline: 4px solid #ffe970; outline-offset: 4px; }   /* only for someone using the Tab key */
   /* what the game is, with its Read to me button: the hand taps it, sound waves come out and the words light up one by one */
   #opAbout { margin: 0; text-align: center; color: #3d3354; font-weight: bold; font-size: clamp(16px, 3.2vmin, 28px); line-height: 1.35; }
   #opAbout p { margin: 0; } #opAbout p + p { margin-top: .25em; font-size: .8em; }
@@ -795,8 +797,8 @@
   #opAbout .tb-read.wave { transform: translateY(1.5px); }
   @keyframes opWave { from { opacity: .95; box-shadow: 0 0 0 0 #fdb927; } to { opacity: 0; box-shadow: 0 0 0 .8em #fdb927; } }
   /* For grown-ups: a small button in the corner and its page */
-  .op-btn { border: none; cursor: pointer; border-radius: var(--br, 10px); color: #fff; font: bold 16px Verdana, Geneva, sans-serif; background: var(--shine), #4a9be0; box-shadow: 0 4px 0 #3479b8; -webkit-tap-highlight-color: transparent; }
-  .op-btn:hover { filter: brightness(1.05); } .op-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #3479b8; } .op-btn:focus-visible { outline: 3px solid #ffe970; outline-offset: 3px; }
+  .op-btn { border: none; cursor: pointer; border-radius: var(--br); color: #fff; font: bold 16px Verdana, Geneva, sans-serif; background: var(--shine), #4a9be0; box-shadow: var(--b3d), 0 4px 0 #3479b8; -webkit-tap-highlight-color: transparent; }
+  .op-btn:hover { filter: brightness(1.05); } .op-btn:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #3479b8; } .op-btn:focus-visible { outline: 3px solid #ffe970; outline-offset: 3px; }
   #opInfo { position: absolute; z-index: 4; right: max(16px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top)); min-height: 44px; padding: 0 18px; }
   #opMusic { position: absolute; z-index: 4; left: max(16px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); min-height: 44px; padding: 0 16px 0 12px; display: inline-flex; align-items: center; gap: 8px; }
   #opMusic svg { width: 22px; height: 22px; display: block; } #opMusic[aria-pressed="true"] .off { display: none; }
@@ -805,7 +807,7 @@
   #opGrown[open] { display: flex; flex-direction: column; } #opGrown::backdrop { background: rgba(74, 59, 92, .45); }
   .og-top { flex: none; padding: 20px 24px 14px; background: #eaf4fc; } .og-top h2 { margin: 0 56px 4px 0; font-size: 26px; line-height: 1.2; } .og-top p { margin: 0 56px 14px 0; }
   #ogX { position: absolute; right: 16px; top: 16px; width: 44px; height: 44px; padding: 0; } #ogX svg { display: block; width: 20px; margin: auto; }
-  .og-tabs { display: flex; gap: 8px; } .og-tabs .op-btn { min-height: 44px; padding: 0 16px; } .og-tabs .op-btn[aria-selected="false"] { background: #fff; color: #2f6ea8; box-shadow: 0 4px 0 #c5dcef; }
+  .og-tabs { display: flex; gap: 8px; } .og-tabs .op-btn { min-height: 44px; padding: 0 16px; } .og-tabs .op-btn[aria-selected="false"] { background: #fff; color: #2f6ea8; box-shadow: var(--b3d), 0 4px 0 #c5dcef; }
   .og-page { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 24px 26px; } .og-page[hidden] { display: none; }
   .og-page h3 { margin: 0; font-size: 18px; line-height: 1.3; } .og-page ul { margin: 6px 0 0; padding-left: 20px; } .og-page li { margin: 4px 0; } .og-page p { margin: 4px 0 0; }
   .og-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; } .og-grid > div { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: start; }
@@ -822,14 +824,28 @@
   @media (max-width: 640px) { .og-top { padding: 16px 16px 12px; } .og-top h2 { font-size: 22px; } .og-tabs { gap: 6px; } .og-tabs .op-btn { flex: auto; padding: 4px 8px; font-size: 13px; } .og-page { padding: 16px 16px 22px; } .og-grid, .og-about, .og-safe { grid-template-columns: 1fr; } .og-page .og-yes { grid-template-columns: 1fr 1fr; padding: 12px; font-size: 14px; } .og-about img { width: 150px; margin: auto; } }
   @media (max-height: 480px) { .og-top { padding-top: 12px; padding-bottom: 10px; } .og-top p { display: none; } .og-top h2 { margin-bottom: 10px; } #ogX { top: 8px; } }
   @keyframes opPop { from { transform: scale(.5); opacity: 0; } }
-  html.op-ready #opPlay { display: inline-flex; } html.op-ready #opLoad { display: none; }
+  html.op-ready .op-play { display: inline-flex; } html.op-ready #opLoad { display: none; }
   #opLoad { display: flex; align-items: center; gap: 14px; }   /* while the town downloads: three soft dots where Play will be */
   #opLoad i { width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 3px 0 rgba(74, 59, 92, .18); animation: opDot 1s ease-in-out infinite; } #opLoad i:nth-child(2) { animation-delay: .15s; } #opLoad i:nth-child(3) { animation-delay: .3s; }
   @keyframes opDot { 40% { transform: translateY(-12px); } 80% { transform: none; } }
   #opLogo { position: absolute; z-index: 3; left: max(16px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); width: clamp(78px, 14vmin, 128px); height: auto; filter: drop-shadow(0 2px 2px rgba(74, 59, 92, .25)); }
   #opVeil { position: fixed; inset: 0; z-index: 301; background: #fff; opacity: 0; pointer-events: none; transition: opacity .35s ease; } #opVeil.on { opacity: 1; }
   html.opening #opVeil { visibility: visible !important; } html.opening #opVeil.on { opacity: 1 !important; }
-  @media (prefers-reduced-motion: reduce) { #opRow, .op-b, .op-cloud, #opening h1 i, #opPlay, #opLoad i { animation: none; } .op-cloud { left: 12vw; } .op-cloud + .op-cloud { left: 70vw; } }
+  @media (prefers-reduced-motion: reduce) { #opRow, .op-b, .op-cloud, #opening h1 i, .op-play, #opLoad i { animation: none; } .op-cloud { left: 12vw; } .op-cloud + .op-cloud { left: 70vw; } }
+  /* up to 4 players (Mac, Dec 29, 2026): one Play button each, with their own doll, and a small button to add a game */
+  #opPlays { display: none; flex-direction: column; align-items: center; gap: 14px; } html.op-ready #opPlays { display: flex; }
+  .op-list { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+  .op-play.who { justify-content: flex-start; gap: .6em; padding: 6px 1.2em 6px 8px; font-size: clamp(19px, 3.4vmin, 28px); white-space: nowrap; }
+  .op-play .doll { flex: none; box-sizing: border-box; width: clamp(44px, 8vmin, 60px); height: clamp(56px, 10.4vmin, 78px); padding: 4px; border-radius: 12px; background: #fff; }
+  .op-play .doll img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  #opAdd { min-height: 44px; padding: 0 18px; } #opAdd[hidden] { display: none; }
+  #opening.many { gap: clamp(8px, 1.8vh, 18px); } #opening.many h1 { font-size: clamp(44px, 12vmin, 120px); }
+  @media (max-height: 820px) and (min-width: 560px) { #opening.many .op-list { display: grid; grid-template-columns: auto auto; } }   /* 3 or 4 players on a short screen: two and two */
+  @media (max-height: 480px) { #opening .op-play.who { min-height: 0; padding: 4px 1em 4px 6px; font-size: 17px; } .op-play .doll { width: 34px; height: 42px; padding: 2px; border-radius: 8px; } .op-list, #opPlays { gap: 9px; } #opAdd { min-height: 38px; } }
+  #opNew { box-sizing: border-box; width: min(470px, calc(100vw - 32px)); max-height: calc(100dvh - 24px); margin: auto; padding: 26px 26px 30px; border: none; border-radius: 24px; background: #fff; color: #3d3354; text-align: center; font: 18px/1.45 Verdana, Geneva, sans-serif; box-shadow: 0 18px 50px rgba(74, 59, 92, .35); }
+  #opNew::backdrop { background: rgba(74, 59, 92, .45); } #opNew h2 { margin: 0 0 12px; font-size: 26px; line-height: 1.2; } #opNew p { margin: 0 0 12px; }
+  #opNew .op-new-btns { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 20px; } #opNew .op-btn { min-height: 52px; padding: 0 30px; font-size: 18px; }
+  #opNewYes { background: var(--shine), #5fae7a; box-shadow: var(--b3d), 0 4px 0 #468a5e; } #opNewYes:active { box-shadow: var(--b3d), 0 1px 0 #468a5e; }
 </style>
 </head>
 <body>
@@ -841,7 +857,9 @@
   <h1 aria-label="My Town"><i data-l="M" style="--c:#e0457b;--e:#b8336a;--n:0">M</i><i data-l="y" style="--c:#ffc94d;--e:#d9a531;--n:1">y</i><b></b><i data-l="T" style="--c:#4a9be0;--e:#3479b8;--n:2">T</i><i data-l="o" style="--c:#5fae7a;--e:#468a5e;--n:3">o</i><i data-l="w" style="--c:#e0457b;--e:#b8336a;--n:4">w</i><i data-l="n" style="--c:#ffc94d;--e:#d9a531;--n:5">n</i></h1>
   <div id="opAbout"><p>Learn, play and help out around town!</p><p>Ages 5 to 10</p></div>
   <div id="opLoad" role="status" aria-label="Getting the town ready"><i></i><i></i><i></i></div>
-  <button id="opPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>Play</button>
+  <div id="opPlays"><div class="op-list"><button id="opPlay" class="op-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>Play</button></div><button id="opAdd" class="op-btn">Add a new game</button></div>
+  <dialog id="opNew" aria-labelledby="opNewT"><h2 id="opNewT">Add a new game?</h2><p id="opNewWords"></p><p>Each player has their own doll, money and things.</p>
+    <div class="op-new-btns"><button id="opNewYes" class="op-btn"></button><button id="opNewNo" class="op-btn">Go back</button></div></dialog>
   <button id="opInfo" class="op-btn">For grown-ups</button>
   <button id="opMusic" class="op-btn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18 V5 L20 3 V16" fill="none" stroke="#fff" stroke-width="2.8" stroke-linejoin="round"/><circle cx="6" cy="18" r="3.4" fill="#fff"/><circle cx="17" cy="16" r="3.4" fill="#fff"/><path class="off" d="M3 3 L21 21" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg><span>Music off</span></button>
   <!-- For grown-ups (Mac, Dec 28, 2026): is it safe (Dec 29), what kids learn, how it works, who Snug Harbor is. contenteditable="false" only keeps the Read to me buttons off this page: it is for adults. -->
@@ -1022,13 +1040,13 @@
   #tbSet .ts-box { position: relative; inset: auto; display: block; width: min(510px, 100%); box-sizing: border-box; padding: 24px 26px 28px; background: #fff; border-radius: 30px; color: #4a3b5c;
     box-shadow: 0 0 0 2px #f3edf8, 0 14px 40px rgba(74, 59, 92, .25); transform: translateY(30px) scale(.7); transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
   #tbSet.open .ts-box { transform: none; }
-  #tbSet h3 { margin: 0 0 18px; text-align: center; font-size: 28px; }
+  #tbSet h3 { margin: 0 0 14px; text-align: center; font-size: 28px; }
   #tbSet .ts-x { position: absolute; right: 16px; top: 16px; width: 48px; height: 48px; border: none; border-radius: var(--br); background: var(--shine), #5f5a6b; box-shadow: var(--b3d), 0 4px 0 #46424f; cursor: pointer; }
   #tbSet .ts-x svg { width: 22px; height: 22px; display: block; margin: auto; }
-  #tbSet .ts-tabs { display: flex; gap: 6px; padding: 5px; border-radius: 18px; background: #f3edf8; margin-bottom: 18px; }
+  #tbSet .ts-tabs { display: flex; gap: 6px; padding: 5px; border-radius: 18px; background: #f3edf8; margin-bottom: 12px; }
   #tbSet .ts-tab { flex: 1; min-height: 46px; border: none; border-radius: 14px; background: none; color: #6b5a80; font: bold 16px Verdana, Geneva, sans-serif; cursor: pointer; }
   #tbSet .ts-tab.on { background: #fff; color: #4a3b5c; box-shadow: 0 3px 0 #e6dcef; }
-  #tbSet .ts-page { display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  #tbSet .ts-page { display: flex; flex-direction: column; gap: 10px; text-align: center; }
   #tbSet .ts-page[hidden] { display: none; }
   #tbSet .ts-tab { white-space: nowrap; flex: 1 1 auto; padding: 0 14px; font-size: 15px; } #tbSet .ts-hand .ts-tab { flex: 1 1 0; }   /* the same room on both sides of every word (Mac, Dec 28, 2026) */
   @media (max-width: 520px) { #tbSet .ts-box { padding: 24px 16px 24px; } #tbSet .ts-tabs { gap: 2px; } #tbSet .ts-tab { padding: 0 5px; font-size: 12px; } }
@@ -1038,6 +1056,7 @@
     display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: var(--b3d), 0 4px 0 var(--e); }
   #tbSet .tb-big:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 var(--e); }
   #tbSet .tb-big.blue { --c: #4a9be0; --e: #3479b8; } #tbSet .tb-big.pink { --c: #e0457b; --e: #b8336a; }
+  #tbSet .tb-big.plum { --c: #9a48b0; --e: #7a3590; }
   #tbSet .tb-big svg { width: 24px; height: 24px; }
   /* Careers (Mac, Nov 29, 2026): a page with every career card in town; a check shows the jobs you have helped with. Tap one to go to its building */
   #tbJobs { position: fixed; inset: 0; z-index: 57; display: flex; align-items: center; justify-content: center; padding: 16px 16px 120px; box-sizing: border-box;
@@ -1336,7 +1355,10 @@
         <button class="ts-tab" role="radio" data-snd="on">Sounds on</button><button class="ts-tab" role="radio" data-snd="off">Sounds off</button></div>
     <button class="tb-big" id="tbSaveFile"><svg viewBox="0 0 26 26"><path d="M13 4 V16 M7 11 L13 17 L19 11 M5 21 H21" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Save</button>
     <button class="tb-big blue" id="tbLoadFile"><svg viewBox="0 0 26 26"><path d="M13 18 V6 M7 11 L13 5 L19 11 M5 21 H21" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Load</button>
-    <p>Save puts a small file on this device. Load opens it again, on any computer or tablet.</p>
+    <p id="tbSetFile">Save puts a small file on this device. Load opens it again, on any computer or tablet.</p>
+    <!-- Title screen (Mac, Dec 29, 2026): the way back to the players and the page for grown-ups -->
+    <button class="tb-big plum" id="tbTitleGo"><svg viewBox="0 0 26 26"><path d="M12 5 L4 13 L12 21 M5 13 H22" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Title screen</button>
+    <p>Change players or see the page for grown-ups.</p>
     <input type="file" id="tbFile" accept=".json,application/json" hidden>
   </div>
   <!-- Which hand (Mac, Dec 18, 2026): where the arrow keys sit on a tablet or phone (tools/keypad.js) -->
@@ -1346,7 +1368,7 @@
     <p>On a tablet or phone, the up arrow goes on this side.</p>
   </div>
   <div class="ts-page" data-page="over" hidden>
-    <p>This clears everything: money, backpack, clothes and games. The town starts fresh.</p>
+    <p id="tbSetOver">This clears everything: money, backpack, clothes and games. The town starts fresh.</p>
     <button class="tb-big pink" id="tbRestartGo"><svg viewBox="0 0 40 40"><path d="M29.5 13.5 A12 12 0 1 0 32 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M33 5 L33 16 L22 16 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>Start over</button>
   </div>
 </div></div>
@@ -1405,7 +1427,21 @@
 <script data-root="">
 // Toolbar: save | money, backpack, and your person (it opens My Closet). Saved in the browser (myTown.v1) so it follows you around town.
 (function () {
-  const ROOT = document.currentScript.dataset.root, KEY = 'myTown.v1';
+  const ROOT = document.currentScript.dataset.root;
+  // ---- up to 4 players on one computer (Mac, Dec 29, 2026): each has their own save and nothing is shared. Player 1 is 'myTown.v1' (the save from before), then 'myTown.v1.p2', p3, p4.
+  // Who is playing is kept for this tab; a new tab starts with whoever played last. The title screen (index.html) picks and adds players.
+  const store = (s, k, v) => { try { if (v === undefined) return s().getItem(k); s().setItem(k, v); return v; } catch (e) { return null; } }, tabS = () => sessionStorage, allS = () => localStorage;
+  const playersN = () => Math.max(1, Math.min(4, +store(allS, 'myTown.players') || 1));
+  const whoNow = () => { const w = +(store(tabS, 'myTown.who') || store(allS, 'myTown.who')) || 1; return w >= 1 && w <= playersN() ? w : 1; };
+  const WHO = whoNow(), keyOf = n => n > 1 ? 'myTown.v1.p' + n : 'myTown.v1', KEY = keyOf(WHO);
+  store(tabS, 'myTown.who', WHO);
+  window.tbPlayers = {
+    who: WHO, max: 4, count: playersN,
+    add: () => { const n = playersN() + 1; if (n > 4) return 0; store(allS, 'myTown.players', n); return playersN() === n ? n : 0; },
+    pick: n => { store(tabS, 'myTown.who', n); store(allS, 'myTown.who', n); },
+    doll: n => { let a = null; try { a = n === WHO ? data.avatar : (JSON.parse(localStorage.getItem(keyOf(n))) || {}).avatar; } catch (e) {} return a || ROOT + 'items/tut-doll.webp'; },
+  };
+  addEventListener('pageshow', e => { if (e.persisted && whoNow() !== WHO) location.reload(); });   // the browser's Back button onto another player's page
   let data = {};
   try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   window.tbData = data;
@@ -2412,7 +2448,11 @@
   // Settings pop-up: two tabs, My game (Save, Load) and Start over
   const setTab = t => document.querySelectorAll('#tbSet .ts-tab[data-tab]').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
     document.querySelector(`#tbSet .ts-page[data-page="${b.dataset.tab}"]`).hidden = !on; });
-  const openSet = open => { if (open) { closePanels(); openJobs(false); setTab('game'); } $('tbSet').classList.toggle('open', open); $('tbSet').setAttribute('aria-hidden', open ? 'false' : 'true'); };
+  const setWords = () => { if (playersN() < 2) return; const me = 'Player ' + WHO;   // two or more players: say whose game it is
+    $('tbSetTitle').textContent = me + ' settings';
+    $('tbSetFile').textContent = `Save puts ${me}'s game in a small file on this device. Load opens a file as ${me}'s game.`;
+    $('tbSetOver').textContent = `This clears everything in ${me}'s game: money, backpack, clothes and games. The other players keep their games.`; };
+  const openSet = open => { if (open) { setWords(); closePanels(); openJobs(false); setTab('game'); } $('tbSet').classList.toggle('open', open); $('tbSet').setAttribute('aria-hidden', open ? 'false' : 'true'); };
   $('tbSetBtn').onclick = e => { e.stopPropagation(); wiggle($('tbSetBtn')); const open = !$('tbSet').classList.contains('open'); openSet(open); beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]); };
   // left or right handed (Mac, Dec 18, 2026): right unless you pick left. Games with arrow keys listen for 'tbhand'
   window.tbHand = () => data.hand === 'left' ? 'left' : 'right';
@@ -2433,7 +2473,7 @@
   $('tbSaveFile').onclick = () => {
     try {
       const blob = new Blob([JSON.stringify({ game: 'My Town', saved: new Date().toISOString(), data })], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-town-save.json';
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = playersN() > 1 ? `my-town-player-${WHO}.json` : 'my-town-save.json';
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); tbSparkle($('tbSaveFile'), 14); tbToast('Your game is saved.');
     } catch (e) { tbToast('Saving did not work here.'); }
@@ -2441,6 +2481,7 @@
   // ---- Start over (testing): wipe the save and go to the town map ----
   $('tbRestartGo').onclick = () => {
     try { localStorage.removeItem(KEY); sessionStorage.clear(); } catch (e) {}
+    store(tabS, 'myTown.who', WHO);   // still the same player
     for (const k in data) delete data[k];   // nothing left to save back
     window.tbSave = () => {};
     beep([[784, 0, .1], [659, .08, .1], [523, .16, .2]]);
@@ -2448,6 +2489,11 @@
       const u = new URL(ROOT + 'index.html', location.href);
       if (u.pathname === location.pathname) { location.hash = 'town'; location.reload(); } else location.href = u.href + '#town';
     }, 300);
+  };
+  $('tbTitleGo').onclick = () => {
+    tbSave(); store(tabS, 'myTown.title', '1');
+    const u = new URL(ROOT + 'index.html', location.href);
+    if (u.pathname === location.pathname || u.pathname === location.pathname + 'index.html') location.reload(); else location.href = u.href + '#town';
   };
   $('tbLoadFile').onclick = () => $('tbFile').click();
   $('tbFile').onchange = () => {
@@ -5393,6 +5439,19 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   const tall = Math.max(...bs.map(b => b.h));
   $('opRow').innerHTML = [0, 1].map(() => bs.map((b, n) => `<div class="op-b" style="--h:${(16 + 18 * b.h / tall).toFixed(1)};--n:${n}"><i style="left:${b.path[0].toFixed(1)}%;width:${b.path[1].toFixed(1)}%;height:calc(1.5vh + ${b.path[2].toFixed(1)}%)"></i><img class="op-sh" data-src="${b.id}" ${BSHADOW[b.id] ? `src="${BSHADOW[b.id]}"` : ''} alt=""><img src="${b.src}" alt=""></div>`).join('')).join('');
   $('opRow').style.setProperty('--t', bs.length * 9 + 's');
+  // players: one is a plain Play; two to four each get Play as Player 1, 2... with their doll (Mac, Dec 29, 2026)
+  const plays = $('opPlays'), list = plays.querySelector('.op-list'), add = $('opAdd'), dlg = $('opNew');
+  const showPlayers = () => {
+    const n = tbPlayers.count(); add.hidden = n >= tbPlayers.max; $('opening').classList.toggle('many', n > 2); if (n < 2) return;
+    list.innerHTML = Array.from({ length: n }, (_, i) => `<button class="op-play who" data-who="${i + 1}"><span class="doll"><img alt=""></span>Play as Player ${i + 1}</button>`).join('');
+    list.querySelectorAll('.who').forEach(b => { b.querySelector('img').src = tbPlayers.doll(+b.dataset.who); });
+  };
+  showPlayers();
+  add.onclick = () => { const n = tbPlayers.count() + 1; if (n > tbPlayers.max) return showPlayers(); stopShow(); tbReadStop();
+    $('opNewWords').textContent = `This adds a game for Player ${n}. ` + (n === 2 ? "It does not restart Player 1's game." : 'It does not restart the other games.');
+    $('opNewYes').textContent = 'Add Player ' + n; dlg.showModal(); };
+  $('opNewNo').onclick = () => dlg.close(); dlg.onclick = e => { if (e.target === dlg) dlg.close(); }; dlg.onclose = () => tbReadStop();
+  $('opNewYes').onclick = () => { if (!tbPlayers.add()) { $('opNewWords').textContent = 'This browser is not saving games, so another game can not be added.'; return; } dlg.close(); showPlayers(); };
   wrap.inert = true; H.classList.add('op-ready');
   // For grown-ups
   const grown = $('opGrown'), lists = [...grown.querySelectorAll('[role="tablist"]')];
@@ -5467,14 +5526,14 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   const stopShow = () => { shows.forEach(clearTimeout); shows = []; tbGuideOff(); tbReadMark(); const b = say.querySelector('.tb-read'); if (b) b.classList.remove('wave'); };
   const after = (f, ms) => shows.push(setTimeout(f, ms));
   const show = n => {
-    const b = say.querySelector('.tb-read'); if (gone || grown.open || !b) return;
+    const b = say.querySelector('.tb-read'); if (gone || grown.open || dlg.open || !b) return;
     tbGuide(() => ({ k: 'opSay', from: b }), { times: 1 });
     after(() => b.classList.add('wave'), 300); const many = tbReadMark(b, -1); for (let i = 0; i <= many; i++) after(() => tbReadMark(b, i), 500 + i * 260);   // the same highlight as when it really reads; the last one clears it
     after(() => b.classList.remove('wave'), 600 + many * 260); if (n > 1) after(() => show(n - 1), n % 2 ? 9000 : 3600);
   };
   if (tbCanRead) after(() => show(6), 1800);
   addEventListener('pointerdown', stopShow, true);
-  addEventListener('keydown', e => { if (e.key === 'Enter' && !gone && !grown.open && document.activeElement === document.body) play.click(); });
+  addEventListener('keydown', e => { if (e.key === 'Enter' && !gone && !grown.open && !dlg.open && play.isConnected && document.activeElement === document.body) play.click(); });
   // music on this screen only (Mac, Dec 28, 2026): it starts by itself when the browser allows it, else with the first tap; it fades out when the game opens
   const song = new Audio(), mb = $('opMusic'), LOUD = .3; song.loop = true; song.preload = 'none';
   const mShow = () => { const on = !song.paused; mb.setAttribute('aria-pressed', on); mb.querySelector('span').textContent = on ? 'Music on' : 'Music off'; };
@@ -5483,18 +5542,20 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   const mWant = () => tbData.music !== 'off' && tbData.sounds !== 'off';
   const mEnd = () => { removeEventListener('click', mFirst, true); clearInterval(mDuck); const v0 = song.volume, t0 = performance.now();
     const f = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / 900); song.volume = v0 * (1 - k); if (k === 1) { clearInterval(f); song.pause(); song.removeAttribute('src'); song.load(); } }, 40); };
-  const mFirst = e => { if (mb.contains(e.target) || play.contains(e.target)) return; removeEventListener('click', mFirst, true); if (mWant() && song.paused) mPlay(); };
+  const mFirst = e => { if (mb.contains(e.target) || list.contains(e.target)) return; removeEventListener('click', mFirst, true); if (mWant() && song.paused) mPlay(); };
   const mDuck = setInterval(() => { if (!song.paused) song.volume = window.speechSynthesis && speechSynthesis.speaking && !speechSynthesis.paused ? LOUD * .25 : LOUD; }, 250);   // softer while Read to me talks
   mb.onclick = () => { removeEventListener('click', mFirst, true); const on = song.paused; tbData.music = on ? 'on' : 'off'; tbSave(); if (on) mPlay(); else song.pause(); };
   addEventListener('click', mFirst, true);
   let mBack = false; document.addEventListener('visibilitychange', () => { if (gone) return; if (document.hidden) { mBack = !song.paused; song.pause(); } else if (mBack) mPlay(); });
   if (mWant()) mPlay();
-  play.onclick = () => {
-    if (gone) return; gone = true; mEnd(); stopShow(); tbReadStop();
+  list.onclick = e => {
+    const b = e.target.closest('.op-play'); if (gone || !b) return; gone = true; const n = +b.dataset.who || 1; mEnd(); stopShow(); tbReadStop();
     beep([[523, 0, .14], [659, .1, .14], [784, .2, .14], [1047, .3, .3]]);
+    tbPlayers.pick(n);
+    if (n !== tbPlayers.who) { veil.classList.add('on'); try { sessionStorage.setItem('myTown.go', '1'); } catch (x) {} return void setTimeout(() => location.reload(), reduce ? 0 : 500); }   // another player's game: a fresh page with their save
     veil.classList.add('on'); setTimeout(() => { close(); veil.classList.remove('on'); }, reduce ? 0 : 380);
   };
-  addEventListener('hashchange', () => { if (!gone && ROOMS[location.hash.slice(1)]) { gone = true; mEnd(); stopShow(); if (grown.open) grown.close(); close(); } });   // a room opened by its address
+  addEventListener('hashchange', () => { if (!gone && ROOMS[location.hash.slice(1)]) { gone = true; mEnd(); stopShow(); if (grown.open) grown.close(); if (dlg.open) dlg.close(); close(); } });   // a room opened by its address
 })();
 </script>
 <!-- the room glows: a bit more yellow and a 10% thicker outside line, so they show on beige and white (Mac, Dec 6, 2026) -->
