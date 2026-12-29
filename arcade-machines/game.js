@@ -1,12 +1,12 @@
 // ---------- Arcade machines (Mac, Dec 18, 2026) ----------
-// arcade-machines.html#yellow: Bloom Bot, a garden maze where you spell words. #blue: Comet Crew, a space game where you solve math. Both are our own games.
+// arcade-machines.html#yellow: Bloom Bot, a garden maze where you spell words. #blue: Comet Crew, a space game where you solve math. #red: Clock Hop, a train yard where you tell time. All are our own games.
 // The learning (Mac, Dec 29, 2026) is part of the playing: wrong answers never cost a life, it gets harder or easier by itself, and missed ones come back.
 // Tap a machine in the Arcade: its front fills the screen, the view zooms into its screen, then an old black game screen. $5 a game.
 const $ = id => document.getElementById(id), W = 320, H = 240;
 const cv = $('view'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
 const beep = (n, t) => window.tbBeep && tbBeep(n, t || 'square');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const which = location.hash === '#blue' ? 'blue' : 'yellow';
+const which = { '#blue': 'blue', '#red': 'red' }[location.hash] || 'yellow';
 const SAVE = {
   get(k, d) { const o = (window.tbData || {}).arcadeMachines || {}; return k in o ? o[k] : d; },
   set(k, v) { const t = window.tbData; if (!t) return; (t.arcadeMachines = t.arcadeMachines || {})[k] = v; tbSave(); },
@@ -22,7 +22,7 @@ const FONT = {
   0: '01110 10011 10101 11001 01110', 1: '00100 01100 00100 00100 01110', 2: '11110 00001 01110 10000 11111', 3: '11110 00001 00110 00001 11110', 4: '10010 10010 11111 00010 00010',
   5: '11111 10000 11110 00001 11110', 6: '01110 10000 11110 10001 01110', 7: '11111 00001 00010 00100 00100', 8: '01110 10001 01110 10001 01110', 9: '01110 10001 01111 00001 01110',
   $: '01111 10100 01110 00101 11110', '!': '00100 00100 00100 00000 00100', '.': '00000 00000 00000 00000 00100', '-': '00000 00000 01110 00000 00000', ' ': '00000 00000 00000 00000 00000',
-  '+': '00100 00100 11111 00100 00100', '\u2212': '00000 00000 11111 00000 00000', '\u00d7': '10001 01010 00100 01010 10001', '=': '00000 11111 00000 11111 00000', '?': '01110 10001 00110 00000 00100',
+  ':': '00000 00100 00000 00100 00000', '+': '00100 00100 11111 00100 00100', '\u2212': '00000 00000 11111 00000 00000', '\u00d7': '10001 01010 00100 01010 10001', '=': '00000 11111 00000 11111 00000', '?': '01110 10001 00110 00000 00100',
 };
 const wide = (s, k = 1) => (s.length * 6 - 1) * k;
 function txt(s, x, y, c = '#fff', k = 1, at = 'left', q = g) {
@@ -52,7 +52,7 @@ const POWER = { two: sprite(['.yyyyy.', 'yw.w.wy', 'yw.w.wy', 'yw.w.wy', '.yyyyy
 const bits = [];   // sparks and drops
 const burst = (x, y, c, n = 10, v = 60) => { for (let i = 0; i < n; i++) { const a = rnd(0, 7), s = rnd(.3, 1) * v; bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: rnd(.25, .6), c: INK[c] }); } };
 function drawBits(dt) { for (let i = bits.length; i--;) { const b = bits[i]; b.x += b.vx * dt; b.y += b.vy * dt; if ((b.t -= dt) < 0) { bits.splice(i, 1); continue; } g.fillStyle = b.c; g.fillRect(b.x | 0, b.y | 0, 2, 2); } }
-const hud = (score, lives, icon) => { txt('score ' + score, 6, 6, '#fff'); for (let i = 0; i < lives - 1; i++) g.drawImage(icon, W - 16 - i * 14, 4); };
+const hud = (score, lives, icon, short) => { txt((short ? '' : 'score ') + score, 6, 6, '#fff'); for (let i = 0; i < lives - 1; i++) g.drawImage(icon, W - 16 - i * 14, 4); };
 
 // ---------- learning: how hard it is follows the player (Mac, Dec 29, 2026) ----------
 const pick = a => a[Math.random() * a.length | 0], int = (a, b) => a + Math.random() * (b - a + 1) | 0, mix = a => { a = a.slice(); for (let i = a.length; i-- > 1;) { const j = int(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -338,8 +338,133 @@ const comet = {
   },
 };
 
+// ---------- Clock Hop (Dec 29, 2026): a wind-up rabbit hops over the train tracks to the clock that shows the time at the top. Three clocks and the station is done. Trains and the canal cost a life; a wrong clock only goes gray ----------
+// the times, easiest first: { h, m, d }, d is how many minutes later the clock should be
+const HOUR = () => int(1, 12), FIVE = () => int(0, 11) * 5;
+const TIMES = [
+  () => ({ h: HOUR(), m: 0, d: 0 }),
+  () => ({ h: HOUR(), m: 30, d: 0 }),
+  () => ({ h: HOUR(), m: pick([15, 45]), d: 0 }),
+  () => ({ h: HOUR(), m: pick([5, 10, 20, 25, 35, 40, 50, 55]), d: 0 }),
+  () => ({ h: HOUR(), m: pick([0, 30]), d: pick([15, 30]) }),
+  () => ({ h: HOUR(), m: FIVE(), d: pick([10, 20, 25, 40]) }),
+];
+const DAY = 720, mins = (h, m) => (h % 12 * 60 + m + DAY) % DAY, clockText = v => `${(v / 60 | 0) || 12}:${String(v % 60).padStart(2, '0')}`, clockSay = v => v % 60 ? clockText(v) : `${(v / 60 | 0) || 12} o'clock`;
+const apart = (a, b, all) => { const d = Math.abs(a - b) % all; return Math.min(d, all - d); };
+const differ = (a, b) => apart(a, b, DAY) >= 58 || apart(a % 60, b % 60, 60) >= 8;   // two clocks a child can tell apart: a whole hour, or the long hand well away
+function wrongTimes(q) {   // two wrong clocks, the kind a mix-up makes: the hands swapped, the hour before or after, the long hand across, or forgetting to add
+  const a = mins(q.h, q.m + q.d), h = a / 60 | 0, m = a % 60, out = [], far = mix([mins(m / 5 | 0, h * 5), a + 60, a - 60, mins(h, (m + 30) % 60), mins(h, (m + 15) % 60)]);
+  for (const v of (q.d ? [mins(q.h, q.m), ...far] : far).map(v => (v + DAY) % DAY)) if (out.length < 2 && [a, ...out].every(o => differ(o, v))) out.push(v);
+  return out;
+}
+function clockPic(v, r = 25) {   // a clock in dots: the short thick red hand is the hour, the long blue one the minutes
+  const c = document.createElement('canvas'), n = r * 2 + 1; c.width = c.height = n; const q = c.getContext('2d');
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const d = Math.hypot(x - r, y - r); if (d <= r + .3) { q.fillStyle = d > r - 2.2 ? '#ff8c2e' : '#fff'; q.fillRect(x, y, 1, 1); } }
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; if (i % 3) { q.fillStyle = '#8791a6'; q.fillRect(Math.round(r + Math.sin(a) * (r - 4) - .5), Math.round(r - Math.cos(a) * (r - 4) - .5), 2, 2); } else txt(i || 12, r + Math.sin(a) * (r - 6.5) + 1, Math.round(r - Math.cos(a) * (r - 6.5) - 2), '#3a3f52', 1, 'mid', q); }
+  const hand = (a, len, w, col) => { q.fillStyle = col; for (let s = 0; s <= len; s += .5) q.fillRect(Math.round(r + Math.sin(a) * s - (w - 1) / 2 + .01), Math.round(r - Math.cos(a) * s - (w - 1) / 2 + .01), w, w); };
+  hand(v % 60 * Math.PI / 30, r - 8, 2, '#1f4fb0'); hand(v * Math.PI / 360, r * .42, 3, '#f0435a'); q.fillStyle = '#3a3f52'; q.fillRect(r - 1, r - 1, 3, 3); return c;
+}
+const paint = (w, h, parts) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d'); parts.forEach(([k, x, y, a, b]) => { q.fillStyle = INK[k]; q.fillRect(x, y, a, b); }); return c; };
+const HARE = sprite(['..ww....ww..', '..ww....ww..', '..ww....ww..', '...ww..ww...', '..wwwwwwww..', '.wwwwwwwwww.', '.wwwwwwwwww.', '..wwwwwwww..', '..pppyyppp..', '.ppyypyyppp.', '.wppyyyyppw.', '..pppyyppp..', '..pppyyppp..', '..wwwmmwww..', '.www....www.']);   // from behind: ears, a purple jacket and its wind-up key
+const wheels = (...at) => at.flatMap(x => [['k', x, 12, 5, 4], ['s', x + 2, 13, 1, 2]]);
+const ENGINE = paint(32, 16, [['r', 0, 1, 11, 11], ['c', 3, 3, 5, 4], ['r', 11, 5, 19, 7], ['y', 0, 0, 12, 2], ['k', 23, 0, 4, 5], ['y', 14, 3, 5, 2], ['y', 30, 7, 2, 3], ['o', 0, 10, 31, 2], ...wheels(2, 12, 22)]);
+const WAGON = [['b', 'n'], ['g', 'd'], ['o', 'r']].map(([a, b]) => paint(24, 16, [[a, 1, 3, 22, 9], [b, 1, 10, 22, 2], [b, 7, 3, 1, 7], [b, 16, 3, 1, 7], ['s', 0, 10, 24, 1], ...wheels(3, 16)]));
+const CART = paint(26, 16, [['y', 1, 6, 24, 6], ['o', 1, 10, 24, 2], ['s', 12, 0, 2, 6], ['s', 7, 0, 12, 2], ['k', 4, 8, 4, 2], ['k', 11, 8, 4, 2], ['k', 18, 8, 4, 2], ...wheels(3, 18)]);
+const GEAR = sprite(['..y.y..', '.yyyyy.', 'yyy.yyy', '.y...y.', 'yyy.yyy', '.yyyyy.', '..y.y..']);
+const KEY = sprite(['.cc.cc.', 'c..c..c', '.cc.cc.', '...c...', '...c...', '...cc..', '...c...', '...cc..']);
+const RT = 20, RY = 76, SPOTS = [50, 160, 270], rowY = r => RY + r * RT + RT / 2, SPAN = W + 100, TRIPS = 3;
+const hop = {
+  key: 'hop', name: 'Clock Hop', color: '#ff9f4d',
+  start() { this.score = 0; this.lives = 3; this.station = 0; this.guard = 0; this.after = null; this.learn = coach('timeStep', TIMES.length - 1); this.q = null; this.next(); },
+  next() {   // rows from the top: a platform, two lanes, a platform, three lanes, the platform you start on. From the second station on, the two far lanes are a canal with boats to ride
+    this.station++; this.trips = 0; const n = this.station, fast = 1 + Math.min(n - 1, 6) * .13;
+    this.lanes = [1, 2, 4, 5, 6].map((row, i) => {
+      const canal = n > 1 && row < 3, cart = !canal && (row === 5 || row === 1), many = canal || cart ? 3 : 2, off = rnd(0, SPAN);
+      return { row, canal, cart, w: canal ? 74 : cart ? 26 : 80, v: (i % 2 ? -1 : 1) * (canal ? 20 : cart ? 40 : 30) * fast * rnd(.9, 1.15), x: Array.from({ length: many }, (_, j) => off + j * SPAN / many + (canal ? 0 : rnd(-22, 22))) };
+    });
+    this.gifts = mix([3, 4, 5, 6]).slice(0, 3).map((row, i) => ({ row, x: 20 + RT * int(1, 13), k: i === 0 && n > 1 && !this.guard ? 'key' : 'gear' }));
+    this.newTime(); this.place(); this.say = 'Station ' + n; this.hold = 1.6;
+  },
+  newTime() {
+    const L = this.learn, last = this.q && mins(this.q.h, this.q.m + this.q.d); let q = L.back(), i = 0;
+    if (!q) do q = TIMES[L.tier > 0 && Math.random() < .2 ? int(0, L.tier - 1) : L.tier](); while ((mins(q.h, q.m + q.d) === last || wrongTimes(q).length < 2) && i++ < 40);
+    this.q = q; this.at = mins(q.h, q.m + q.d); this.won = 0; this.missed = 0; this.look = 0;
+    this.clocks = mix([this.at, ...wrongTimes(q)]).map((v, k) => ({ v, x: SPOTS[k], pic: clockPic(v), off: 0 })); say(this.sayIt());
+  },
+  place() { this.me = { x: W / 2, row: 7, p: 1, fx: W / 2, fy: rowY(7) }; this.want = null; this.best = 7; },
+  spot() { const m = this.me, k = Math.min(1, m.p); return [m.fx + (m.x - m.fx) * k, m.fy + (rowY(m.row) - m.fy) * k - Math.sin(k * Math.PI) * 7]; },
+  left(l, i) { return ((l.x[i] % SPAN) + SPAN) % SPAN - 90; },
+  jump(d) {
+    const m = this.me, [a, b] = DIRS[d];
+    if (d === 'up' && m.row === 0) { const c = this.clocks.find(o => Math.abs(o.x - m.x) < 26); if (c && !c.off) this.choose(c); return; }
+    const x = clamp(m.x + a * RT, 10, W - 10), row = clamp(m.row + b, 0, 7); if (x === m.x && row === m.row) return;
+    Object.assign(m, { fx: m.x, fy: rowY(m.row), x, row, p: 0 }); beep([[b < 0 ? 523 : 440, 0, .03], [b < 0 ? 659 : 494, .03, .03]]);
+    if (row < this.best) { this.best = row; this.score += 10; }
+  },
+  choose(c) {
+    const L = this.learn;
+    if (c.v !== this.at) { c.off = 1; if (!this.missed) L.miss(this.q); this.missed++; snd('bad'); return; }   // it never costs a life
+    this.missed ? L.done++ : L.right(false); this.won = 1.7; this.trips++; this.score += this.missed ? 50 : 100; SAVE.set('timeSeen', 1); burst(c.x, 48, 'y', 26, 90); snd('good');
+  },
+  hurt(c) {   // a bump or a splash: back to the platform. The blue key saves you once
+    const [x, y] = this.spot(); burst(x, y, c, 24, 80); this.hit = 1; this.hold = 1.2;
+    if (this.guard) { this.guard = 0; beep([[440, 0, .08], [330, .08, .1]]); } else { this.lives--; beep([[330, 0, .12], [247, .12, .12], [165, .24, .25]]); }
+    this.after = () => { this.hit = 0; this.lives > 0 ? this.place() : over(this.score); };
+  },
+  step(dt, keys) {
+    for (const d in DIRS) if (keys[d] && !this.was?.[d]) { this.want = d; this.held = 0; } this.was = { ...keys };
+    if (this.hold > 0) { this.want = null; this.hold -= dt; if (this.hold <= 0) { this.say = ''; if (this.after) { const f = this.after; this.after = null; f(); } } return; }
+    const m = this.me; this.lanes.forEach(l => { l.x = l.x.map(x => x + l.v * dt); });
+    if (this.won > 0) {   // the right clock and its time stay up for a moment
+      if ((this.won -= dt) > 0) return;
+      if (this.trips < TRIPS) { this.newTime(); this.place(); } else { this.score += 500; this.say = 'Station done!'; SAVE.set('stationDone', 1); this.hold = 2; this.after = () => this.next(); }
+      return;
+    }
+    if (m.row === 0) this.look += dt;
+    const d = Object.keys(DIRS).find(k => keys[k]); this.held = d ? (this.held || 0) + dt : 0;
+    if (m.p < 1) m.p += dt / .13; else if (this.want) { const w = this.want; this.want = null; this.jump(w); } else if (d && this.held > .24 && !(d === 'up' && m.row === 0)) { this.held = .06; this.jump(d); }   // hold a key to keep hopping, but a clock is only chosen with its own press
+    if (this.won > 0 || m.p < .6) return;
+    const l = this.lanes.find(o => o.row === m.row);
+    if (l) {
+      const on = l.x.some((_, i) => { const x = this.left(l, i); return l.canal ? m.x > x - 3 && m.x < x + l.w + 3 : m.x + 5 > x + 1 && m.x - 5 < x + l.w - 1; });
+      if (l.canal && on) m.x = clamp(m.x + l.v * dt, 6, W - 6);
+      if (l.canal ? !on : on) return this.hurt(l.canal ? 'b' : 'w');
+    }
+    this.gifts = this.gifts.filter(o => { if (o.row !== m.row || Math.abs(o.x - m.x) > 13) return true; if (o.k === 'key') this.guard = 1; this.score += 50; beep([[523, 0, .06], [784, .06, .06], [1047, .12, .12]]); return false; });
+  },
+  draw(dt, t) {
+    for (let r = 0; r < 8; r++) {
+      const y = RY + r * RT, l = this.lanes.find(o => o.row === r);
+      if (!l) { g.fillStyle = '#4b5170'; g.fillRect(0, y, W, RT); g.fillStyle = '#5d6488'; for (let x = 0; x < W; x += 20) g.fillRect(x + 1, y + 3, 18, 14); g.fillStyle = '#ffd83d'; if (r) g.fillRect(0, y, W, 1); if (r < 7) g.fillRect(0, y + RT - 1, W, 1); }
+      else if (l.canal) { g.fillStyle = '#1f4fb0'; g.fillRect(0, y, W, RT); g.fillStyle = '#4c8dff'; for (let i = 0; i < 9; i++) g.fillRect(((i * 40 + t * l.v) % (W + 20) + W + 20) % (W + 20) - 12 | 0, y + 4 + i % 3 * 5, 10, 1); }
+      else { g.fillStyle = '#211d2b'; g.fillRect(0, y, W, RT); g.fillStyle = '#5d4636'; for (let x = 4; x < W; x += 12) g.fillRect(x, y + 3, 4, 15); g.fillStyle = '#a9b4c9'; g.fillRect(0, y + 6, W, 1); g.fillRect(0, y + 15, W, 1); }
+    }
+    this.gifts.forEach(o => put(o.k === 'key' ? KEY : GEAR, o.x, rowY(o.row) + (t % .8 < .4 ? 0 : -1)));
+    this.lanes.forEach(l => l.x.forEach((_, i) => {
+      const x = this.left(l, i), y = rowY(l.row), back = l.v < 0;
+      if (l.canal) { g.fillStyle = '#5d4636'; g.fillRect(x | 0, y - 8, l.w, 16); g.fillStyle = '#b98a5e'; g.fillRect((x | 0) + 1, y - 7, l.w - 2, 14); g.fillStyle = '#8a6a50'; for (let k = 1; k < 5; k++) g.fillRect((x | 0) + k * 15, y - 7, 1, 14); return; }
+      if (l.cart) return put(CART, x + 13, y, back);
+      [ENGINE, WAGON[(i + l.row) % 3], WAGON[(i + l.row + 1) % 3]].forEach((s, k) => put(s, back ? x + [16, 44, 68][k] : x + l.w - [16, 44, 68][k], y, back));
+    }));
+    const tip = !this.won && (this.missed > 1 || (!SAVE.get('timeSeen', 0) && this.look > 5)) && t % .6 < .3;   // after two misses, or the very first time, the right clock blinks
+    this.clocks.forEach(c => {
+      const good = c.v === this.at; g.globalAlpha = c.off || (this.won > 0 && !good) ? .3 : 1; put(c.pic, c.x, 48); g.globalAlpha = 1;
+      if (good && (this.won > 0 || tip)) { g.strokeStyle = this.won > 0 ? '#59d957' : '#ffd83d'; g.lineWidth = 2; g.strokeRect(c.x - 28, 21, 56, 54); g.lineWidth = 1; }
+    });
+    if (!this.hit) { const [x, y] = this.spot(); if (this.me.p < 1) { g.fillStyle = 'rgba(0, 0, 0, .35)'; g.fillRect(x - 5 | 0, y + 13 | 0, 10, 2); } put(HARE, x, y - 1); if (this.guard) { g.strokeStyle = '#3fe0d0'; g.beginPath(); g.arc(x | 0, y | 0, 11, 0, 7); g.stroke(); } }
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, 20); hud(this.score, this.lives, HARE, this.q.d); txt(this.ask(), W / 2, 5, this.won > 0 ? '#59d957' : '#fff', 2, 'mid');
+  },
+  ask() { const q = this.q; return this.won > 0 ? clockText(this.at) : clockText(mins(q.h, q.m)) + (q.d ? ` + ${q.d} min` : ''); },
+  sayIt() { const q = this.q; return !q ? '' : q.d ? `What time is it ${q.d} minutes after ${clockSay(mins(q.h, q.m))}?` : `Find the clock that says ${clockSay(this.at)}.`; },
+  talkAt() { return W / 2 - wide(this.ask(), 2) / 2 - 11; },
+  told() { return this.learn.done + (this.learn.done === 1 ? ' clock found' : ' clocks found'); },
+  attract(t) {   // the title's little show: the rabbit hops to the clock that says 3:00
+    const p = Math.min(1, t % 4 / 2.4), x = 60 + p * 140; txt('3:00', 60, 78, p < 1 ? '#fff' : '#59d957', 2, 'mid'); put(this.pic = this.pic || clockPic(180, 20), 235, 98); g.fillStyle = '#a9b4c9'; g.fillRect(20, 120, 280, 1); put(HARE, x, 111 - Math.abs(Math.sin(p * Math.PI * 7)) * 9);
+  },
+};
+
 // ---------- the machine: title, play, game over ----------
-const game = which === 'blue' ? comet : bloom; let mode = 'off', last = 0, endScore = 0, newBest = false, moved = false, note = '', noteT = 0, told = '';
+const game = { blue: comet, red: hop, yellow: bloom }[which]; let mode = 'off', last = 0, endScore = 0, newBest = false, moved = false, note = '', noteT = 0, told = '';
 const keys = {}, NAMES = { arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
 addEventListener('keydown', e => { const k = NAMES[e.key.toLowerCase()]; if (!k || mode === 'off') return; if (mode === 'play') { e.preventDefault(); keys[k] = 1; moved = true; } else if (k === 'up' || k === 'down') { e.preventDefault(); (k === 'up' ? $('mPlay') : $('mOut')).focus(); } });
 addEventListener('keyup', e => { const k = NAMES[e.key.toLowerCase()]; if (k) keys[k] = 0; });
@@ -357,8 +482,8 @@ function layout(p) {   // the game screen is as big as it can be without the arr
 }
 const paused = () => document.hidden || $('tbSet').classList.contains('open');
 { const ic = document.querySelector('#tbCard .tb-plain'); if (ic) document.querySelector('#mPlay .buy-ic').innerHTML = ic.outerHTML; }   // the money card on the Buy button
-// the grand prize trophy: a garden and a wave, on any day. It waits for the menu, never in the middle of a game (Mac, Dec 29, 2026)
-const prize = () => { if (mode !== 'play' && window.tbTrophy && SAVE.get('gardenDone', 0) && SAVE.get('waveDone', 0)) tbTrophy(['am1']); };
+// the grand prize trophy: a garden, a wave and a station, on any day. It waits for the menu, never in the middle of a game (Mac, Dec 29, 2026)
+const prize = () => { if (mode !== 'play' && window.tbTrophy && SAVE.get('gardenDone', 0) && SAVE.get('waveDone', 0) && SAVE.get('stationDone', 0)) tbTrophy(['am1']); };
 function menu(m) { setTimeout(prize, m === 'over' ? 1600 : 700); mode = m; $('hearIt').hidden = $('wordPic').hidden = true; if (window.tbReadStop) tbReadStop(); pad.show(false); for (const k in keys) keys[k] = 0; $('menu').hidden = false; }
 function over(score) { endScore = score; newBest = score > SAVE.get(game.key, 0); if (newBest) SAVE.set(game.key, score); bits.length = 0; told = game.told(); menu('over'); beep(newBest ? [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .3]] : [[392, 0, .15], [330, .15, .15], [262, .3, .3]]); }
 $('mPlay').onclick = () => {
@@ -387,7 +512,7 @@ function tick(ms) {
 }
 
 // ---------- the front of the machine, then into its screen ----------
-const SPOT = { yellow: [.511, .353, 242 / 364], blue: [.536, .353, 248 / 384] }[which];   // the middle of its screen and how wide the screen is, as parts of the picture
+const SPOT = { yellow: [.511, .353, 242 / 364], blue: [.536, .353, 248 / 384], red: [.485, .352, 242 / 367] }[which];   // the middle of its screen and how wide the screen is, as parts of the picture
 $('floor').style.backgroundImage = `url(${ART.floor})`;
 function turnOn() { $('crt').classList.add('on'); layout(pad); menu('title'); beep([[110, 0, .06], [880, .28, .05], [1175, .34, .1]]); }
 const im = $('machine');

@@ -6,6 +6,6 @@ d = lambda f: 'data:image/webp;base64,' + base64.b64encode(open(f'arcade-machine
 tb = open('tools/toolbar.html').read(); a, b = '<!-- ===== toolbar', '<!-- ===== end toolbar ===== -->'
 tb = tb[tb.index(a):tb.index(b) + len(b)].replace('data-root="ROOT_HERE"', 'data-root="../"')
 s = open('arcade-machines/page.html').read()
-for k, v in {'TOOLBAR': tb, 'ART': 'const ART = {\n' + ''.join(f"  {k}: '{d(k)}',\n" for k in ('yellow', 'blue', 'floor', 'words')) + '};',
+for k, v in {'TOOLBAR': tb, 'ART': 'const ART = {\n' + ''.join(f"  {k}: '{d(k)}',\n" for k in ('yellow', 'blue', 'red', 'floor', 'words')) + '};',
              'KEYPAD': open('tools/keypad.js').read(), 'GAME': open('arcade-machines/game.js').read()}.items(): s = s.replace('{{%s}}' % k, v)
 open('arcade-machines/arcade-machines.html', 'w').write(s); print('made', len(s) // 1000, 'KB')
