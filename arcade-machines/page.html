@@ -24,6 +24,7 @@
   #screen:has(#menu:not([hidden])) { overflow: visible; }   /* on a phone the buttons may reach below the small screen, never over its words */
   #menu { position: absolute; left: 0; right: 0; top: max(58.5%, calc(93% - 138px)); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; }
   #menu[hidden] { display: none; }
+  html body #screen tb-say#hearIt { position: absolute; top: 4.2%; margin: 0; transform: translate(-50%, -50%); z-index: 2; }   /* reads the word or the problem (Mac, Dec 29, 2026) */
   /* the same buttons as every other game (Mac, Dec 18, 2026): the green Buy button with the money card, the Arcade's blue with its logo */
   #menu .ok { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 8px 30px; border: none; border-radius: var(--br); background: var(--shine), #5fae7a; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; white-space: nowrap; box-shadow: var(--b3d), 0 5px 0 #468a5e; cursor: pointer; transition: transform .1s, box-shadow .1s; }
   #menu .ok:hover { background: var(--shine), #56a170; }
@@ -47,6 +48,7 @@
   <button id="home" aria-label="Back to Arcade"><img src="../items/logo-play-center.webp?v=2" alt=""></button>
   <div id="screen">
     <canvas class="view" id="view" width="320" height="240" role="img" aria-label="An old arcade game"></canvas>
+    <span id="hearIt" hidden></span>
     <div id="menu" hidden><button class="ok buy" id="mPlay"><span class="buy-ic"></span>Buy $5</button><button class="ok ad-town" id="mOut"><img class="bl-logo" src="../items/logo-play-center.webp?v=2" alt="">Back to Arcade</button></div>
   </div>
 </div>

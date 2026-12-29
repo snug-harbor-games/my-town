@@ -5482,6 +5482,8 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   // What kids learn: the subjects, then each grade with the Colorado standard it goes with (Mac, Dec 28, 2026).
   // Subject: [name, ring color, picture, how big it is in its circle, bullets]. Pictures are ones already in the game.
   const it = n => 'items/' + n + '.webp', AREAS = {
+    math: ['Math', '#4c6fc4', it('act-arcade'), '78%', ['Add and subtract, starting with small numbers', 'Find the missing number in a problem', 'Practice times tables when ready', 'Get harder or easier problems to fit how they are doing']],
+    reading: ['Spelling', '#b0573c', it('junk-notebook'), '70%', ['Listen to a word and spell it, one letter at a time', 'Match sounds to letters', 'Move from 3-letter words to longer ones']],
     science: ['Science', '#2f8ca3', it('og-science'), '74%', ['Test materials to find the best one for an umbrella, a window or a pillow', 'Learn words like waterproof, transparent, flexible and reflective', 'See what happens when a test does not work, then try again']],
     engineering: ['Engineering', '#d3832f', it('act-engineer'), 0, ['Ask, plan, create and test to solve a problem', 'Learn how trash can pollute water and build a way to stop it', 'Put the steps of a plan in the right order', 'Compare what changed before and after']],
     coding: ['Coding', '#6b7a8c', it('act-robots'), '68%', ['Guide a robot through a course with arrows', 'Plan a path and write the code for it', 'Run the code to see if it works', 'Find the mistake in code and fix it']],
@@ -5498,6 +5500,8 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   // Each grade: [subject, what kids do in the game, the standard and its expectation number, what it says in plain words, the Essential Skill].
   // Read from the Colorado Academic Standards (science 2020, social studies, music and visual arts 2022, computer science 2024, health and physical education 2020). Only list what is really in the game.
   const GRADES = [null, [
+    ['math', 'Solve problems like 2 + 3 in a space game, with squares to count.', 'Algebra and Functions, K.OA.A', 'Add and subtract small numbers.', 'Perseverance and Resilience'],
+    ['reading', 'Spell short words like bug and web by picking up letters in a garden maze.', 'Writing and Composition 4', 'Spell simple words by listening to their sounds.', 'Perseverance and Resilience'],
     ['science', 'Flick a basketball gently, then harder, and see how far it goes.', 'Physical Science 1', 'Compare how strong and weak pushes change the way things move.', 'Critical Thinking'],
     ['earth', 'Sort recycling, make compost and help keep the water clean.', 'Earth and Space Science 2', 'Share ways to help the land, water and air.', 'Civic Engagement'],
     ['animals', 'Feed and care for cats and dogs.', 'Life Science 1', 'Learn that animals need food to live and grow.', 'Social Awareness'],
@@ -5509,6 +5513,8 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     ['music', 'Play a short song on the piano, guitar or drums.', 'Music: Expression of Music 2', 'Perform simple songs with the right notes and rhythm.', 'Perseverance and Resilience'],
     ['art', 'Mix paints, use a brush and clean it after.', 'Visual Arts: Invent and Discover to Create 1', 'Explore art tools and materials and use them with care.', 'Creativity and Innovation'],
   ], [
+    ['math', 'Add and subtract to break the right rock in a space game.', 'Algebra and Functions, 1.OA.C', 'Add and subtract within 20.', 'Perseverance and Resilience'],
+    ['reading', 'Listen to a word like frog and find the missing letters.', 'Writing and Composition 4', 'Spell words with common patterns, and use sounds to spell new ones.', 'Perseverance and Resilience'],
     ['science', 'Shine a flashlight at different window materials.', 'Physical Science 1', 'Test what happens when different materials are in the path of light.', 'Critical Thinking'],
     ['engineering', 'Keep a landfill from polluting water in four steps: ask, plan, create and test.', 'Computer Science: Computational Thinking 2', 'Break a big problem into smaller parts.', 'Critical Thinking'],
     ['coding', 'Write code for a robot, then find the wrong step and fix it.', 'Computer Science: Computational Thinking 1', 'Create a set of steps, then find and fix errors in it.', 'Perseverance and Resilience'],
@@ -5519,6 +5525,8 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     ['music', 'Listen to a pattern of notes and copy it.', 'Music: Theory of Music 1', 'Identify and play simple melody and rhythm patterns.', 'Perseverance and Resilience'],
     ['art', 'Make a painting in order: mix colors, paint, clean the brush and add a frame.', 'Visual Arts: Invent and Discover to Create 1', 'Describe the steps used to make art.', 'Creativity and Innovation'],
   ], [
+    ['math', 'Solve problems like 14 \u2212 6 while flying a spaceship.', 'Algebra and Functions, 2.OA.B', 'Add and subtract within 20.', 'Perseverance and Resilience'],
+    ['reading', 'Hear a word like plant or cloud, then spell it with no letters showing.', 'Writing and Composition 4', 'Use spelling patterns to write words.', 'Perseverance and Resilience'],
     ['science', 'Test three materials to find the best one for an umbrella, a pillow and more.', 'Physical Science 1', 'Test materials to find which has the best properties for a job.', 'Critical Thinking'],
     ['coding', "Plan a robot's whole path, then run the code.", 'Computer Science: Computer Programming 1', 'Create programs with steps in order to solve a problem.', 'Critical Thinking'],
     ['careers', 'Recycle, keep trash from polluting water and pack food for families.', 'Civics 1', 'Look at how ideas and actions can improve a community.', 'Civic Engagement'],
@@ -5527,6 +5535,8 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     ['music', 'Listen to longer patterns of notes, then play them in a song.', 'Music: Expression of Music 1', 'Perform music with rhythm and melody patterns you learned.', 'Perseverance and Resilience'],
     ['art', 'Choose a picture, mix your colors and frame the finished painting.', 'Visual Arts: Invent and Discover to Create 1', 'Plan and create finished works of art.', 'Creativity and Innovation'],
   ], [
+    ['math', 'Practice times tables in a space game.', 'Algebra and Functions, 3.OA.C', 'Multiply within 100.', 'Perseverance and Resilience'],
+    ['reading', 'Spell longer words like garden and rainbow from memory.', 'Writing and Composition 4', 'Use spelling patterns and word parts to spell words.', 'Perseverance and Resilience'],
     ['science', 'Watch a table tennis ball to predict where it will go, then hit it back.', 'Physical Science 1', 'Use patterns of motion to predict where something will move.', 'Critical Thinking'],
     ['engineering', 'Find out why plants near a landfill are dying and test a way to help.', 'Life Science 5', 'Judge a solution to a problem caused by a change in the environment.', 'Critical Thinking'],
     ['coding', 'Fix code that has a wrong step and look for a better path.', 'Computer Science: Computational Thinking 1', 'Improve the steps used to finish a task.', 'Adaptability and Flexibility'],

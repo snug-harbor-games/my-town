@@ -24,6 +24,7 @@
   #screen:has(#menu:not([hidden])) { overflow: visible; }   /* on a phone the buttons may reach below the small screen, never over its words */
   #menu { position: absolute; left: 0; right: 0; top: max(58.5%, calc(93% - 138px)); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; }
   #menu[hidden] { display: none; }
+  html body #screen tb-say#hearIt { position: absolute; top: 4.2%; margin: 0; transform: translate(-50%, -50%); z-index: 2; }   /* reads the word or the problem (Mac, Dec 29, 2026) */
   /* the same buttons as every other game (Mac, Dec 18, 2026): the green Buy button with the money card, the Arcade's blue with its logo */
   #menu .ok { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 8px 30px; border: none; border-radius: var(--br); background: var(--shine), #5fae7a; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; white-space: nowrap; box-shadow: var(--b3d), 0 5px 0 #468a5e; cursor: pointer; transition: transform .1s, box-shadow .1s; }
   #menu .ok:hover { background: var(--shine), #56a170; }
@@ -2137,6 +2138,7 @@ document.addEventListener('click', function (e) {
   <button id="home" aria-label="Back to Arcade"><img src="../items/logo-play-center.webp?v=2" alt=""></button>
   <div id="screen">
     <canvas class="view" id="view" width="320" height="240" role="img" aria-label="An old arcade game"></canvas>
+    <span id="hearIt" hidden></span>
     <div id="menu" hidden><button class="ok buy" id="mPlay"><span class="buy-ic"></span>Buy $5</button><button class="ok ad-town" id="mOut"><img class="bl-logo" src="../items/logo-play-center.webp?v=2" alt="">Back to Arcade</button></div>
   </div>
 </div>
@@ -2156,13 +2158,13 @@ function makeKeypad(opt) {
   #keypad[hidden] { display: none; }
   #keypad .kp-side { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: grid; gap: var(--g); grid-auto-columns: var(--k); grid-auto-rows: var(--k); touch-action: none; }
   #keypad .kp-l { left: calc(14px + env(safe-area-inset-left, 0px)); } #keypad .kp-r { right: calc(14px + env(safe-area-inset-right, 0px)); }
-  #keypad .kp { position: relative; width: var(--k); height: var(--k); padding: 0; border: none; border-radius: 12px; background: #d9d2e4; box-shadow: 0 6px 0 #a99dbc, 0 8px 12px rgba(30, 20, 50, .25);
+  #keypad .kp { position: relative; width: var(--k); height: var(--k); padding: 0; border: none; border-radius: var(--br); background: var(--shine), #d9d2e4; box-shadow: var(--b3d), 0 6px 0 #a99dbc, 0 8px 12px rgba(30, 20, 50, .25);
     pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform .06s, box-shadow .06s; cursor: pointer; }
   #keypad .kp i { position: absolute; inset: 4px 5px 9px; border-radius: 9px; background: linear-gradient(#ffffff, #f2eff6); display: flex; align-items: center; justify-content: center; }
   #keypad .kp svg { width: 50%; pointer-events: none; }
-  #keypad .kp.on { transform: translateY(5px); box-shadow: 0 1px 0 #a99dbc; } #keypad .kp.on i { background: linear-gradient(#fff6b0, #ffe98a); }
+  #keypad .kp.on { transform: translateY(5px); box-shadow: var(--b3d), 0 1px 0 #a99dbc; } #keypad .kp.on i { background: linear-gradient(#fff6b0, #ffe98a); }
   #keypad .kp.blink:not(.on) { animation: kpBlink .9s ease-in-out infinite; }
-  @keyframes kpBlink { 50% { box-shadow: 0 6px 0 #a99dbc, 0 0 0 6px #ffe970, 0 0 18px 8px rgba(255, 233, 138, .9); } }
+  @keyframes kpBlink { 50% { box-shadow: var(--b3d), 0 6px 0 #a99dbc, 0 0 0 6px #ffe970, 0 0 18px 8px rgba(255, 233, 138, .9); } }
   @media (prefers-reduced-motion: reduce) { #keypad .kp.blink:not(.on) { animation-duration: 2s; } }`;
   document.head.appendChild(css);
   const held = { up: 0, down: 0, left: 0, right: 0 }, el = document.createElement('div'); el.id = 'keypad'; el.hidden = true; document.body.appendChild(el);
@@ -2197,7 +2199,8 @@ function makeKeypad(opt) {
 }
 
 // ---------- Arcade machines (Mac, Dec 18, 2026) ----------
-// arcade-machines.html#yellow: Bloom Bot, a garden maze. #blue: Comet Crew, a space game. Both are our own games.
+// arcade-machines.html#yellow: Bloom Bot, a garden maze where you spell words. #blue: Comet Crew, a space game where you solve math. Both are our own games.
+// The learning (Mac, Dec 29, 2026) is part of the playing: wrong answers never cost a life, it gets harder or easier by itself, and missed ones come back.
 // Tap a machine in the Arcade: its front fills the screen, the view zooms into its screen, then an old black game screen. $5 a game.
 const $ = id => document.getElementById(id), W = 320, H = 240;
 const cv = $('view'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
@@ -2219,6 +2222,7 @@ const FONT = {
   0: '01110 10011 10101 11001 01110', 1: '00100 01100 00100 00100 01110', 2: '11110 00001 01110 10000 11111', 3: '11110 00001 00110 00001 11110', 4: '10010 10010 11111 00010 00010',
   5: '11111 10000 11110 00001 11110', 6: '01110 10000 11110 10001 01110', 7: '11111 00001 00010 00100 00100', 8: '01110 10001 01110 10001 01110', 9: '01110 10001 01111 00001 01110',
   $: '01111 10100 01110 00101 11110', '!': '00100 00100 00100 00000 00100', '.': '00000 00000 00000 00000 00100', '-': '00000 00000 01110 00000 00000', ' ': '00000 00000 00000 00000 00000',
+  '+': '00100 00100 11111 00100 00100', '\u2212': '00000 00000 11111 00000 00000', '\u00d7': '10001 01010 00100 01010 10001', '=': '00000 11111 00000 11111 00000', '?': '01110 10001 00110 00000 00100',
 };
 const wide = (s, k = 1) => (s.length * 6 - 1) * k;
 function txt(s, x, y, c = '#fff', k = 1, at = 'left', q = g) {
@@ -2248,9 +2252,53 @@ const POWER = { two: sprite(['.yyyyy.', 'yw.w.wy', 'yw.w.wy', 'yw.w.wy', '.yyyyy
 const bits = [];   // sparks and drops
 const burst = (x, y, c, n = 10, v = 60) => { for (let i = 0; i < n; i++) { const a = rnd(0, 7), s = rnd(.3, 1) * v; bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: rnd(.25, .6), c: INK[c] }); } };
 function drawBits(dt) { for (let i = bits.length; i--;) { const b = bits[i]; b.x += b.vx * dt; b.y += b.vy * dt; if ((b.t -= dt) < 0) { bits.splice(i, 1); continue; } g.fillStyle = b.c; g.fillRect(b.x | 0, b.y | 0, 2, 2); } }
-const hud = (score, best, lives, icon) => { txt('score ' + score, 6, 6, '#fff'); txt('best ' + Math.max(best, score), W / 2, 6, '#ffd83d', 1, 'mid'); for (let i = 0; i < lives - 1; i++) g.drawImage(icon, W - 16 - i * 14, 4); };
+const hud = (score, lives, icon) => { txt('score ' + score, 6, 6, '#fff'); for (let i = 0; i < lives - 1; i++) g.drawImage(icon, W - 16 - i * 14, 4); };
 
-// ---------- Bloom Bot: roll through the hedges; every bare spot you pass grows a flower. Bloom the whole garden. Beetles chase you; a sprinkler washes the close ones home ----------
+// ---------- learning: how hard it is follows the player (Mac, Dec 29, 2026) ----------
+const pick = a => a[Math.random() * a.length | 0], int = (a, b) => a + Math.random() * (b - a + 1) | 0, mix = a => { a = a.slice(); for (let i = a.length; i-- > 1;) { const j = int(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const snd = n => window.tbSound && tbSound(n);
+const voiceOn = () => !!window.tbCanRead && (window.tbData || {}).sounds !== 'off';
+const say = words => { if (voiceOn()) { tbReadStop(); tbReadToggle('arcade', words, $('hearIt')); } };   // the same voice as every speaker button
+// top: the hardest step. 3 right in a row goes up one (2 when both were quick), 2 misses in a row goes down one; it starts one step below where the player stopped last time
+const coach = (key, top) => ({
+  tier: clamp(SAVE.get(key, 0) - 1, 0, top), run: 0, bad: 0, done: 0, again: [],
+  right(quick) { this.done++; this.bad = 0; this.run += quick ? 1.5 : 1; if (this.run >= 3) { this.run = 0; this.tier = Math.min(top, this.tier + 1); } SAVE.set(key, this.tier); },
+  miss(what) { this.run = 0; if (what && !this.again.some(o => o.what === what)) this.again.push({ what, wait: 2 }); if (++this.bad >= 2) { this.bad = 0; this.tier = Math.max(0, this.tier - 1); SAVE.set(key, this.tier); } },
+  back() { this.again.forEach(o => o.wait--); const i = this.again.findIndex(o => o.wait < 0); return i < 0 ? null : this.again.splice(i, 1)[0].what; },   // a missed one comes back after two others
+});
+// the math, easiest first: [a, sign, b, answer, what is missing ('c' the answer, 'b' the second number)]
+const SUMS = [
+  () => { const a = int(1, 4), b = int(1, 5 - a); return [a, '+', b, a + b, 'c']; },
+  () => { const a = int(1, 8), b = int(1, 10 - a); return [a, '+', b, a + b, 'c']; },
+  () => { const a = int(3, 10), b = int(1, a - 1); return [a, '\u2212', b, a - b, 'c']; },
+  () => { const a = int(1, 9); return [a, '+', 10 - a, 10, 'b']; },
+  () => { const a = int(3, 10), b = int(Math.max(2, 11 - a), 10); return [a, '+', b, a + b, 'c']; },
+  () => { const a = int(11, 18), b = int(Math.max(2, a - 10), 9); return [a, '\u2212', b, a - b, 'c']; },
+  () => { const a = int(2, 7) * 10 + int(0, 5), b = Math.random() < .5 ? int(1, 4) : int(1, 2) * 10; return [a, '+', b, a + b, 'c']; },
+  () => { const a = pick([2, 5, 10]), b = int(2, 9); return [a, '\u00d7', b, a * b, 'c']; },
+  () => { const a = pick([3, 4]), b = int(2, 9); return [a, '\u00d7', b, a * b, 'c']; },
+  () => { const a = int(6, 9), b = int(3, 9); return [a, '\u00d7', b, a * b, 'c']; },
+];
+const sumText = (q, full) => `${q[0]} ${q[1]} ${q[4] === 'b' && !full ? '?' : q[2]} = ${q[4] === 'c' && !full ? '?' : q[3]}`;
+const sumSay = q => { const w = { '+': 'plus', '\u2212': 'minus', '\u00d7': 'times' }[q[1]]; return q[4] === 'b' ? `${q[0]} ${w} what number equals ${q[3]}?` : `What is ${q[0]} ${w} ${q[2]}?`; };
+function others(q) {   // two wrong answers near the right one, the kind a mix-up makes
+  const n = q[4] === 'b' ? q[2] : q[3], far = q[1] === '\u00d7' ? [n + q[0], n - q[0], q[0] + q[2], n + 1] : n > 20 ? [n + 10, n - 10, n + 1, n - 1] : [n + 1, n - 1, n + 2, n - 2];
+  return mix([...new Set(far)].filter(v => v !== n && v >= 0 && v < 100)).slice(0, 2);
+}
+// the words, easiest first. None sounds like another word, as the voice says them
+const WORDS = [
+  'bug mud log dig web pot bed wet fog bud hen fox bat red big nut',
+  'bug mud log dig web pot bed wet fog bud hen fox bat red big nut egg box',
+  'seed leaf stem frog pond worm tree nest twig rake grow soil vine bird corn duck pink',
+  'seed leaf stem frog pond worm tree nest twig rake grow soil vine bird corn duck pink moss',
+  'plant grass snail petal water earth fruit robin stone berry honey cloud green bloom',
+  'garden sprout shovel branch forest spring carrot tomato insect pollen turtle spider rabbit',
+  'blossom pumpkin rainbow ladybug cricket sparrow compost',
+].map(s => s.toUpperCase().split(' '));
+const VOWEL = /[AEIOU]/;
+const slots = (w, tier) => [...w].map(ch => !voiceOn() || tier === 0 ? 1 : tier <= 2 ? (VOWEL.test(ch) ? 0 : 1) : 0);   // 1: the letter shows in gray to copy, 0: a blank to work out. With no voice every letter shows
+
+// ---------- Bloom Bot: roll through the hedges and pick up letters in order to spell the word; every bare spot you pass grows a flower. Three words and the whole garden blooms. Beetles chase you; a sprinkler washes the close ones home ----------
 const COLS = 25, ROWS = 17, T = 12, OX = 10, OY = 26, DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }, BACK = { up: 'down', down: 'up', left: 'right', right: 'left' };
 const bloom = {
   key: 'bloom', name: 'Bloom Bot', color: '#59d957', bug: 0,
@@ -2270,14 +2318,32 @@ const bloom = {
     }
     return m;
   },
-  start() { this.score = 0; this.lives = 3; this.level = 0; this.next(); },
+  start() { this.score = 0; this.lives = 3; this.level = 0; this.learn = coach('spellStep', WORDS.length - 1); this.used = []; this.next(); },
   next() {
-    this.level++; this.map = this.garden(this.level); this.left = 0; this.grown = {}; this.wash = [[3 + this.level % 3 * 2, 5], [21 - this.level % 3 * 2, 5], [12, 15]].map(([x, y]) => ({ x, y }));   // three sprinklers, in other places each garden
+    this.level++; this.spelled = 0; this.map = this.garden(this.level); this.left = 0; this.grown = {}; this.big = {}; this.wash = [[3 + this.level % 3 * 2, 5], [21 - this.level % 3 * 2, 5], [12, 15]].map(([x, y]) => ({ x, y }));   // three sprinklers, in other places each garden
     this.map.forEach(r => r.forEach(v => { if (!v) this.left++; }));
     const c = this.back = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d');
     const tone = [['#1c7a3a', '#2fa653'], ['#1d6f78', '#2fa3a6'], ['#6a4a9c', '#9470cf'], ['#8a5a22', '#c48a3a']][(this.level - 1) % 4];
     this.map.forEach((r, y) => r.forEach((v, x) => { const X = OX + x * T, Y = OY + y * T; if (v) { q.fillStyle = tone[0]; q.fillRect(X, Y, T, T); q.fillStyle = tone[1]; q.fillRect(X + 1, Y + 1, T - 2, T - 5); q.fillStyle = tone[0]; q.fillRect(X + 3 + (x * 5 + y * 3) % 5, Y + 3 + (x + y) % 3, 2, 1); } else { q.fillStyle = '#5a3e29'; q.fillRect(X, Y, T, T); q.fillStyle = '#7a563a'; for (let i = 1; i < T; i += 4) q.fillRect(X, Y + i, T, 2); } }));   // bare soil in rows, ready to plant
-    this.place(); this.say = 'Garden ' + this.level; this.hold = 1.6;
+    this.place(); this.newWord(); this.say = 'Garden ' + this.level; this.hold = 1.6;
+  },
+  newWord() {   // a word to spell: its letters (and one or two that don't belong) sit on the paths
+    const L = this.learn, old = L.back(), list = WORDS[L.tier]; let w = old;
+    if (!w) { let fresh = list.filter(o => !this.used.includes(o)); if (!fresh.length) { this.used = this.used.filter(o => !list.includes(o)); fresh = list.filter(o => o !== this.word); } w = pick(fresh); this.used.push(w); }
+    this.word = w; this.got = 0; this.wrong = 0; this.idle = 0; this.hint = 0; this.cheer = 0; this.show = slots(w, L.tier);
+    const extra = L.tier === 0 ? [] : mix([...(voiceOn() ? 'AEIOU' : ''), ...'BCDGLMNPRST'].filter(c => !w.includes(c))).slice(0, L.tier < 3 ? 1 : 2);
+    const spots = []; for (let y = 1; y < ROWS; y += 2) for (let x = 1; x < COLS; x += 2) if (!this.map[y][x] && Math.hypot(x - 12, y - 7) > 2 && Math.hypot(x - this.me.x, y - this.me.y) > 3 && !this.wash.some(s => s.x === x && s.y === y)) spots.push({ x, y });
+    this.tiles = []; let apart = 5; const free = mix(spots);
+    for (const ch of [...w, ...extra]) { let i = -1; while (i < 0) { i = free.findIndex(s => this.tiles.every(o => Math.hypot(o.x - s.x, o.y - s.y) >= apart)); if (i < 0) apart -= .5; } this.tiles.push({ ch, ...free.splice(i, 1)[0], shy: 0 }); }
+    say(`Spell ${w.toLowerCase()}.`);
+  },
+  letter(x, y) {   // rolled onto a letter: the next one of the word is picked up; any other just closes for a moment
+    const i = this.tiles.findIndex(o => o.x === x && o.y === y); if (i < 0 || this.cheer > 0) return; const o = this.tiles[i];
+    if (o.ch !== this.word[this.got]) { if (o.shy <= 0) { o.shy = 1.2; if (++this.wrong % 4 === 0) this.hint = 6; } return; }
+    this.tiles.splice(i, 1); this.got++; this.idle = 0; this.hint = 0; this.score += 50; this.big[x + ',' + y] = 1; burst(OX + x * T + 6, OY + y * T + 6, 'y', 14); snd('pop');
+    if (this.got < this.word.length) return;
+    const n = this.word.length; this.wrong > n + 1 ? this.learn.miss(this.word) : this.learn.right(!this.wrong); if (this.wrong > n + 1) this.learn.done++;
+    this.score += 100; this.spelled++; this.cheer = 1.4; this.tiles = []; snd('good');
   },
   place() {
     this.me = { x: 9, y: 15, dir: null, p: 0, face: 'right' };
@@ -2300,10 +2366,18 @@ const bloom = {
     if (this.want && !keys[this.want]) { const h = Object.keys(DIRS).find(d => keys[d]); if (h) this.want = h; }
     if (this.hold > 0) { this.hold -= dt; if (this.hold <= 0) { this.say = ''; if (this.after) { const f = this.after; this.after = null; f(); } } return; }
     this.clock += dt; const me = this.me;
+    if (this.cheer > 0 && !this.after && (this.cheer -= dt) <= 0) {   // the finished word stayed up for a moment; three words and the garden is done
+      if (this.spelled < 3) this.newWord();
+      else {
+        this.map.forEach((r, y) => r.forEach((v, x) => { const k = x + ',' + y; if (!v && !this.grown[k]) this.grown[k] = 1 + (x * 7 + y * 11) % 5; }));
+        this.word = ''; this.score += 500; this.say = 'All in bloom!'; this.hold = 2; this.after = () => this.next(); return;
+      }
+    }
+    if ((this.idle += dt) > 14) { this.idle = 0; this.hint = 6; this.wrong += 2; } this.hint -= dt; this.tiles.forEach(o => { o.shy -= dt; });
     if (me.dir && this.want === BACK[me.dir] && me.p > 0) { const [a, b] = DIRS[me.dir]; me.x += a; me.y += b; me.p = 1 - me.p; me.dir = this.want; }
     else if (me.dir && this.want && this.want !== me.dir && me.p < .35 && this.open(me.x, me.y, this.want)) { me.dir = this.want; me.p = 0; }   // a turn pressed a little late still counts
     this.walk(me, dt * 6.4, () => {
-      this.grow(me.x, me.y);
+      this.grow(me.x, me.y); this.letter(me.x, me.y);
       if (this.want && this.open(me.x, me.y, this.want)) me.dir = this.want; else if (me.dir && !this.open(me.x, me.y, me.dir)) me.dir = null;
       if (me.dir === 'left' || me.dir === 'right') me.face = me.dir;
     });
@@ -2330,36 +2404,64 @@ const bloom = {
         this.after = () => { this.hit = 0; this.lives > 0 ? this.place() : over(this.score); };
       }
     });
-    if (!this.left && !this.after) { this.score += 500; this.say = 'All in bloom!'; this.hold = 2; beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .3]]); this.after = () => this.next(); }
   },
   draw(dt, t) {
     g.drawImage(this.back, 0, 0);
     for (const k in this.grown) { const [x, y] = k.split(',').map(Number); g.fillStyle = '#0f2f1a'; g.fillRect(OX + x * T, OY + y * T, T, T); put(BLOOMS[this.grown[k] - 1], OX + x * T + 6, OY + y * T + 6); }
+    for (const k in this.big) { const [x, y] = k.split(',').map(Number), b = BLOOMS[this.grown[k] - 1]; g.fillStyle = '#0f2f1a'; g.fillRect(OX + x * T, OY + y * T, T, T); g.drawImage(b, OX + x * T + 2, OY + y * T, 9, 12); }   // a picked letter grows a big flower
+    this.tiles.forEach(o => {
+      const X = OX + o.x * T, Y = OY + o.y * T, next = this.hint > 0 && o.ch === this.word[this.got];
+      g.fillStyle = next && t % .5 < .25 ? '#ffd83d' : '#fff'; g.fillRect(X - 1, Y - 1, T + 2, T + 2); g.fillStyle = o.shy > 0 ? '#6b7280' : '#1f4fb0'; g.fillRect(X, Y, T, T); txt(o.ch, X + 1, Y + 1, '#fff', 2);
+    });
     g.fillStyle = '#4a3323'; g.fillRect(OX + 12 * T + 1, OY + 7 * T + 1, T - 2, T - 2); g.fillStyle = '#140c08'; g.fillRect(OX + 12 * T + 3, OY + 7 * T + 3, T - 6, T - 6);   // the beetles' burrow
     this.wash.forEach(s => { if (t % .6 < .45) put(SPRAY, OX + s.x * T + 6, OY + s.y * T + 6); });
     if (this.splash) { const s = this.splash; s.t += dt; g.fillStyle = '#7fb4ff'; for (let i = 0; i < 40; i++) { const a = i * .157, r = s.t * 190 - (i % 3) * 7; if (r > 0) g.fillRect(OX + s.x * T + 6 + Math.cos(a) * r | 0, OY + s.y * T + 6 + Math.sin(a) * r | 0, 2, 2); } if (s.t > .5) this.splash = null; }
     this.bugs.forEach(b => { if (b.wait > 0) return; const [x, y] = this.at(b); g.save(); g.translate(OX + x * T + 6 | 0, OY + y * T + 6 | 0); if (b.dir === 'left' || b.dir === 'right') g.rotate(Math.PI / 2); g.translate(0, t * 8 % 2 | 0 ? .5 : 0); g.drawImage(BUGS[b.i], -4, -3); g.restore(); });
     const [x, y] = this.at(this.me); if (!this.hit) put(BOT[this.me.dir && t * 10 % 2 | 0 ? 1 : 0], OX + x * T + 6, OY + y * T + 5, this.me.face === 'left');
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, 20); hud(this.score, SAVE.get('bloom', 0), this.lives, BOT[0]);
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, 20); hud(this.score, this.lives, BOT[0]); this.drawWord(t);
   },
+  drawWord(t) {   // the word at the top: letters you have, then the ones to find
+    const w = this.word; if (!w) return; let x = Math.round(W / 2 - wide(w, 2) / 2) + 6;
+    [...w].forEach((ch, i) => { const has = i < this.got, now = i === this.got;
+      if (has || this.show[i] || (now && this.hint > 0)) txt(ch, x, 3, has ? '#59d957' : now ? '#ffd83d' : '#8791a6', 2);
+      if (!has) { g.fillStyle = now ? '#ffd83d' : '#8791a6'; if (!now || t % .8 < .55) g.fillRect(x, 15, 10, 2); } x += 12; });
+  },
+  sayIt() { return this.word ? `Spell ${this.word.toLowerCase()}.` : ''; }, talkAt() { return W / 2 - wide(this.word || 'abc', 2) / 2 - 8; },
+  told() { return this.learn.done + (this.learn.done === 1 ? ' word spelled' : ' words spelled'); },
   attract(t) {   // the title's little show: the bot rolls along and flowers come up behind it, a beetle after it
-    const x = t * 55 % 420 - 40; for (let i = 0; i < 17; i++) { const X = 16 + i * 18; if (X < x) put(BLOOMS[i % 5], X, 112); else { g.fillStyle = '#7a5a3c'; g.fillRect(X - 1, 112, 2, 2); } }
+    const x = t * 55 % 420 - 40; for (let i = 0; i < 17; i++) { const X = 16 + i * 18; if (X < x) put(BLOOMS[i % 5], X, 112); else if (i % 5 === 3) txt('BUD'[(i - 3) / 5], X - 5, 107, '#fff', 2); else { g.fillStyle = '#7a5a3c'; g.fillRect(X - 1, 112, 2, 2); } }
     put(BOT[t * 10 % 2 | 0], x, 110); g.save(); g.translate(x - 42 | 0, 111); g.rotate(Math.PI / 2); g.drawImage(BUGS[0], -4, -3); g.restore();
   },
 };
 
-// ---------- Comet Crew: your little ship shoots by itself; fly in every direction, break rocks, stop darts, catch what falls out ----------
+// ---------- Comet Crew: your little ship shoots by itself. A problem is at the top and three rocks carry numbers: fly under the right one to break it. Stop darts, catch what falls out ----------
+const BIG = document.createElement('canvas'); { BIG.width = 30; BIG.height = 22; const q = BIG.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(ROCK, 0, 0, 30, 22); }   // a rock big enough for a number
+const LANES = [46, 122, 198, 274], SUMN = 5;   // five problems a wave
 const stars = Array.from({ length: 60 }, () => ({ x: rnd(0, W), y: rnd(0, H), v: rnd(8, 46) }));
 const sky = dt => stars.forEach(s => { s.y += s.v * dt; if (s.y > H) { s.y = 0; s.x = rnd(0, W); } g.fillStyle = s.v > 32 ? '#fff' : s.v > 18 ? '#8d9ad6' : '#454f86'; g.fillRect(s.x | 0, s.y | 0, 1, 1); });
 const comet = {
   key: 'comet', name: 'Comet Crew', color: '#ffd83d',
-  start() { this.score = 0; this.lives = 3; this.wave = 0; this.me = { x: W / 2, y: 205, safe: 2, two: 0, guard: 0 }; this.foes = []; this.shots = []; this.bolts = []; this.gifts = []; this.gun = 0; this.after = null; this.next(); },
+  start() { this.score = 0; this.lives = 3; this.wave = 0; this.me = { x: W / 2, y: 205, safe: 2, two: 0, guard: 0 }; this.foes = []; this.shots = []; this.bolts = []; this.gifts = []; this.gun = 0; this.after = null; this.learn = coach('mathStep', SUMS.length - 1); this.sum = null; this.next(); },
   next() {
-    this.wave++; this.line = []; let at = 1.6; const n = 8 + this.wave * 2;
-    if (this.wave % 4 === 0) this.line.push({ at, k: 'tug' });
-    for (let i = 0; i < n; i++) { const r = Math.random(); this.line.push({ at, k: this.wave > 1 && r < .28 ? 'dart' : r < .62 ? 'dish' : 'rock' }); at += Math.max(.45, 1.15 - this.wave * .07) * rnd(.7, 1.3); }
+    this.wave++; this.line = []; this.sums = 0; this.gap = 1.7; this.extra = 6;
     this.clock = 0; this.say = 'Wave ' + this.wave; this.sayT = 1.5;
   },
+  ask() {   // a new problem: three rocks with numbers in three of the four lanes, never the one you are in, so nothing is hit while you think
+    const L = this.learn, q = L.back() || this.fresh(), n = q[4] === 'b' ? q[2] : q[3], me = this.me, mine = LANES.reduce((a, b) => Math.abs(b - me.x) < Math.abs(a - me.x) ? b : a);
+    const at = LANES.filter(x => x !== mine), nums = mix([n, ...others(q)]);
+    this.sum = { q, n, t: 0, missed: 0, over: 0, first: !SAVE.get('mathSeen', 0) }; this.sums++;
+    nums.forEach((v, i) => this.foes.push({ k: 'num', n: v, x: at[i], y: -14 - i * 5, t: 0, hp: 1, hits: 0, r: 13, s: BIG, pts: 0 }));
+  },
+  fresh() { const L = this.learn, last = this.sum && sumText(this.sum.q); let q, i = 0; do q = SUMS[L.tier > 0 && Math.random() < .2 ? int(0, L.tier - 1) : L.tier](); while (sumText(q) === last && i++ < 20); return q; },
+  shoot(f, s) {   // your shots on a number rock. Passing by does nothing; stay under it to choose it
+    if (f.off || this.sum.over) { return; } f.flash = f.n === this.sum.n ? .06 : 0; f.hits += this.me.two > 0 ? .5 : 1; f.last = .6;
+    if (f.n === this.sum.n) {
+      if (f.hits < 3) return; const m = this.sum, L = this.learn; m.missed ? L.done++ : L.right(m.t < 6); if (!m.missed) L.bad = 0;
+      f.pts = m.missed ? 50 : 100; this.pop(f); m.hit = 1; this.end(1.5); SAVE.set('mathSeen', 1); snd('good');
+    } else { bits.push({ x: s.x, y: s.y, vx: rnd(-60, 60), vy: 70, t: .25, c: INK.s }); if (f.hits >= 4) { f.off = 1; this.wrong(); snd('bad'); } }   // a wrong rock lets the shots bounce off, then goes gray. It never costs a ship
+  },
+  wrong() { const m = this.sum; if (!m.missed) this.learn.miss(m.q); m.missed = 1; },
+  end(t) { this.sum.over = t; this.foes.forEach(f => { if (f.k === 'num' && !f.gone) f.off = 1; }); },   // the whole problem with its answer shows for a moment
   add(k) {
     const x = rnd(28, W - 28), f = { k, x, y: -12, t: 0, hp: 1 };
     if (k === 'rock') Object.assign(f, { hp: 3, r: 7, s: ROCK, vx: rnd(-18, 18), vy: rnd(34, 48) + this.wave * 2, pts: 30 });
@@ -2376,27 +2478,39 @@ const comet = {
       me.safe -= dt; me.two -= dt;
       if ((this.gun -= dt) < 0) { this.gun = .27; (me.two > 0 ? [-5, 5] : [0]).forEach(o => this.shots.push({ x: me.x + o, y: me.y - 7 })); beep([[740, 0, .025]]); }
     }
-    while (this.line.length && this.line[0].at < this.clock) this.add(this.line.shift().k);
+    const m = this.sum;
+    if (m) {
+      m.t += dt; if (m.over && (m.over -= dt) <= 0) { this.sum = null; this.lastSum = m; this.gap = .5; }
+      if (!m.over && !this.foes.some(f => f.k === 'num' && f.n === m.n)) { this.wrong(); this.end(2.4); }   // it flew past: see the answer; it comes back later
+    } else if (!this.after && (this.gap -= dt) < 0) {
+      if (this.sums < SUMN) this.ask();
+      else if (this.wave % 4 === 0 && !this.tug) { this.tug = 1; this.add('tug'); }
+    }
+    if (this.sums < SUMN && !this.after && (this.extra -= dt) < 0) { this.extra = Math.max(2.4, 6 - this.wave * .5) * rnd(.8, 1.3); this.add(this.wave > 1 && Math.random() < .35 ? 'dart' : 'dish'); }
     this.shots = this.shots.filter(s => (s.y -= 230 * dt) > 16 && !s.gone); this.bolts = this.bolts.filter(b => { b.x += b.vx * dt; b.y += b.vy * dt; return b.y < H + 6 && !b.gone; });
     this.foes.forEach(f => {
       f.t += dt;
+      if (f.k === 'num') {   // down quickly to where you can read it, then slowly
+        f.y += (f.y < 36 ? 70 : (11 + Math.min(9, this.wave)) * (this.learn.bad ? .8 : 1)) * dt; if (f.off) { f.fade = (f.fade || 0) + dt; if (f.fade > (this.sum && !this.sum.over ? 1.2 : .7)) f.gone = 1; }
+        if ((f.last = (f.last || 0) - dt) < 0) f.hits = 0;
+      }
       if (f.k === 'rock' || f.k === 'bit') { f.x += f.vx * dt; f.y += f.vy * dt; if (f.x < 8 || f.x > W - 8) f.vx *= -1, f.x = clamp(f.x, 8, W - 8); }
       if (f.k === 'dish') { f.y += f.vy * dt; f.x = f.x0 + Math.sin(f.t * 2) * 42; }
       if (f.k === 'dart') { if (f.t < 1) f.y = Math.min(44, f.y + f.vy * dt); else if (f.t > 1.4) { if (!f.vx) f.vx = clamp((me.x - f.x) / 1.1, -90, 90) || .1; f.y += (130 + this.wave * 6) * dt; f.x += f.vx * dt; } }
       if (f.k === 'tug') { f.y = Math.min(48, f.y + 30 * dt); f.x = W / 2 + Math.sin(f.t * .8) * 110; }
       if (f.gun !== undefined && (f.k === 'tug' || this.wave > 2) && f.y < 130 && (f.gun -= dt) < 0) { f.gun = f.k === 'tug' ? .95 : rnd(2, 4); const d = Math.hypot(me.x - f.x, me.y - f.y) || 1; this.bolts.push({ x: f.x, y: f.y + 6, vx: (me.x - f.x) / d * 75, vy: Math.max(50, (me.y - f.y) / d * 85) }); }
-      this.shots.forEach(s => { if (!s.gone && !f.gone && Math.abs(s.x - f.x) < f.r + 2 && Math.abs(s.y - f.y) < f.r + 2) { s.gone = 1; f.flash = .06; if (--f.hp <= 0) this.pop(f); } });
-      if (!f.gone && Math.hypot(f.x - me.x, f.y - me.y) < f.r + 4 && this.bump()) { if (f.k !== 'tug') f.gone = 1; }
+      this.shots.forEach(s => { if (!s.gone && !f.gone && Math.abs(s.x - f.x) < f.r + 2 && Math.abs(s.y - f.y) < f.r + 2) { if (f.k === 'num') { if (f.off || f.y < 24) return; s.gone = 1; return this.shoot(f, s); } s.gone = 1; f.flash = .06; if (--f.hp <= 0) this.pop(f); } });
+      if (!f.gone && !f.off && Math.hypot(f.x - me.x, f.y - me.y) < f.r + 4 && this.bump()) { if (f.k !== 'tug') f.gone = 1; }
     });
     this.foes.push(...(this.more || [])); this.more = []; this.foes = this.foes.filter(f => !f.gone && f.y < H + 14);
     this.bolts.forEach(b => { if (Math.hypot(b.x - me.x, b.y - me.y) < 6 && this.bump()) b.gone = 1; });
     this.gifts = this.gifts.filter(p => { p.y += 38 * dt; if (!this.after && Math.hypot(p.x - me.x, p.y - me.y) < 12) { if (p.k === 'two') me.two = 9; else me.guard = 1; this.score += 50; beep([[523, 0, .06], [784, .06, .06], [1047, .12, .12]]); return false; } return p.y < H + 8; });
-    if (!this.line.length && !this.foes.length && !this.after) { this.score += 100; this.next(); beep([[523, 0, .08], [659, .08, .08], [784, .16, .16]]); }
+    if (this.sums >= SUMN && !this.sum && this.gap < 0 && !this.foes.length && !this.after) { this.tug = 0; this.score += 100; this.next(); beep([[523, 0, .08], [659, .08, .08], [784, .16, .16]]); }
   },
   pop(f) {
-    f.gone = 1; this.score += f.pts; burst(f.x, f.y, { rock: 't', bit: 't', dish: 'b', dart: 'r', tug: 'p' }[f.k], f.k === 'tug' ? 50 : 12, f.k === 'tug' ? 120 : 70); beep([[196, 0, .05], [130, .05, .08]]);
-    if (f.k === 'rock') this.more = [...(this.more || []), ...[-1, 1].map(s => ({ k: 'bit', x: f.x, y: f.y, t: 0, hp: 1, r: 4, s: PEBBLE, vx: s * rnd(22, 42), vy: f.vy * 1.15, pts: 15 }))];
-    if (f.k === 'tug' || Math.random() < .09) this.gifts.push({ x: f.x, y: f.y, k: Math.random() < .55 ? 'two' : 'guard' });
+    f.gone = 1; this.score += f.pts; burst(f.x, f.y, { rock: 't', num: 't', bit: 't', dish: 'b', dart: 'r', tug: 'p' }[f.k], f.k === 'tug' ? 50 : 12, f.k === 'tug' ? 120 : 70); beep([[196, 0, .05], [130, .05, .08]]);
+    if (f.k === 'rock' || f.k === 'num') this.more = [...(this.more || []), ...[-1, 1].map(s => ({ k: 'bit', x: f.x, y: f.y, t: 0, hp: 1, r: 4, s: PEBBLE, vx: s * rnd(22, 42), vy: (f.vy || 40) * 1.15, pts: 15 }))];
+    if (f.k === 'tug' || Math.random() < (f.k === 'num' ? .25 : .06)) this.gifts.push({ x: f.x, y: f.y, k: Math.random() < .55 ? 'two' : 'guard' });
   },
   bump() {   // hit: the shield takes it, or you lose a ship
     const me = this.me; if (this.after || me.safe > 0) return false;
@@ -2407,31 +2521,44 @@ const comet = {
   draw(dt, t) {
     const me = this.me; sky(dt);
     this.shots.forEach(s => { g.fillStyle = '#3fe0d0'; g.fillRect(s.x - 1 | 0, s.y | 0, 2, 5); }); this.bolts.forEach(b => { g.fillStyle = t % .2 < .1 ? '#ff7ac8' : '#fff'; g.fillRect(b.x - 2 | 0, b.y - 2 | 0, 4, 4); });
-    this.foes.forEach(f => { put(f.s, f.x, f.y); if (f.flash > 0) { f.flash -= dt; g.globalAlpha = .6; g.fillStyle = '#fff'; g.fillRect(f.x - f.r | 0, f.y - f.r / 2 | 0, f.r * 2, f.r); g.globalAlpha = 1; } });
+    this.foes.forEach(f => {
+      if (f.k === 'num') {
+        const m = this.sum, tip = m && !m.over && f.n === m.n && (m.first && m.t > 3) && t % .6 < .3;   // the very first problem ever: the right rock blinks after a moment, to show how
+        g.globalAlpha = f.off ? Math.max(0, .45 - (f.fade || 0) * .35) : 1; put(f.s, f.x, f.y); if (tip) { g.strokeStyle = '#ffd83d'; g.lineWidth = 2; g.strokeRect(Math.round(f.x) - 18, Math.round(f.y) - 14, 36, 28); g.lineWidth = 1; }
+        [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, -1], [1, -1], [-1, 1]].forEach(([a, b]) => txt(f.n, f.x + a + .5, f.y - 5 + b, '#24160c', 2, 'mid')); txt(f.n, f.x + .5, f.y - 5, '#fff', 2, 'mid'); g.globalAlpha = 1;
+      } else put(f.s, f.x, f.y); if (f.flash > 0) { f.flash -= dt; g.globalAlpha = .6; g.fillStyle = '#fff'; g.fillRect(f.x - f.r | 0, f.y - f.r / 2 | 0, f.r * 2, f.r); g.globalAlpha = 1; } });
     this.gifts.forEach(p => put(POWER[p.k], p.x, p.y));
     if (!this.after && (me.safe <= 0 || t % .2 < .12)) { put(SHIP, me.x, me.y); g.fillStyle = t % .1 < .05 ? '#ffd83d' : '#f0435a'; g.fillRect(me.x - 1 | 0, me.y + 5 | 0, 3, 3); if (me.guard) { g.strokeStyle = '#3fe0d0'; g.beginPath(); g.arc(me.x | 0, me.y | 0, 11, 0, 7); g.stroke(); } }
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, 17); hud(this.score, SAVE.get('comet', 0), this.lives, SHIP);
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, 17); hud(this.score, this.lives, SHIP); this.drawSum();
   },
+  drawSum() {   // the problem at the top; with the answer in green or yellow when it is over. Little squares to count for the first steps
+    const m = this.sum; if (!m) return; const q = m.q, s = sumText(q, m.over), x0 = W / 2 - wide(s, 2) / 2 + 6; txt(s, x0, 3, m.over ? (m.hit ? '#59d957' : '#ffd83d') : '#fff', 2);
+    if (q[1] === '+' && q[4] === 'c' && q[3] <= 10 && !m.over) [[q[0], '#3fe0d0', q[0] + '', 0], [q[2], '#ff7ac8', q[2] + '', (q[0] + ' + ').length * 12]].forEach(([n, c, w, dx], i) => { g.fillStyle = c; const X = x0 + dx + wide(w, 2) / 2; for (let k = 0; k < n; k++) g.fillRect(X - 14 + k % 5 * 6 | 0, 20 + (k / 5 | 0) * 6, 4, 4); });
+  },
+  sayIt() { return this.sum ? sumSay(this.sum.q) : ''; }, talkAt() { return W / 2 - wide(this.sum ? sumText(this.sum.q, this.sum.over) : 'abc', 2) / 2 - 8; },
+  told() { return this.learn.done + (this.learn.done === 1 ? ' problem solved' : ' problems solved'); },
   attract(t) {   // the title's little show: the ship breaks a rock
-    const p = t % 3; put(SHIP, 60, 112); if (p < 1.5) { put(ROCK, 250, 111); g.fillStyle = '#3fe0d0'; for (let i = 0; i < 3; i++) { const x = 72 + (t * 150 + i * 60) % 170; g.fillRect(x | 0, 111, 5, 2); } } else { const q = (p - 1.5) * 34; put(PEBBLE, 250 + q, 111 - q * .5); put(PEBBLE, 250 + q, 111 + q * .3); }
+    const p = t % 3; put(SHIP, 60, 112); txt(p < 1.5 ? '2 + 1 = ?' : '2 + 1 = 3', W / 2, 80, p < 1.5 ? '#fff' : '#59d957', 2, 'mid'); if (p < 1.5) { put(BIG, 250, 111); txt(3, 250, 106, '#fff', 2, 'mid'); g.fillStyle = '#3fe0d0'; for (let i = 0; i < 3; i++) { const x = 72 + (t * 150 + i * 60) % 170; g.fillRect(x | 0, 111, 5, 2); } } else { const q = (p - 1.5) * 34; put(PEBBLE, 250 + q, 111 - q * .5); put(PEBBLE, 250 + q, 111 + q * .3); }
   },
 };
 
 // ---------- the machine: title, play, game over ----------
-const game = which === 'blue' ? comet : bloom; let mode = 'off', last = 0, endScore = 0, newBest = false, moved = false, note = '', noteT = 0;
+const game = which === 'blue' ? comet : bloom; let mode = 'off', last = 0, endScore = 0, newBest = false, moved = false, note = '', noteT = 0, told = '';
 const keys = {}, NAMES = { arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
 addEventListener('keydown', e => { const k = NAMES[e.key.toLowerCase()]; if (!k || mode === 'off') return; if (mode === 'play') { e.preventDefault(); keys[k] = 1; moved = true; } else if (k === 'up' || k === 'down') { e.preventDefault(); (k === 'up' ? $('mPlay') : $('mOut')).focus(); } });
 addEventListener('keyup', e => { const k = NAMES[e.key.toLowerCase()]; if (k) keys[k] = 0; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
+// the speaker beside the word or the problem: tap it to hear it (again)
+if (window.tbReadBtn) { const b = tbReadBtn('arcade', () => game.sayIt()); b.id = 'hearIt'; b.hidden = true; $('hearIt').replaceWith(b); }
 const pad = makeKeypad({ down: true, onPress: () => { moved = true; }, onBuild: p => layout(p) });
 function layout(p) {   // the game screen is as big as it can be without the arrow keys covering it
   const w = innerWidth, h = innerHeight, side = Math.min(w - 2 * p.width, h * 4 / 3), under = Math.min(w, (h - p.height - 72) * 4 / 3), s = Math.max(200, side, under), el = $('screen').style;
-  el.width = s + 'px'; el.height = s * .75 + 'px'; el.left = (w - s) / 2 + 'px'; el.top = (side >= under ? (h - s * .75) / 2 : 72 + Math.max(0, h - p.height - 72 - s * .75) / 2) + 'px';
+  el.width = s + 'px'; el.height = s * .75 + 'px'; el.fontSize = Math.max(14, s * .04) + 'px'; el.left = (w - s) / 2 + 'px'; el.top = (side >= under ? (h - s * .75) / 2 : 72 + Math.max(0, h - p.height - 72 - s * .75) / 2) + 'px';
 }
 const paused = () => document.hidden || $('tbSet').classList.contains('open');
 { const ic = document.querySelector('#tbCard .tb-plain'); if (ic) document.querySelector('#mPlay .buy-ic').innerHTML = ic.outerHTML; }   // the money card on the Buy button
-function menu(m) { mode = m; pad.show(false); for (const k in keys) keys[k] = 0; $('menu').hidden = false; }
-function over(score) { endScore = score; newBest = score > SAVE.get(game.key, 0); if (newBest) SAVE.set(game.key, score); bits.length = 0; menu('over'); beep(newBest ? [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .3]] : [[392, 0, .15], [330, .15, .15], [262, .3, .3]]); }
+function menu(m) { mode = m; $('hearIt').hidden = true; if (window.tbReadStop) tbReadStop(); pad.show(false); for (const k in keys) keys[k] = 0; $('menu').hidden = false; }
+function over(score) { endScore = score; newBest = score > SAVE.get(game.key, 0); if (newBest) SAVE.set(game.key, score); bits.length = 0; told = game.told(); menu('over'); beep(newBest ? [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .3]] : [[392, 0, .15], [330, .15, .15], [262, .3, .3]]); }
 $('mPlay').onclick = () => {
   if (window.tbMoney && tbMoney() < 5) { note = 'You need $5 to play'; noteT = 3; beep([[220, 0, .12], [165, .12, .2]]); return; }
   if (window.tbSpend) tbSpend(5, 'Played an arcade game', { p: 'the Arcade' });
@@ -2446,13 +2573,13 @@ function tick(ms) {
   if (mode === 'play') {
     const on = {}; for (const d in DIRS) on[d] = !!(keys[d] || pad.held[d]);
     pad.light(on, moved ? null : { up: 1, down: 1, left: 1, right: 1 });
-    game.step(dt, on); if (mode !== 'play') return; game.draw(dt, t); drawBits(dt);
+    game.step(dt, on); if (mode !== 'play') return; game.draw(dt, t); drawBits(dt); { const b = $('hearIt'), w = game.sayIt(); b.hidden = !w || !window.tbCanRead; if (!b.hidden) b.style.left = game.talkAt() / W * 100 + '%'; }
     if (game.say) { const w = wide(game.say, 2) + 20; g.fillStyle = '#000'; g.fillRect(W / 2 - w / 2, 106, w, 26); txt(game.say, W / 2, 114, game.color, 2, 'mid'); }
     return;
   }
   if (which === 'blue') sky(dt);
   if (mode === 'title') { txt(game.name, W / 2, 46, '#20304f', 5, 'mid'); txt(game.name, W / 2, 43, game.color, 5, 'mid'); game.attract(t); }
-  else { txt('Game over', W / 2, 34, '#f0435a', 4, 'mid'); txt('Score ' + endScore, W / 2, 72, '#fff', 2, 'mid'); txt(newBest ? 'New best!' : 'Best ' + SAVE.get(game.key, 0), W / 2, 94, '#ffd83d', 2, 'mid'); }
+  else { txt('Game over', W / 2, 34, '#f0435a', 4, 'mid'); txt('Score ' + endScore, W / 2, 72, '#fff', 2, 'mid'); txt(newBest ? 'New best!' : 'Best ' + SAVE.get(game.key, 0), W / 2, 92, '#ffd83d', 2, 'mid'); txt(told, W / 2, 110, '#59d957', 2, 'mid'); }
   if ((noteT -= dt) > 0) txt(note, W / 2, 130, '#ffd83d', 1, 'mid'); else txt('You have $' + (window.tbMoney ? tbMoney() : 0), W / 2, 130, '#8d9ad6', 1, 'mid');
 }
 

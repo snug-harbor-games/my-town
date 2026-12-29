@@ -288,6 +288,7 @@ The piano (`school/school.html#piano`) is the model. Guitar and drums (Dec 22, 2
 - **Arrow keys on the screen** come from `tools/keypad.js` (arcade machines and go-karts). On a computer they sit together at the bottom right. On a tablet or phone, up and right are at the bottom right and left is at the bottom left. Left handed (Settings, Arrow keys; saved as `hand`): up moves beside the left key. Right handed unless changed. Go-karts have no down key; arcade machines do, and it stays with the up key.
 - **The toolbar is away** while you play an arcade machine or drive a kart.
 - **Arcade machines**: the front of only the machine you tapped, a zoom into its screen, a black screen with pixel words, $5 a game, Back to Arcade. The buttons are the same as in every other game (Mac, Dec 18, 2026): the green Buy button with the money card and the Arcade's blue Back to Arcade with its logo, never pixel buttons. Games there are our own, with their own names and pictures, never copies of famous games. Their names are not shown in the room.
+- **Arcade machines teach** (Mac, Dec 29, 2026; a game rule): the learning is part of the playing (spell in the maze, shoot the right answer), never a quiz pop-up. A wrong answer never costs a life, a missed one comes back, and it gets harder or easier by itself. A new machine teaches something too.
 - **The Back to town icon** keeps its own shape (never squeezed into a square).
 
 ## 18. Trophies (Mac, Dec 22, 2026; a game rule)
