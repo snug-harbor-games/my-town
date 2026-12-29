@@ -14,7 +14,7 @@ const beep = (n, t) => window.tbBeep && tbBeep(n, t);
 const RIDES = [
   { id: 'vehicle-wagon', name: 'Wagon', w: .342, cut: 1 },
   { id: 'vehicle-bike', name: 'Bike', w: .475, cut: .8 },
-  { id: 'vehicle-kart', name: 'Go Kart', w: .57, cut: .667 },
+  { id: 'vehicle-kart', name: 'Go-Kart', w: .57, cut: .667 },
   { id: 'vehicle-bumper', name: 'Bumper Car', w: .5225, cut: .812 },
 ];
 const FRONT = { 'vehicle-wagon': ART.frontWagon, 'vehicle-bike': ART.frontBike, 'vehicle-kart': ART.frontKart, 'vehicle-bumper': ART.frontBumper };

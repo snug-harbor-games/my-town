@@ -1500,7 +1500,7 @@
     // things to ride, sold at the Department Store's Sports sign (Mac, Dec 1, 2026); kept at the Arcade like games and driven on its go-kart track
     { id: 'vehicle-wagon', name: 'Wagon', kind: 'vehicle', price: 10, play: 'go-kart/go-kart.html?v=vehicle-wagon' },
     { id: 'vehicle-bike', name: 'Bike', kind: 'vehicle', price: 15, play: 'go-kart/go-kart.html?v=vehicle-bike' },
-    { id: 'vehicle-kart', name: 'Go Kart', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-kart' },
+    { id: 'vehicle-kart', name: 'Go-Kart', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-kart' },
     { id: 'vehicle-bumper', name: 'Bumper Car', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-bumper' },
     // sports gear, also at the Sports sign (Mac, Dec 3, 2026): worn in My Closet under Other, or kept on the closet shelf (never both).
     // gear: 'tennis' or 'pickleball': a racket or paddle you can play with at the Rec Center (tennis/tennis.html picks it up by itself)
@@ -1685,7 +1685,7 @@
     const got = sum(l => l.a > 0 && !given(l)), out = sum(l => l.a < 0);
     $('tbMonStart').textContent = '$' + (data.money - got + out); $('tbMonIn').textContent = '$' + got; $('tbMonOut').textContent = '$' + out;
     const where = l => { const p = (moneyGroup(l) || {}).p || ''; return /Cafe|Restaurant/.test(p) ? 0 : /Arcade/.test(p) || /crane game/.test(l.w) ? 2 : /Hair/.test(p + l.w) ? 3 : 1; };
-    $('tbMonWhere').innerHTML = [['Food', 'food-apple'], ['Shopping', 'logo-department-store'], ['Arcade', 'plush-bear'], ['Hair', 'logo-hair-salon']].map(([name, pic], i) => { const n = sum(l => l.a < 0 && where(l) === i);
+    $('tbMonWhere').innerHTML = [['Food', 'food-apple'], ['Shopping', 'logo-department-store'], ['Arcade', 'logo-play-center'], ['Hair', 'logo-hair-salon']].map(([name, pic], i) => { const n = sum(l => l.a < 0 && where(l) === i);
       return `<div class="mo-row"><img src="${ROOT}items/${pic}.webp" alt=""><span>${name}</span><b>$${n}</b><div class="mo-bar"><i style="width:${out ? n / out * 100 : 0}%"></i></div></div>`; }).join('');
     // lines in a row from the same place are grouped (Mac, Nov 25, 2026): "Bought 3 items at the Department Store", "Helped 2 animals at the Vet Clinic"
     const rows = [];
@@ -2072,10 +2072,10 @@
   const ACTS = {
     soccer: { name: 'Soccer', fit: 1 }, basketball: { name: 'Basketball', fit: 1 }, pingpong: { name: 'Ping pong', fit: 1 }, tennis: { name: 'Tennis', fit: 1 }, pickleball: { name: 'Pickleball', fit: 1 }, airhockey: { name: 'Air hockey', fit: 1 },
     gokart: { name: 'Go-karts', fit: 1, pic: 'vehicle-kart' }, pack: { name: 'Packing food', fit: 1, w: /^Packed food/ },
-    cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'act-cook', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ }, scan: { name: 'Hospital scan' },
+    cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'logo-restaurant', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ }, scan: { name: 'Hospital scan' },
     vet: { name: 'Vet Clinic', pic: 'logo-vet-clinic', w: /^Helped .+ at the Vet Clinic/ }, recycle: { name: 'Recycling', w: /^Recycled at/ }, trash: { name: 'Sorting trash', w: /^Sorted trash/ }, compost: { name: 'Compost', w: /^Made compost/ }, engineer: { name: 'Engineering', w: /Engineering Lab at the School/ }, robots: { name: 'Robotics', w: /Robot Course at the School/ }, science: { name: 'Science lab', w: /Science Lab at the School/ }, piano: { name: 'Playing piano', pic: 'trophy-thing-piano', w: /piano at the School/ }, guitar: { name: 'Playing guitar', pic: 'trophy-thing-guitar', w: /guitar at the School/ }, drums: { name: 'Playing drums', w: /drums at the School/ }, art: { name: 'Painting', w: /Art Room at the School/ },
     lostfound: { name: 'Lost and Found', pic: 'junk-umbrella', w: /Lost and Found at the Police Station/ }, findway: { name: 'Find the Way', pic: 'logo-police', w: /find the way home at the Police Station/ },
-    teacher: { name: 'Teaching', pic: 'first-teacher', w: /Homeroom at the School/ }, crane: { name: 'Crane game', pic: 'plush-bear', w: /crane game/ }, arcade: { name: 'Arcade games', w: /^Played an arcade game/ }, four: { name: '4 in a Row', pic: 'game-four-in-a-row' }, checkers: { name: 'Checkers', pic: 'game-checkers' }, blocks: { name: 'Block Tower', pic: 'game-block-tower' }, candy: { name: 'Candy Puzzle', pic: 'puzzle-candy' }, park: { name: 'Park Puzzle', pic: 'puzzle-park' },
+    teacher: { name: 'Teaching', pic: 'first-teacher', w: /Homeroom at the School/ }, crane: { name: 'Crane game', pic: 'logo-play-center', w: /crane game/ }, arcade: { name: 'Arcade games', w: /^Played an arcade game/ }, four: { name: '4 in a Row', pic: 'game-four-in-a-row' }, checkers: { name: 'Checkers', pic: 'game-checkers' }, blocks: { name: 'Block Tower', pic: 'game-block-tower' }, candy: { name: 'Candy Puzzle', pic: 'puzzle-candy' }, park: { name: 'Park Puzzle', pic: 'puzzle-park' },
     shopping: { name: 'Shopping', pic: 'logo-department-store', p: 'the Department Store' }, hair: { name: 'Hair Salon', pic: 'logo-hair-salon', p: 'the Hair Salon' },
   };
   const RATINGS = ['Very Bad', 'Bad', 'Not Great', 'Not Bad', 'OK', 'Good', 'Very Good', 'Great', 'Excellent'];
@@ -5033,7 +5033,7 @@ function buyClothes(card) {
   const no = msg => { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); beep([[330, 0, .15], [262, .12, .2]], 'sine'); tbToast(msg); };
   if (pieces.every(p => closet().includes(p))) { no('This is already in your closet.'); return; }
   if (tbMoney() < price) { no(`You need $${price - tbMoney()} more.`); return; }
-  tbSpend(price, clColors(c).length > 1 ? `Bought ${name} in every color` : `Bought ${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name}`, { p: 'the Department Store' });
+  tbSpend(price, clColors(c).length > 1 ? `Bought ${name} in every color` : `Bought ${/[^s]s$/.test(name) ? '' : /^[AEIOU]/.test(name) ? 'an ' : 'a '}${name}`, { p: 'the Department Store' });
   pieces.forEach(p => { if (!closet().includes(p)) closet().push(p); }); tbSave(); closeBuy();
   beep([[659, 0, .1], [880, .08, .1], [1175, .16, .25]]);
   // the piece flies from the rack to your person in the toolbar (My Closet)
@@ -5117,7 +5117,7 @@ function buyItem(card) {
   if (!it.play && tbOwns(it.id)) { no('You already have this.'); return; }   // one of each thing (Mac, Dec 7, 2026)
   if (!it.play && it.kind !== 'food' && tbBagFull()) { no('Your backpack is full.'); tbOpenBag(); return; }
   if (tbMoney() < it.price) { no(`You need $${it.price - tbMoney()} more.`); return; }
-  tbSpend(it.price, `Bought ${it.at === 'restaurant' ? '' : 'a '}${it.name.toLowerCase()}`, { p: it.at === 'restaurant' ? 'the Restaurant' : it.kind === 'food' ? 'the Community Cafe' : roomId === 'playcenter' ? 'the Arcade' : 'the Department Store' });
+  tbSpend(it.price, `Bought ${it.at === 'restaurant' ? '' : /^[aeiou]/i.test(it.name) ? 'an ' : 'a '}${it.name.toLowerCase()}`, { p: it.at === 'restaurant' ? 'the Restaurant' : it.kind === 'food' ? 'the Community Cafe' : roomId === 'playcenter' ? 'the Arcade' : 'the Department Store' });
   closeBuy(); beep([[659, 0, .1], [880, .08, .1], [1175, .16, .25]]);
   // a game or puzzle stays at the Arcade, not in the backpack: Play at Arcade takes you there (Mac, Nov 29, 2026)
   if (it.play) { tbAddGame(it.id); closeShop(); tbAskPlay(it.id, true); return; }
