@@ -799,7 +799,8 @@
   /* For grown-ups: a small button in the corner and its page */
   .op-btn { border: none; cursor: pointer; border-radius: var(--br); color: #fff; font: bold 16px Verdana, Geneva, sans-serif; background: var(--shine), #4a9be0; box-shadow: var(--b3d), 0 4px 0 #3479b8; -webkit-tap-highlight-color: transparent; }
   .op-btn:hover { filter: brightness(1.05); } .op-btn:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #3479b8; } .op-btn:focus-visible { outline: 3px solid #ffe970; outline-offset: 3px; }
-  #opInfo { position: absolute; z-index: 4; right: max(16px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top)); min-height: 44px; padding: 0 18px; }
+  #opInfo { position: absolute; z-index: 4; right: max(16px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top)); min-height: 44px; padding: 0 18px; color: #4a3b5c; background: var(--shine), #ffc94d; box-shadow: var(--b3d), 0 4px 0 #d9a531; }   /* sunny yellow with plum words (Mac, Dec 29, 2026) */
+  #opInfo:active { box-shadow: var(--b3d), 0 1px 0 #d9a531; }
   #opMusic { position: absolute; z-index: 4; left: max(16px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); min-height: 44px; padding: 0 16px 0 12px; display: inline-flex; align-items: center; gap: 8px; }
   #opMusic svg { width: 22px; height: 22px; display: block; } #opMusic[aria-pressed="true"] .off { display: none; }
   @media (max-width: 600px) { html.opening #opening { padding-top: max(76px, 11vh); } }
