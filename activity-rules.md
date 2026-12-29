@@ -294,6 +294,7 @@ The piano (`school/school.html#piano`) is the model. Guitar and drums (Dec 22, 2
 ## 18. Trophies (Mac, Dec 22, 2026; a game rule)
 - **Every trophy base is the same brown**: the Hockey Champ base (front `#934917`, shaded side `#813b14`, top and rim `#b86123`). Only the color matches; each base keeps its own shape, and the trophy on top is never recolored.
 - **The Waste and Recycling Center** (Mac, Dec 28, 2026): one trophy for each job the first time you finish it (Recycling, Compost, Trash), and the big one for all three.
+- **Lost and Found** (Mac, Dec 29, 2026): one trophy, Super Finder (`lf1`), the first time you finish the job.
 - **Arcade machines** (Mac, Dec 29, 2026): one grand prize trophy (`am1`) for finishing a garden in Bloom Bot, a wave in Comet Crew and a station in Clock Hop, on any day. It pops up on the machine's menu, never in the middle of a game.
 - Every new trophy: after cutting its picture, add its line to `BASES` in `tools/trophy_bases.py` and run it with the trophy's id. Say these colors in the Gemini prompt too.
 - **Not won yet** (Mac, Dec 22, 2026): tapping a trophy shows its gray shape at the left, an arrow, and the thing you play to win it at the right, then how to win it and the Go to button.

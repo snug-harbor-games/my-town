@@ -2212,6 +2212,7 @@
   const VET = { name: 'Vet Clinic', logo: 'logo-vet-clinic', c: '#5fae7a', e: '#468a5e' };
   const SCHOOL = { name: 'School', logo: 'logo-school', c: '#2f8ca3', e: '#226b7d' };
   const WASTE = { name: 'Waste and Recycling Center', logo: 'logo-waste-center', c: '#468a5e', e: '#356b48' };
+  const POLICE = { name: 'Police Station', logo: 'logo-police', c: '#3d5278', e: '#283a5a' };
   const TROPHIES = [
     { id: 'bb1', name: 'Hoops Rookie', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 15 points in one basketball game.', did: 'You scored 15 points in one basketball game.' },
     { id: 'bb2', name: 'Hoops Star', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 30 points in one basketball game.', did: 'You scored 30 points in one basketball game.' },
@@ -2235,6 +2236,7 @@
     { id: 'wr2', name: 'Compost Star', game: 'Compost', pic: 1, thing: 'act-compost', at: WASTE, room: 'waste', how: 'Make compost at the Waste and Recycling Center.', did: 'You made compost at the Waste and Recycling Center.' },
     { id: 'wr3', name: 'Trash Star', game: 'Sorting trash', pic: 1, thing: 'act-trash', at: WASTE, room: 'waste', how: 'Sort trash at the Waste and Recycling Center.', did: 'You sorted trash at the Waste and Recycling Center.' },
     { id: 'wr4', name: 'Clean Town Hero', game: 'Waste and Recycling Center', pic: 1, thing: 'logo-waste-center', at: WASTE, room: 'waste', how: 'Recycle, make compost and sort trash.', did: 'You recycled, made compost and sorted trash.' },
+    { id: 'lf1', name: 'Super Finder', game: 'Lost and Found', pic: 1, thing: 'career-police', at: POLICE, room: 'police', how: 'Finish Lost and Found at the Police Station.', did: 'You finished Lost and Found at the Police Station.' },   // Mac's trophy, Dec 29, 2026
     { id: 'pn1', name: 'Piano Star', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play a piano song on the beat.', did: 'You played a piano song on the beat.' },   // then the piano has harder songs (school/game-parts.txt SONGS; Mac, Dec 18, 2026)
     { id: 'pn2', name: 'Master Pianist', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play all 4 piano songs on the beat.', did: 'You played all 4 piano songs on the beat.' },   // Mac, Dec 20, 2026
     { id: 'gt1', name: 'Guitar Star', game: 'Guitar', pic: 1, thing: 'trophy-thing-guitar', at: SCHOOL, room: 'schoolMusic', how: 'Play a guitar song on the beat.', did: 'You played a guitar song on the beat.' },   // Mac's trophies, Dec 22, 2026
@@ -3151,7 +3153,7 @@ const PLACES = [
   { id: 'school', name: 'School', c: '#2f8ca3', e: '#226b7d', spot: 4, x: 1440, h: 198,    // x, h: close to the ring's corner, clear of its sidewalk (Mac, Dec 18, 2026)
     // its sidewalk carries on from the end of the school's own walkway, where it meets the bus, under the bus and down to the ring's rounded corner (Mac, Dec 18, 2026)
     drive: b => `M1555,${b - 42} L1525,${b - 38} C1507,${b - 32} 1495,${b - 19} 1488,242 C1482,255 1474,268 1462,282 L1494,318 C1504,296 1514,276 1524,260 C1530,247 1536,${b - 14} 1555,${b - 30} Z` },
-  { id: 'police', name: 'Police Station', c: '#3d5278', e: '#283a5a', spot: 2, x: 512, walkY: 242, face: 1 },   // Mac, Dec 29, 2026; room police (tools/police_room.py)
+  { id: 'police', name: 'Police Station', c: '#3d5278', e: '#283a5a', spot: 2, x: 512, h: 218, walkY: 242, face: 1 },   // Mac, Dec 29, 2026; room police (tools/police_room.py)
 ].map(p => Object.assign({}, SPOTS[p.spot], p));
 
 // ---------- Rooms (the inside of each building) ----------
