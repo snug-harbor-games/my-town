@@ -1,4 +1,4 @@
-"""Tennis and Pickleball (Rec Center's tennis court, Mac Dec 24, 2026). Makes tennis/tennis.html from Table Tennis's shell (task bar, cards, frame, toolbar)
+"""Tennis and Pickleball (Rec Center's tennis court, Mac Dec 24, 2026). Makes tennis/tennis.html from Ping Pong's shell (task bar, cards, frame, toolbar)
 the first time; later runs only swap in game.js and the pictures. python3 tennis/build.py, then python3 tools/rooms_bigger.py tennis/tennis.html
 Pictures: tennis/art/ (cut by tennis/cut_art.py from Mac's pictures)."""
 import base64, os, re
@@ -19,14 +19,14 @@ CSS = """  /* pick your racket (Mac, Dec 24, 2026): the ones you bought at the D
 s = open(OUT).read() if os.path.exists(OUT) else ''
 if '// @@GAME@@' not in s:
     s = open('table-tennis/table-tennis.html').read()
-    rep = [('<title>Table Tennis</title>', '<title>Tennis</title>'), ('<h2>Table Tennis</h2>', '<h2 class="game-name">Tennis</h2>'),
-           ('<div class="ad-career">Table Tennis</div>', '<div class="ad-career game-name">Tennis</div>'), ('aria-label="Table Tennis"', 'aria-label="Tennis"'),
+    rep = [('<title>Ping Pong</title>', '<title>Tennis</title>'), ('<h2>Ping Pong</h2>', '<h2 class="game-name">Tennis</h2>'),
+           ('<div class="ad-career">Ping Pong</div>', '<div class="ad-career game-name">Tennis</div>'), ('aria-label="Ping Pong"', 'aria-label="Tennis"'),
            ("['tableTennis']", "['tennis']"), ('"tableTennis"', '"tennis"'),
-           ('id="hiTitle">Play table tennis!</h3>', 'id="hiTitle">Play tennis!</h3>'),
+           ('id="hiTitle">Play ping pong!</h3>', 'id="hiTitle">Play tennis!</h3>'),
            ('<p class="ad-text">Move your red paddle in front of the ball to hit it back over the net. First to 5 points wins!</p>',
             '<p class="ad-text" id="hiText"></p>\n          <p class="gear-say" id="gearSay" hidden></p>\n          <div class="gear" id="gear" hidden></div>'),
            ("$('hiPic').src = ART.paddleRed;\n", ''), ('Setting up the table...', 'Setting up the court...'),
-           ('/* ---------- Table Tennis ---------- */\n  /* table tennis (Mac, Dec 6, 2026) */', '/* ---------- Tennis and Pickleball (Mac, Dec 24, 2026) ---------- */\n' + CSS)]
+           ('/* ---------- Ping Pong ---------- */\n  /* ping pong (Mac, Dec 6, 2026) */', '/* ---------- Tennis and Pickleball (Mac, Dec 24, 2026) ---------- */\n' + CSS)]
     for a, b in rep:
         if a not in s: print('not found:', a[:60])
         s = s.replace(a, b)

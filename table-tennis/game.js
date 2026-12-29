@@ -1,4 +1,4 @@
-// ---------- Table Tennis (Mac, Dec 6, 2026) ----------
+// ---------- Ping Pong (Mac, Dec 6, 2026) ----------
 // The ping-pong table in the Rec Center's lobby opens this. Mac's table seen from your end, the room behind it blurred.
 // The computer is a blue paddle floating over the far end; it serves and hits the ball back to you. You move your red paddle
 // (mouse, track pad, finger, or the arrow keys) into the ball's way to hit it back. The ball gets bigger as it comes to you
