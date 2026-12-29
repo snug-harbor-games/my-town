@@ -19,3 +19,5 @@ for name, src, keep, loud in SOUNDS:
     o = wave.open(f'sounds/{name}.wav', 'w'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(R)
     o.writeframes(array.array('h', [int(x * g * 32767) for x in a]).tobytes()); o.close()
     print(name, round(len(a) / R, 2), 's', os.path.getsize(f'sounds/{name}.wav') // 1024, 'KB  peak', round(max(map(abs, a)) * g, 2))
+# the title screen's song (index.html, opening screen only): one small file
+subprocess.run(['afconvert', '-f', 'm4af', '-d', 'aac', '-b', '80000', '-c', '1', SRC + 'hitslab-kids-children-baby-music-362450.mp3', 'sounds/title-music.m4a'], check=True)

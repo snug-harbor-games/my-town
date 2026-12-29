@@ -106,6 +106,7 @@ New rules go under the heading they belong to. Section numbers never change, bec
 - The sounds are in `sounds/`, made by `tools/make_sounds.py` (cuts the silence, evens out how loud they are). Add a new one there and to `SND` in tools/toolbar.html, then `beep(0, 'name')`.
 - By themselves (toolbar): click on main buttons with words (Play, Next, OK, Buy); cash when money comes in or goes out; tada for a trophy.
 - By name: good (a step done, a right answer), bad (a wrong answer), whoosh and pop (into the backpack; pop also for a piece that lands), tada (you win a game), hit (tennis, pickleball), bounce (basketball).
+- **Music only on the opening screen** (Mac, Dec 28, 2026): never in the town, rooms or games. It fades out when Play is tapped, gets softer while Read to me talks, and its Music button (top left) turns it on or off.
 - Every sound goes through the toolbar, so Sounds on / Sounds off in Settings works for all of them.
 
 ## 8. Glows in the room
