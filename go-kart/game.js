@@ -366,7 +366,7 @@ function finish() {   // over the finish line: the ride slows to a stop, then th
   setTimeout(() => window.tbTrophy && tbTrophy(['gk1', SAVE.get('best', 99) < 20 && 'gk2'].filter(Boolean)), 2600);   // trophies: a lap (Mac, Dec 6, 2026), a lap in under 20 seconds (Mac, Dec 22, 2026; it was 5 laps)
   setTimeout(() => {
     card($('allDone'), ride, newBest && !first ? 'New best time!' : 'You did a lap!', '',
-      `<button class="ok" id="adAgain">Drive again</button><button class="ok ad-town" id="adTown"><img class="bl-logo" src="../items/logo-play-center.webp" alt="">Back to Arcade</button>`);
+      `<button class="ok" id="adAgain">Drive again</button><button class="ok ad-town" id="adTown"><img class="bl-logo" src="../items/logo-play-center.webp?v=2" alt="">Back to Arcade</button>`);
     $('allDone').querySelector('.ad-text').innerHTML = `<b class="lap-time">${say(time)}</b>${first ? 'Drive again to beat your time!' : newBest ? 'Your old best was ' + say(old) + '.' : 'Your best is ' + say(old) + '.'}`;
     if (newBest && !first && window.tbSparkle) tbSparkle($('allDone').querySelector('.ad-title'), 22);
     $('adAgain').onclick = () => { closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); owned().length > 1 ? showPick() : choose(ride); };

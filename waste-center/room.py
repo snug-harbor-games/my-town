@@ -27,7 +27,6 @@ if len(sys.argv) > 1:
     r.convert('RGB').crop((0, 560, 1700, 1116)).save(sys.argv[1]); sys.exit()
 def url(im, fmt, **kw): b = io.BytesIO(); im.save(b, fmt, **kw); return f'data:image/{fmt.lower()};base64,' + base64.b64encode(b.getvalue()).decode()
 logo = Image.open('waste-center/art/logo.png')
-logo.save('items/logo-waste-center.webp', quality=90)
 block = '\n'.join(['// WASTE_ROOM start (made by waste-center/room.py)', f"const WASTE_ROOM = '{url(room, 'JPEG', quality=88, optimize=True, progressive=True)}';", f"const WASTE_LOGO = '{url(logo, 'WEBP', quality=90)}';",
   'const WASTE_GLOW = ' + json.dumps({k: {'box': b, 'shape': url(g, 'WEBP', lossless=True)} for k, (b, g) in G.items()}) + ';', '// WASTE_ROOM end'])
 s = open('index.html').read()

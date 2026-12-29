@@ -59,7 +59,7 @@ if '// @@GAME@@' not in s:
     i = s.index('// @@GAME@@\n'); j = s.index('// ---------- the frame:')
     s = s[:i] + '// @@GAME@@\n' + game + '\n' + s[j:]
     i = s.index("$('bldgLogo').innerHTML"); j = s.index('hideLoading();\n</script>', i)
-    s = s[:i] + "$('bldgLogo').innerHTML = `<img src=\"../items/logo-play-center.webp\" alt=\"\">`;\n\n// ---------- go ----------\nplaceBack();\nboot();\n" + s[j:]
+    s = s[:i] + "$('bldgLogo').innerHTML = `<img src=\"../items/logo-play-center.webp?v=2\" alt=\"\">`;\n\n// ---------- go ----------\nplaceBack();\nboot();\n" + s[j:]
     os.makedirs('go-kart/old versions', exist_ok=True)
 else:
     s = re.sub(r'// @@GAME@@\n.*?(?=// ---------- the frame:)', lambda m: '// @@GAME@@\n' + game + '\n', s, flags=re.S)

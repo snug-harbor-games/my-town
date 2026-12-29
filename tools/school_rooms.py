@@ -70,7 +70,7 @@ sc = 240 * K * .86 / 163; cx, cy = 1293, 290.5
 face = h.transform((240 * K, 240 * K), Image.AFFINE, (s * 143 / 163 / sc, 0, (cx - 120 * K * 143 / 163 / sc) * s, -.095 * s / sc, s / sc, (cy - 120 * K / sc + .095 * 120 * K / sc) * s), Image.BICUBIC).convert('RGBA')
 disc = Image.new('L', face.size, 0); ImageDraw.Draw(disc).ellipse([240 * K * .085] * 2 + [240 * K * .915] * 2, fill=255)
 logo = Image.new('RGBA', face.size, (71, 170, 187, 0)); ring = Image.new('L', face.size, 0); ImageDraw.Draw(ring).ellipse([8, 8, face.width - 9, face.height - 9], fill=255)
-logo.putalpha(ring); logo.paste(face, (0, 0), disc); logo = logo.resize((240, 240), Image.LANCZOS)
+logo.putalpha(ring); logo.paste(face, (0, 0), disc); logo = Image.open('items/logo-school.webp').convert('RGBA')   # Mac's new logo (Dec 28, 2026, tools/building_logos.py)
 if len(sys.argv) > 1:
     out = Image.new('RGB', (2000, 2232), 'white')
     for i, k in enumerate(('HALL', 'SCIENCE', 'MUSIC', 'ART')):
@@ -83,7 +83,6 @@ if len(sys.argv) > 1:
     out.paste(logo, (20, 1560), logo); out.crop((0, 0, 2000, 1820)).save(sys.argv[1]); sys.exit()
 def url(im, fmt, **kw): b = io.BytesIO(); im.save(b, fmt, **kw); return f'data:image/{fmt.lower()};base64,' + base64.b64encode(b.getvalue()).decode()
 NEW = os.environ.get('NEW', '').split(',')
-if 'LOGO' in NEW: logo.save('school-art/logo.png'); logo.save('items/logo-school.webp', quality=92)
 # the robot course's close-up (Mac, Dec 22, 2026): the course and the floor, the same shape as the lab's picture; the whole picture stays in school-art/engineering/
 def robots(): im = Image.open('school-art/engineering/robot-course.jpg').convert('RGB'); return im.crop((0, 880, 1965, 880 + 994)).resize((3740, 1892), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.8, percent=80, threshold=2))
 # the pictures the game shows: straight from Mac's originals at 3740 wide, never shrunk first (Mac, Dec 18, 2026: sharper)

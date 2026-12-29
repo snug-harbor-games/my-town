@@ -37,4 +37,4 @@ bb = v.convert('L').point(lambda z: 255 if z < 215 else 0).getbbox(); v = v.crop
 m = v.convert('L').point(lambda z: 255 if z > 225 else 0); pad = m.copy()
 for c in ((0, 0), (v.width - 1, 0), (v.width - 1, v.height - 1), (0, v.height - 1)):
     if pad.getpixel(c) == 255: ImageDraw.floodfill(pad, c, 100)
-a = pad.point(lambda z: 0 if z == 100 else 255).filter(ImageFilter.GaussianBlur(1.6)).point(lambda z: max(0, min(255, (z - 130) * 3))); v.putalpha(a); v = v.crop(a.getbbox()); v.thumbnail((240, 240), L); v.save('items/logo-vet-clinic.webp', quality=92, method=6)
+a = pad.point(lambda z: 0 if z == 100 else 255).filter(ImageFilter.GaussianBlur(1.6)).point(lambda z: max(0, min(255, (z - 130) * 3))); v.putalpha(a); v = v.crop(a.getbbox()); v.thumbnail((240, 240), L)   # (not saved: the logo is made by tools/building_logos.py now)

@@ -34,7 +34,7 @@ Image.open('soccer/art/field-goal2.jpg').crop((830, 495, 1180, 660)).save('socce
 b.save('soccer/art/ball.webp', quality=92); n.save('soccer/art/net.webp', lossless=True)
 import importlib.util   # the Rec Center logo, the same one the town uses (tools/rec_rooms.py)
 src = open('tools/rec_rooms.py').read(); src = src[:src.index('pics = {')]
-ns = {}; exec(src, ns); ns['logo']().resize((120, 120), Image.LANCZOS).save('items/logo-rec-center.webp', quality=92)
+ns = {}; exec(src, ns)   # the logo itself is made by tools/building_logos.py
 if len(sys.argv) > 1:
     sheet = Image.new('RGB', (900, 330), (60, 140, 60)); sheet.paste(b, (10, 10), b)
     big = n.resize((n.width * 2, n.height * 2)); sheet.paste(big, (330, 10), big)

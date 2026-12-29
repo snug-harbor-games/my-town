@@ -36,4 +36,4 @@ g = rec.crop((864, 318, 1136, 590)).convert('RGBA'); gm = Image.new('L', (1088, 
 
 s = Image.open('images/waste-recycling-source.webp').convert('RGB').crop((1000, 361, 1188, 549)); w = 480
 s = crisp(s, w / 188, 4).resize((w, w)); lm = Image.new('L', (w * 2, w * 2), 0); ImageDraw.Draw(lm).ellipse((14, 14, w * 2 - 20, w * 2 - 20), fill=255)
-s.putalpha(lm.resize((w, w), Image.LANCZOS)); s.resize((240, 240), Image.LANCZOS).save(A + 'logo.png'); print('done')
+s.putalpha(lm.resize((w, w), Image.LANCZOS)); print('done')   # logo.png is made by tools/building_logos.py now

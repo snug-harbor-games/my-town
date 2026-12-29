@@ -43,7 +43,7 @@ for k, (room, pts, front) in SHAPES.items():
     size, off = (box[2] + 32, box[3] + 32), (x0 - 16, y0 - 16); g = glow(poly(size, off, pts))
     for f in front: g.putalpha(ImageChops.multiply(g.getchannel('A'), ImageChops.invert(poly(size, off, f).filter(ImageFilter.MaxFilter(3)))))   # the glow goes behind what stands in front
     out[k] = {'box': box, 'img': url(g, lossless=True)}; prev[k] = (room, g, off)
-L = logo()
+L = Image.open('items/logo-restaurant.webp').convert('RGBA')   # Mac's new logo (Dec 28, 2026, tools/building_logos.py)
 if len(sys.argv) > 1:
     sh = Image.new('RGB', (2000, 3348), 'white')
     for i, room in enumerate((REST, CAFE, KITCHEN)):
