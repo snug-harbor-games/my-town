@@ -1082,7 +1082,6 @@
   window.tbEarn = (amount, words, place) => {   // place (optional): { p: 'the Vet Clinic', u: 'animals' } groups lines in a row from the same place
     data.money += amount; data.ledger.push(Object.assign({ w: words, a: amount }, place || {})); tbSave(); actByMoney(words, place); hlNow = true; renderMoney(); bump();
     if (window.tbCareerOutfits) tbCareerOutfits();   // finishing a career's job puts its outfit in your closet (Mac, Dec 17, 2026)
-    if (data.firstJob && CAREERS.some(helped)) { delete data.firstJob; tbSave(); document.documentElement.classList.remove('first-job'); }   // the first job is done: the town opens up
     if (data.careerTut && data.careerTut !== 'done') ftNow.job = true;   // paid: the first career's tutorial can show right over the thanks card
     tbSparkle($('tbCard'), 16); beep([[784, 0, .1], [988, .08, .1], [1319, .16, .25]], 'cash');
   };
@@ -1294,10 +1293,12 @@
   }
   // The first job (Mac, Dec 28, 2026; activity-rules.md 14): the one picked at the end of the opening tutorial (data.firstJob, 'hospital' or 'vet'). Until it is
   // finished there is no Back to town, and My Closet and the trophies' Go to wait, so the player always finishes one job first.
-  if (data.firstJob && CAREERS.some(helped)) { delete data.firstJob; tbSave(); }
+  // Then the only way on is My Closet (closetDue), so everyone learns where it is; opening it opens up the town (Mac, Dec 28, 2026).
+  const closetDue = () => !!data.firstJob && CAREERS.some(helped);
+  if (closetDue() && /dress-up\/dress-up/.test(location.pathname) && !/[?&]mode=/.test(location.search)) { delete data.firstJob; tbSave(); }
   document.documentElement.classList.toggle('first-job', !!data.firstJob);
   if (data.firstJob && ROOT && !(data.firstJob === 'vet' && /vet-clinic/.test(location.pathname)) && !/[?&]mode=tutorial\b/.test(location.search)) location.replace(ROOT + 'index.html#' + data.firstJob);
-  const jobFirst = () => { if (!data.firstJob) return false; beep([[330, 0, .15], [262, .12, .2]], 'sine'); tbToast('Finish your first job, then you can go there!'); return true; };
+  const jobFirst = () => { if (!data.firstJob) return false; beep([[330, 0, .15], [262, .12, .2]], 'sine'); tbToast(closetDue() ? 'Go to My Closet first!' : 'Finish your first job, then you can go there!'); return true; };
   const CHECK_ON = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="25" r="20" fill="#468a5e"/><circle cx="23" cy="22" r="20" fill="#5fae7a"/><path d="M13 22 L20 29 L33 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
@@ -1617,7 +1618,7 @@
   function ftCloset(open, pic, big, to, words, last, then) {
     $('tbFtRoom').innerHTML = `<img class="ft-bg" src="${ROOT}items/first-closet${open ? '-open' : ''}.webp" alt=""><img class="ft-thing" src="${pic}" alt="">` + (open ? `<img class="ft-bg ft-shut" src="${ROOT}items/first-closet.webp" alt="">` : '');
     const im = $('tbFtRoom').querySelector('.ft-thing'), put = p => Object.assign(im.style, { left: p[0] + '%', top: p[1] + '%', height: p[2] + '%' });
-    $('tbFtWords').textContent = words; ftBtn($('tbFtOk'), last, then); $('tbFirst').classList.add('open'); $('tbFirst').setAttribute('aria-hidden', 'false'); ftLight($('tbMe'));
+    $('tbFtWords').textContent = words; $('tbFtOk').style.display = ''; ftBtn($('tbFtOk'), last, then); $('tbFirst').classList.add('open'); $('tbFirst').setAttribute('aria-hidden', 'false'); ftLight($('tbMe'));
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { put(to); return; }
     if (open) {   // an outfit goes into the wardrobe once, then the wardrobe closes and stays closed (Mac, Dec 28, 2026)
       im.style.transition = 'none'; put(big); void im.offsetWidth; im.style.transition = '';
@@ -1637,10 +1638,10 @@
     closePanels(); document.documentElement.classList.add('tb-first');
     ftTap = $(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn'); ftLight(ftTap, true);
   }
-  function ftOutfit() {   // the last card: the outfit goes into the closet; OK closes it, or the lit My Closet button goes right there
+  function ftOutfit() {   // the last card: the outfit goes into the closet. After the first job there is no OK: the hand taps the lit My Closet button, the only way on
     const u = UNIFORMS[CAREERS.find(c => c.id === data.careerTut).room]; ftClear(); openJobs(false);
     ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1233`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, true, () => ftDone('job'));
-    ftTap = $('tbMe');
+    ftTap = $('tbMe'); if (closetDue()) { $('tbFtOk').style.display = 'none'; ftLater(() => ftLight($('tbMe'), true), 3200); }
   }
   $('tbMe').addEventListener('click', () => { if (ftKind === 'job' && ftTap === $('tbMe')) ftDone('job'); }, true);
   function ftJobs() {   // Careers is open: the check pops onto the career you finished
@@ -1683,11 +1684,11 @@
     if (ftKind) return;
     const hlDue = !data.healthOn && !hlIntroDue && data.health.acts.length >= 3;   // 3 activities before any food: the health button's first time (Mac, Dec 28, 2026)
     const due = k => { const v = data[k === 'job' ? 'careerTut' : 'troTut']; return v && v !== 'done'; };
-    const kind = due('tro') ? 'tro' : due('job') ? 'job' : hlDue ? 'health' : null; if (!kind) return;   // a first trophy or career goes before health
+    const kind = due('tro') ? 'tro' : due('job') ? 'job' : closetDue() ? 'closet' : hlDue ? 'health' : null; if (!kind) return;   // a first trophy or career goes before health
     const up = [...document.querySelectorAll('[aria-hidden="false"]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > innerWidth * .4 && r.height > innerHeight * .4 && getComputedStyle(e).pointerEvents !== 'none'; });
     const mine = up.some(e => /^tb/.test(e.id)), ok = !document.hidden && !ftDown && hlStep < 0 && !document.documentElement.classList.contains('tutoring') && !mine && ftSeen($('tbMe')) && (kind === 'health' || ftSeen($(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn')))
-      && ((kind === 'health' ? hlNow : ftNow[kind]) || (!ROOT && !up.length));   // just earned: over the thanks card or the end card; later: only in the town, with nothing open
-    ftQuiet = ok ? ftQuiet + 1 : 0; if (ftQuiet >= 4) { ftQuiet = 0; if (kind === 'health') { data.healthOn = true; tbSave(); healthIntro(); } else ftStart(kind); }
+      && ((kind === 'health' ? hlNow : ftNow[kind]) || closetDue() || (!ROOT && !up.length));   // just earned: over the thanks card or the end card; later: only in the town, with nothing open
+    ftQuiet = ok ? ftQuiet + 1 : 0; if (ftQuiet >= 4) { ftQuiet = 0; if (kind === 'health') { data.healthOn = true; tbSave(); healthIntro(); } else if (kind === 'closet') { ftKind = 'job'; document.documentElement.classList.add('tb-first'); ftTap = $('tbMe'); ftLight(ftTap, true); } else ftStart(kind); }
   }, 350);
 
   // ---- Back to town lives at the far left of the toolbar (Mac, Dec 3, 2026). Games call tbTakeBack(button); it also finds it by itself ----
@@ -1776,7 +1777,7 @@
     rd.readAsText(f);
   };
 
-  $('tbMe').onclick = () => { if (jobFirst()) return; beep([[659, 0, .12], [988, .08, .2]]); if (window.tbOnMe && tbOnMe()) return;
+  $('tbMe').onclick = () => { if (!closetDue() && jobFirst()) return; beep([[659, 0, .12], [988, .08, .2]]); if (window.tbOnMe && tbOnMe()) return;
     // the doll opens Dress Up from anywhere; All Done brings you back to this screen (the Boutique's wardrobe does not)
     location.href = ROOT + 'dress-up/dress-up.html?back=' + encodeURIComponent(location.href); };
 
