@@ -30,4 +30,5 @@ for f, key, n in [('vet-clinic/vet-clinic.html', 'vetLogo', 'vet-clinic'), ('com
                   ('waste-center/waste-center.html', 'logo', 'waste-center'), ('restaurant/restaurant.html', 'logo', 'restaurant')]:
     s = open(f).read(); s, k = re.subn(rf"""(\b{key}["']?\s*:\s*["']){D}""", lambda m: m.group(1) + url(L[n]), s); assert k == 1, (f, k); open(f, 'w').write(s)
 s = open('go-kart/go-kart.html').read(); print('go-kart', s.count(old_dept)); open('go-kart/go-kart.html', 'w').write(s.replace(old_dept, url(L['department-store'])))
+s = open('dress-up/dress-up.html').read(); s, k = re.subn(rf'(class="bldg-logo"><img src="){D}', lambda m: m.group(1) + url(L['hair-salon']), s); assert k == 1, ('dress-up', k); open('dress-up/dress-up.html', 'w').write(s)
 print('logos', len(L))
