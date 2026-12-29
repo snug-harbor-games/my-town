@@ -150,42 +150,9 @@ HALL = {
     'rad': glow_of('images/hospital-hallway.jpg', [(692, 359), (917, 359), (917, 777), (692, 777)]),
     'exam': glow_of('images/hospital-hallway.jpg', [(1609, 345), (1829, 303), (1825, 972), (1609, 865)]),
 }
-# the sink's glow comes from the sink's own picture: every gray-blue pixel of the basin and cabinet joined to the middle,
-# with holes filled and the edge smoothed, so there are no specks (color tracing of only the steel left gaps; Mac, Dec 5, 2026)
-def sink_glow(path, box, seed, hidden=None, front=None, outline=None):
-    im = Image.open(path).convert('RGB'); x0, y0, x1, y1 = box; c = im.crop(box)
-    if outline:   # traced by hand along the sink's real edges (Mac, Dec 7, 2026: the color tracing went past the left side and onto the baseboard)
-        m = Image.new('L', c.size, 0); ImageDraw.Draw(m).polygon([(x - x0, y - y0) for x, y in outline], fill=255)
-        m = m.filter(ImageFilter.GaussianBlur(2)).point(lambda v: 255 if v > 127 else 0)
-        g = ring(m, 16)
-        if front:
-            src = im.crop((x0 - 16, y0 - 16, x1 + 16, y1 + 16)); f = Image.frombytes('L', src.size, bytes(255 if front(p) else 0 for p in src.getdata()))
-            f = f.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1))
-            g.putalpha(ImageChops.multiply(g.getchannel('A'), ImageChops.invert(f)))
-        return {'box': [x0, y0, x1 - x0, y1 - y0], 'glow': b64(g, lossless=True)}
-    grayblue = lambda p: max(p) - min(p) < 45 and p[2] >= p[0] and sum(p) < 690
-    m = Image.frombytes('L', c.size, bytes(255 if grayblue(p) else 0 for p in c.getdata()))
-    area = Image.new('L', c.size, 0); ImageDraw.Draw(area).polygon([(x - x0, y - y0) for x, y in SINK_AREA], fill=255)
-    m = ImageChops.multiply(m, area)   # only where the sink can be (not the bed rail, faucets or trash can next to it)
-    m = m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))   # drop specks
-    ImageDraw.floodfill(m, (seed[0] - x0, seed[1] - y0), 128); m = m.point(lambda v: 255 if v == 128 else 0)   # only the sink
-    if hidden:   # the part of the sink behind the patient's blanket: the glow follows the sink's real edge there (Mac, Dec 7, 2026)
-        ImageDraw.Draw(m).polygon([(x - x0, y - y0) for x, y in hidden], fill=255)
-    m = m.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15))   # close gaps
-    pad = Image.new('L', (m.width + 2, m.height + 2), 0); pad.paste(m, (1, 1)); ImageDraw.floodfill(pad, (0, 0), 128)
-    m = pad.crop((1, 1, m.width + 1, m.height + 1)).point(lambda v: 0 if v == 128 else 255)   # fill holes
-    m = m.filter(ImageFilter.GaussianBlur(3)).point(lambda v: 255 if v > 127 else 0)   # smooth edge
-    g = ring(m, 16)
-    if front:   # glows go behind things in front (Mac, Dec 7, 2026): no glow where the blanket covers the sink
-        src = im.crop((x0 - 16, y0 - 16, x1 + 16, y1 + 16)); f = Image.frombytes('L', src.size, bytes(255 if front(p) else 0 for p in src.getdata()))
-        f = f.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1))
-        g.putalpha(ImageChops.multiply(g.getchannel('A'), ImageChops.invert(f)))
-    return {'box': [x0, y0, x1 - x0, y1 - y0], 'glow': b64(g, lossless=True)}
-SINK_AREA = [(1028, 607), (1285, 607), (1326, 646), (1313, 713), (1299, 713), (1287, 858), (1023, 858), (1029, 713), (993, 713), (985, 646)]
-SINK = [sink_glow('images/hospital-or.jpg', (980, 600, 1335, 862), (1150, 680),
-                  outline=[(1032, 609), (1278, 609), (1300, 620), (1316, 640), (1321, 660), (1314, 690), (1309, 706), (1294, 712), (1294, 852),
-                           (1029, 852), (1029, 712), (998, 708), (993, 690), (993, 660), (1002, 640), (1022, 620)],   # basin and cabinet only
-                  front=lambda p: p[1] > p[0] + 40 and p[2] > p[0] + 40)]   # the patient's teal blanket
+# the sink's glow (Mac, Dec 29, 2026: "fix the sink tracing"): tools/sink_glow.py traces the basin and the narrower base right on their
+# edges, hidden behind the blanket, the bed, the faucet and the pipe
+from sink_glow import SINK
 RADG = json.load(open('hospital-art/rad-glows.json'))   # made by tools/rad_glows.py: traced to the machines' real edges, plus the door (Mac, Dec 17, 2026)
 MRI, CT, RAD_DOOR = RADG['MRI'], RADG['CT'], RADG['DOOR']
 for k, g in [('or', HALL['or']), ('rad', HALL['rad']), ('exam', HALL['exam']), ('sink', SINK[0]), ('mri', MRI), ('ct', CT)]: print(k, g['box'])
