@@ -10,7 +10,7 @@ SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
      (240, 836), (238, 926), (200, 950), (150, 980), (97, 1012), (0, 1013)]]),   # bottom kept on the base so the glow follows the floor line (Mac, Nov 29, 2026)
   # the blue and yellow arcade machines, where the crane machine and the next machine don't cover them (Mac, Dec 18, 2026)
   'blue': ((236, 469, 157, 458), [[(200, 486), (237, 476.5), (260, 469.5), (267, 470), (270, 475.5), (340, 482), (362, 477.5), (369, 479), (369.5, 520), (367, 525), (330, 555), (329, 558), (350, 673), (353, 677), (390, 693), (392, 698), (391.5, 724), (389, 729), (373, 740), (370, 746), (370, 866), (365, 868), (278, 921), (271, 926.5), (237, 925), (200, 925)]]),   # retraced along its real edges; its left side goes on behind the crane machine (Mac, Dec 29, 2026)
-  'yellow': ((329, 480, 153, 377), [[(370.0, 480.0), (380.6, 480.0), (383.6, 484.4), (444.0, 489.6), (458.0, 486.4), (464.0, 489.6), (464.0, 526.4), (430.6, 551.6), (432.0, 566.0), (447.0, 648.0), (480.0, 665.0), (481.6, 668.0), (481.6, 695.0), (464.4, 708.0), (464.0, 809.0), (386.0, 856.6), (370.4, 856.6), (370.4, 746.0), (372.4, 743.0), (389.0, 732.0), (391.6, 728.0), (391.6, 694.0), (389.0, 691.0), (353.0, 676.0), (350.4, 672.0), (329.6, 558.0), (331.0, 555.0), (367.0, 528.0), (369.6, 522.4)]]),   # retraced along its own orange and yellow edges; the red strip on its left is the blue machine's (Mac, Dec 29, 2026)
+  'yellow': ((323, 476, 160, 392), [[(370.0, 480.0), (380.6, 480.0), (383.6, 484.4), (444.0, 489.6), (458.0, 486.4), (464.0, 489.6), (464.0, 526.4), (430.6, 551.6), (432.0, 566.0), (447.0, 648.0), (480.0, 665.0), (481.6, 668.0), (481.6, 695.0), (464.4, 708.0), (464.0, 809.0), (386.0, 856.6), (370.4, 856.6), (370.4, 746.0), (372.4, 743.0), (389.0, 732.0), (391.6, 728.0), (391.6, 694.0), (389.0, 691.0), (353.0, 676.0), (350.4, 672.0), (329.6, 558.0), (331.0, 555.0), (367.0, 528.0), (369.6, 522.4)]]),   # retraced along its own orange and yellow edges; the red strip on its left is the blue machine's (Mac, Dec 29, 2026)
   # the red arcade machine, where the teal machine doesn't cover it (Dec 29, 2026)
   'red': ((510, 494, 106, 264), [[(539, 495), (548, 494.5), (549.5, 497), (590, 500.5), (597, 498), (602, 499), (602, 524), (581, 542), (580, 547), (591, 605), (594, 611), (613, 622), (615.5, 627), (615, 642), (612, 647), (602, 653), (602, 728), (597, 731), (551, 758), (540, 757.5), (540, 674), (552, 667), (555, 662), (555, 647), (552, 642), (528, 630), (525, 625), (511, 552), (512, 547), (537, 527), (540, 522)]]),   # retraced along its real edges (Mac, Dec 29, 2026)
   'games': ((1080, 596, 545, 248), [   # the table, its chairs and the games bookcase as one area: one glow (Mac, Nov 29, 2026)
@@ -77,12 +77,28 @@ def glow_tight(box, pts, K=4, gap=.5, wide=6.5):
         return m.resize((w + 32, h + 32), Image.LANCZOS)
     inner = grown(gap); ring = ImageChops.subtract(grown(wide), inner).filter(ImageFilter.GaussianBlur(.8)).point(lambda v: round(v * .82))
     im = Image.new('RGBA', inner.size, (255, 246, 176, 0)); im.putalpha(ImageChops.lighter(ring, inner.point(lambda v: round(v * 63 / 255)))); return im
+def exact_mask(box, K=4):   # the yellow machine from the picture's own pixels, its red trim included, K times bigger (Mac, Dec 29, 2026: "trace the outside of the machine exactly")
+    x, y, w, h = box; size = (w + 32, h + 32); at = (x - 16, y - 16)
+    im = Image.open('images/play-center-room.jpg').convert('RGB').crop((*at, at[0] + size[0], at[1] + size[1])).resize((size[0] * K, size[1] * K), Image.BICUBIC)
+    r, g, b = im.split(); warm = ImageChops.subtract(r, b).point(lambda v: 255 if v > 28 else 0)
+    near = Image.new('L', im.size, 0); d = ImageDraw.Draw(near); q = [((px - at[0]) * K, (py - at[1]) * K) for px, py in SHAPES['yellow'][1][0]]   # only close to the machine
+    d.polygon(q, fill=255); d.line(q + q[:1], fill=255, width=16 * K, joint='curve'); inside = Image.new('L', im.size, 0); ImageDraw.Draw(inside).polygon(q, fill=255); inside = inside.filter(ImageFilter.MinFilter(4 * K + 1))
+    m = ImageChops.lighter(ImageChops.multiply(warm, near), inside)
+    ImageDraw.Draw(m).rectangle((0, (857 - at[1]) * K, im.width, im.height), fill=0)   # the bottom is flat: the red trim's tip under it belongs to the blue machine
+    c = m.copy(); ImageDraw.floodfill(c, (int(60 * K), int(200 * K)), 128); m = c.point(lambda v: 255 if v == 128 else 0)   # one piece, no loose specks
+    c = m.copy(); ImageDraw.floodfill(c, (0, 0), 128); m = c.point(lambda v: 0 if v == 128 else 255)   # no holes
+    return m.filter(ImageFilter.MedianFilter(9)).filter(ImageFilter.GaussianBlur(1.5 * K)).point(lambda v: 255 if v > 127 else 0)   # smooth lines, same edge
+def glow_exact(box, K=4, wide=4.5):
+    m = exact_mask(box); size = (box[2] + 32, box[3] + 32); far = m
+    for _ in range(round(wide * K / 2)): far = far.filter(ImageFilter.MaxFilter(5)) if _ % 2 else far.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(2)).point(lambda v: 255 if v > 60 else 0)   # grown evenly, round corners
+    small = lambda i: i.resize(size, Image.LANCZOS); inner = small(m); ring = small(ImageChops.subtract(far, m.filter(ImageFilter.MinFilter(2 * K - 1)))).filter(ImageFilter.GaussianBlur(.4)).point(lambda v: round(v * .86))
+    im = Image.new('RGBA', size, (255, 246, 176, 0)); im.putalpha(ImageChops.lighter(ring, inner.point(lambda v: round(v * 63 / 255)))); return im
 def behind(im, box, poly):   # cut the thing in front out of a finished glow
     x, y = box[:2]; a = im.getchannel('A'); ImageDraw.Draw(a).polygon([(px - x + 16, py - y + 16) for px, py in poly], fill=0); im.putalpha(a); return im
 def url(im):
     b = io.BytesIO(); im.save(b, 'WEBP', lossless=True); return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
 
-pics = {k: glow_tight(b, p) if k in TIGHT else glow(mask(b, p)) for k, (b, p) in SHAPES.items()}
+pics = {k: glow_exact(b) if k == 'yellow' else glow_tight(b, p) if k in TIGHT else glow(mask(b, p)) for k, (b, p) in SHAPES.items()}
 for k, poly in OCCLUDE.items(): behind(pics[k], SHAPES[k][0], poly)
 if len(sys.argv) > 1:   # preview: both glows (made strong) over the room
     room = Image.open('images/play-center-room.jpg').convert('RGBA')
