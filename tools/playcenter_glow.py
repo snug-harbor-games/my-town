@@ -66,30 +66,25 @@ def glow(m):
     ring = ImageChops.subtract(outer, inner).filter(ImageFilter.GaussianBlur(1.3)).point(lambda v: round(v * .82))
     a = ImageChops.lighter(ring, inner.point(lambda v: 63 if v > 128 else 0))
     im = Image.new('RGBA', m.size, (255, 246, 176, 0)); im.putalpha(a); return im
-TIGHT = {'blue', 'yellow', 'red'}   # the line sits right on the machine's edge, with no gap (Mac, Dec 29, 2026)
-def glow_tight(box, pts, K=4, gap=.5, wide=6.5):
-    x, y, w, h = box; size = ((w + 32) * K, (h + 32) * K)
-    def grown(r):   # the shape made r px bigger all around, with round corners
-        m = Image.new('L', size, 0); g = ImageDraw.Draw(m); R = r * K
-        for poly in pts:
-            q = [((px - x + 16) * K, (py - y + 16) * K) for px, py in poly]; g.polygon(q, fill=255); g.line(q + q[:1], fill=255, width=round(2 * R))
-            for a, b in q: g.ellipse((a - R, b - R, a + R, b + R), fill=255)
-        return m.resize((w + 32, h + 32), Image.LANCZOS)
-    inner = grown(gap); ring = ImageChops.subtract(grown(wide), inner).filter(ImageFilter.GaussianBlur(.8)).point(lambda v: round(v * .82))
-    im = Image.new('RGBA', inner.size, (255, 246, 176, 0)); im.putalpha(ImageChops.lighter(ring, inner.point(lambda v: round(v * 63 / 255)))); return im
-def exact_mask(box, K=4):   # the yellow machine from the picture's own pixels, its red trim included, K times bigger (Mac, Dec 29, 2026: "trace the outside of the machine exactly")
-    x, y, w, h = box; size = (w + 32, h + 32); at = (x - 16, y - 16)
+EXACT = {'blue', 'yellow', 'red'}   # the line sits right on the machine's own edge (Mac, Dec 29, 2026)
+def blue_own(r, g, b, y):   # the blue machine and its red trim: not the sky, the yellow machine's orange or the carpet
+    return not (r > 150 and g > 185 and b > 205 or r > 205 and g > 97 or y > 850 and g < 68 and r < 62)
+def exact_mask(name, K=4):   # an arcade machine from the picture's own pixels, its trim included, K times bigger (Mac, Dec 29, 2026: "trace the outside of the machine exactly")
+    x, y, w, h = SHAPES[name][0]; size = (w + 32, h + 32); at = (x - 16, y - 16)
     im = Image.open('images/play-center-room.jpg').convert('RGB').crop((*at, at[0] + size[0], at[1] + size[1])).resize((size[0] * K, size[1] * K), Image.BICUBIC)
     r, g, b = im.split(); warm = ImageChops.subtract(r, b).point(lambda v: 255 if v > 28 else 0)
-    near = Image.new('L', im.size, 0); d = ImageDraw.Draw(near); q = [((px - at[0]) * K, (py - at[1]) * K) for px, py in SHAPES['yellow'][1][0]]   # only close to the machine
+    if name == 'blue': W = im.width; warm.putdata([255 if blue_own(*c, at[1] + i // W / K) else 0 for i, c in enumerate(im.getdata())])
+    near = Image.new('L', im.size, 0); d = ImageDraw.Draw(near); q = [((px - at[0]) * K, (py - at[1]) * K) for px, py in SHAPES[name][1][0]]   # only close to the machine
     d.polygon(q, fill=255); d.line(q + q[:1], fill=255, width=16 * K, joint='curve'); inside = Image.new('L', im.size, 0); ImageDraw.Draw(inside).polygon(q, fill=255); inside = inside.filter(ImageFilter.MinFilter(4 * K + 1))
     m = ImageChops.lighter(ImageChops.multiply(warm, near), inside)
-    ImageDraw.Draw(m).rectangle((0, (857 - at[1]) * K, im.width, im.height), fill=0)   # the bottom is flat: the red trim's tip under it belongs to the blue machine
-    c = m.copy(); ImageDraw.floodfill(c, (int(60 * K), int(200 * K)), 128); m = c.point(lambda v: 255 if v == 128 else 0)   # one piece, no loose specks
+    if name == 'blue':   # beside the crane machine its red would join in: the straight edges go on behind it
+        e = round((241 - at[0]) * K); f = Image.new('L', im.size, 0); ImageDraw.Draw(f).polygon(q, fill=255); m.paste(f.crop((0, 0, e, im.height)), (0, 0))
+    if name == 'yellow': ImageDraw.Draw(m).rectangle((0, (857 - at[1]) * K, im.width, im.height), fill=0)   # the bottom is flat: the red trim's tip under it belongs to the blue machine
+    c = m.copy(); ImageDraw.floodfill(c, (im.width // 2 if name != 'yellow' else 60 * K, im.height // 2 if name != 'yellow' else 200 * K), 128); m = c.point(lambda v: 255 if v == 128 else 0)   # one piece, no loose specks
     c = m.copy(); ImageDraw.floodfill(c, (0, 0), 128); m = c.point(lambda v: 0 if v == 128 else 255)   # no holes
     return m.filter(ImageFilter.MedianFilter(9)).filter(ImageFilter.GaussianBlur(1.5 * K)).point(lambda v: 255 if v > 127 else 0)   # smooth lines, same edge
-def glow_exact(box, K=4, wide=4.5):
-    m = exact_mask(box); size = (box[2] + 32, box[3] + 32); far = m
+def glow_exact(name, K=4, wide=4.5):
+    box = SHAPES[name][0]; m = exact_mask(name); size = (box[2] + 32, box[3] + 32); far = m
     for _ in range(round(wide * K / 2)): far = far.filter(ImageFilter.MaxFilter(5)) if _ % 2 else far.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(2)).point(lambda v: 255 if v > 60 else 0)   # grown evenly, round corners
     small = lambda i: i.resize(size, Image.LANCZOS); inner = small(m); ring = small(ImageChops.subtract(far, m.filter(ImageFilter.MinFilter(2 * K - 1)))).filter(ImageFilter.GaussianBlur(.4)).point(lambda v: round(v * .86))
     im = Image.new('RGBA', size, (255, 246, 176, 0)); im.putalpha(ImageChops.lighter(ring, inner.point(lambda v: round(v * 63 / 255)))); return im
@@ -98,7 +93,7 @@ def behind(im, box, poly):   # cut the thing in front out of a finished glow
 def url(im):
     b = io.BytesIO(); im.save(b, 'WEBP', lossless=True); return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
 
-pics = {k: glow_exact(b) if k == 'yellow' else glow_tight(b, p) if k in TIGHT else glow(mask(b, p)) for k, (b, p) in SHAPES.items()}
+pics = {k: glow_exact(k) if k in EXACT else glow(mask(b, p)) for k, (b, p) in SHAPES.items()}
 for k, poly in OCCLUDE.items(): behind(pics[k], SHAPES[k][0], poly)
 if len(sys.argv) > 1:   # preview: both glows (made strong) over the room
     room = Image.open('images/play-center-room.jpg').convert('RGBA')
