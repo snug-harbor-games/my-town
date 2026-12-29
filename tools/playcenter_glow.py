@@ -10,7 +10,7 @@ SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
      (240, 836), (238, 926), (200, 950), (150, 980), (97, 1012), (0, 1013)]]),   # bottom kept on the base so the glow follows the floor line (Mac, Nov 29, 2026)
   # the blue and yellow arcade machines, where the crane machine and the next machine don't cover them (Mac, Dec 18, 2026)
   'blue': ((236, 468, 148, 462), [[(200, 484), (237, 476), (264, 469), (270, 475), (370, 480), (371, 512), (334, 562), (344, 640), (382, 694), (382, 722), (368, 742), (368, 866), (272, 926), (200, 925)]]),   # its left side goes on behind the crane machine (Mac, Dec 24, 2026)
-  'yellow': ((330, 480, 152, 382), [[(364, 480), (378, 482), (462, 488), (463, 520), (427, 560), (437, 632), (478, 668), (478, 698), (462, 716), (462, 818), (370, 858), (370, 742), (384, 722), (384, 692), (345, 638), (335, 562), (372, 512), (372, 486)]]),
+  'yellow': ((329, 480, 153, 377), [[(370.0, 480.0), (380.6, 480.0), (383.6, 484.4), (444.0, 489.6), (458.0, 486.4), (464.0, 489.6), (464.0, 526.4), (430.6, 551.6), (432.0, 566.0), (447.0, 648.0), (480.0, 665.0), (481.6, 668.0), (481.6, 695.0), (464.4, 708.0), (464.0, 809.0), (386.0, 856.6), (370.4, 856.6), (370.4, 746.0), (372.4, 743.0), (389.0, 732.0), (391.6, 728.0), (391.6, 694.0), (389.0, 691.0), (353.0, 676.0), (350.4, 672.0), (329.6, 558.0), (331.0, 555.0), (367.0, 528.0), (369.6, 522.4)]]),   # retraced along its own orange and yellow edges; the red strip on its left is the blue machine's (Mac, Dec 29, 2026)
   # the red arcade machine, where the teal machine doesn't cover it (Dec 29, 2026)
   'red': ((508, 490, 112, 272), [[(540, 495), (548, 495), (551, 498), (596, 501), (601, 499), (601, 527), (582, 543), (581, 549), (597, 612), (615, 623), (615, 645), (602, 652), (602, 729), (549, 758), (540, 757), (540, 673), (554, 665), (554, 647), (548, 639), (527, 629), (518, 596), (516, 552), (539, 527)]]),
   'games': ((1080, 596, 545, 248), [   # the table, its chairs and the games bookcase as one area: one glow (Mac, Nov 29, 2026)
@@ -66,12 +66,23 @@ def glow(m):
     ring = ImageChops.subtract(outer, inner).filter(ImageFilter.GaussianBlur(1.3)).point(lambda v: round(v * .82))
     a = ImageChops.lighter(ring, inner.point(lambda v: 63 if v > 128 else 0))
     im = Image.new('RGBA', m.size, (255, 246, 176, 0)); im.putalpha(a); return im
+TIGHT = {'yellow'}   # the line sits right on the machine's edge, with no gap (Mac, Dec 29, 2026)
+def glow_tight(box, pts, K=4, gap=.5, wide=6.5):
+    x, y, w, h = box; size = ((w + 32) * K, (h + 32) * K)
+    def grown(r):   # the shape made r px bigger all around, with round corners
+        m = Image.new('L', size, 0); g = ImageDraw.Draw(m); R = r * K
+        for poly in pts:
+            q = [((px - x + 16) * K, (py - y + 16) * K) for px, py in poly]; g.polygon(q, fill=255); g.line(q + q[:1], fill=255, width=round(2 * R))
+            for a, b in q: g.ellipse((a - R, b - R, a + R, b + R), fill=255)
+        return m.resize((w + 32, h + 32), Image.LANCZOS)
+    inner = grown(gap); ring = ImageChops.subtract(grown(wide), inner).filter(ImageFilter.GaussianBlur(.8)).point(lambda v: round(v * .82))
+    im = Image.new('RGBA', inner.size, (255, 246, 176, 0)); im.putalpha(ImageChops.lighter(ring, inner.point(lambda v: round(v * 63 / 255)))); return im
 def behind(im, box, poly):   # cut the thing in front out of a finished glow
     x, y = box[:2]; a = im.getchannel('A'); ImageDraw.Draw(a).polygon([(px - x + 16, py - y + 16) for px, py in poly], fill=0); im.putalpha(a); return im
 def url(im):
     b = io.BytesIO(); im.save(b, 'WEBP', lossless=True); return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
 
-pics = {k: glow(mask(b, p)) for k, (b, p) in SHAPES.items()}
+pics = {k: glow_tight(b, p) if k in TIGHT else glow(mask(b, p)) for k, (b, p) in SHAPES.items()}
 for k, poly in OCCLUDE.items(): behind(pics[k], SHAPES[k][0], poly)
 if len(sys.argv) > 1:   # preview: both glows (made strong) over the room
     room = Image.open('images/play-center-room.jpg').convert('RGBA')
