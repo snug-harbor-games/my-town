@@ -51,6 +51,8 @@ for m in re.finditer(r'<(?:div|p|span)\b[^>\n]{0,200}>', src):   # a directions 
 for n, l in enumerate(lines, 1):   # a directions box in a picture sized too tight
     m = re.search(r'text\.length \* \d+ \+ (\d+), lx', l)
     if m and int(m.group(1)) < 90: bad.append(f'{n}: a directions box with too little space beside the words (section 6)')
+for n, l in enumerate(lines, 1):   # the directions box is the same everywhere: its size, space and corners come from the toolbar (Mac, Dec 29, 2026)
+    if re.search(r'(?<![\w-])\.guide(?![\w-])[^{}]*\{[^}]*(font-size|padding|border-radius)[^;}]*!important', l) and '.boxed' not in l: bad.append(f'{n}: a directions box with its own size, padding or corners (section 1, One directions box everywhere)')
 # a building logo is cut to its own shape, so a button never shows a white box behind it (Mac, Dec 18, 2026, section 11)
 from PIL import Image
 for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'items', 'logo-*.webp'))):

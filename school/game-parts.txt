@@ -176,11 +176,11 @@
   #robBtns button { flex: 0 1 46%; min-height: 0; padding: 0; border: none; border-radius: var(--br); background: var(--shine), #5fae7a; box-shadow: var(--b3d), 0 4px 0 #468a5e; color: #fff; font: bold clamp(11px, 2cqw, 26px) Verdana, Geneva, sans-serif; cursor: pointer; transition: transform .1s, box-shadow .1s; }
   #robBtns button:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 #468a5e; } #robBtns #robUndo { background: var(--shine), #fff; color: #4a3b5c; box-shadow: var(--b3d), 0 4px 0 #d9cfe6; }
   body:has(.overlay.open) :is(#robBtns, #robPad) { display: none; }
+  .robots .guide { bottom: 3px; }   /* centered like every directions box; a little lower, so it stays clear of the code above it */
   /* phones: the controller's arrows, Go and Undo are too small to tap in the frame, so big ones sit beside it (or under it) */
   #robPad { position: fixed; z-index: 5; display: grid; grid-template-columns: repeat(3, 54px); grid-auto-rows: 50px; gap: 8px; touch-action: manipulation; } #robPad[hidden] { display: none; }
   #robPad .rk { padding: 0; border: none; border-radius: var(--br); background: var(--shine), #fff; box-shadow: var(--b3d), 0 4px 0 #d9cfe6; cursor: pointer; } #robPad .rk img { width: 36px; display: block; margin: auto; pointer-events: none; } #robPad .rk:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 #d9cfe6; }
   #robPad #robBtns { position: static; width: auto; height: auto; grid-column: 1 / 4; flex-direction: row; gap: 8px; } #robPad #robBtns button { flex: 1; font-size: 17px; }
-  .robots .guide { left: 36.6%; bottom: 1.1%; padding: .55cqw 1.6cqw; font-size: clamp(10px, 1.85cqw, 21px); border-radius: 14px; }   /* under the code, clear of the controller */
 
 @@HTML@@
   <div class="frame" id="frame">
@@ -1321,7 +1321,7 @@ function robots() {   // this step's course
   const coding = kind !== 'drive'; G('robBtns').hidden = !coding; G('robUndo').hidden = kind === 'fix';
   if (kind === 'fix') B.code = breakIt();
   if (coding) { const S = SLOTS; add(`<g id="codeBox"><rect x="60" y="850" width="1344" height="164" rx="28" fill="rgba(74,59,92,.18)"/><rect x="60" y="844" width="1344" height="164" rx="28" fill="#fffaf5"/><g id="slots"></g></g>`, G('front')); drawCode(); }
-  robPlace(); busy = false; guide({ drive: 'Drive the robot to the flag.', code: 'Write the code to the flag. Then press Go.', fix: 'One step of this code is wrong. Press Go.' }[kind]);
+  robPlace(); busy = false; guide({ drive: 'Drive the robot to the flag.', code: 'Write the code, then press Go.', fix: 'One step is wrong. Press Go.' }[kind]);
   const b = B; setTimeout(() => { if (B === b && !B.busy && !B.code.length + (kind === 'fix')) tbGuide(robHint, { times: 3 }); }, 900);   // the hand shows the first press
 }
 const padAt = k => [PAD.x + PAD[k][0] * PAD.k, PAD.y + PAD[k][1] * PAD.k];
