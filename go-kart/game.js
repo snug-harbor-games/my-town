@@ -361,7 +361,7 @@ function finish() {   // over the finish line: the ride slows to a stop, then th
   state = 'done'; setTasks(2); timing = false; time = Math.floor(time * 10 + 1e-6) / 10;
   const old = SAVE.get('best', 0), first = !old, newBest = first || time < old; if (newBest) SAVE.set('best', time);
   if (window.tbActivity) tbActivity('gokart');   // the health meter (Mac, Dec 16, 2026)
-  beep([[523, 0, .1], [659, .08, .1], [784, .16, .1], [1047, .24, .3]]);
+  beep([[523, 0, .1], [659, .08, .1], [784, .16, .1], [1047, .24, .3]], 'tada');
   SAVE.set('laps', SAVE.get('laps', 0) + 1);
   setTimeout(() => window.tbTrophy && tbTrophy(['gk1', SAVE.get('best', 99) < 20 && 'gk2'].filter(Boolean)), 2600);   // trophies: a lap (Mac, Dec 6, 2026), a lap in under 20 seconds (Mac, Dec 22, 2026; it was 5 laps)
   setTimeout(() => {

@@ -28,7 +28,8 @@ def trunk(c):   # behind the fence the trunk is hidden: its last clean rows go o
     return o
 def job(n):
     if n == 'tree': cut((1495, 285, 1645, 440), lambda r, g, b, x, y: b < 150 and y < 429 and (y < 416 or 1550 < x < 1580), (1565, 340), 5, 'tree', trunk)
-    if n == 'cone': cut((275, 910, 435, 1045), lambda r, g, b, x, y: r > 145 and b < 95 and r > g * 1.45, (385, 960), 5, 'cone')
+    if n == 'cone':   # Mac's Robot Course cone from the Engineering Lab (Mac, Dec 29, 2026)
+        o = Image.open('school/art/robots/cone.png').convert('RGBA'); o = o.crop(o.getbbox()); o = o.resize((360, round(360 * o.height / o.width)), Image.LANCZOS); o.save('go-kart/art/s-cone.webp', quality=92, method=6); print('cone', o.size)
     if n == 'light': cut((670, 125, 772, 497), lambda r, g, b, x, y: (y < 188 and (b - r < 45 and (r > 215 or b < 175))) or (188 <= y < 418 and 714 <= x <= 725 and b < 200) or (418 <= y < 494 and 711 <= x <= 730), (720, 300), 4, 'light')
     if n == 'flag': cut((478, 745, 556, 958), lambda r, g, b, x, y: r > 185 and b < 110 and not (y > 850 and x > 492), (495, 770), 4, 'flag')
     if n == 'bush': cut((850, 432, 1035, 492), lambda r, g, b, x, y: (g > b + 44 or y > 474 and g > b + 25) and g < 142 and r < 118 and ((x - 943) / 90) ** 2 + ((y - 488) / 53) ** 2 < 1, (940, 475), 5, 'bush')
