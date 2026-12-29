@@ -781,13 +781,20 @@
   // ---- up to 4 players on one computer (Mac, Dec 29, 2026): each has their own save and nothing is shared. Player 1 is 'myTown.v1' (the save from before), then 'myTown.v1.p2', p3, p4.
   // Who is playing is kept for this tab; a new tab starts with whoever played last. The title screen (index.html) picks and adds players.
   const store = (s, k, v) => { try { if (v === undefined) return s().getItem(k); s().setItem(k, v); return v; } catch (e) { return null; } }, tabS = () => sessionStorage, allS = () => localStorage;
-  const playersN = () => Math.max(1, Math.min(4, +store(allS, 'myTown.players') || 1));
-  const whoNow = () => { const w = +(store(tabS, 'myTown.who') || store(allS, 'myTown.who')) || 1; return w >= 1 && w <= playersN() ? w : 1; };
+  // the players there are, like '1,3': a removed player leaves a gap, so everyone else keeps their number ('myTown.players' was only a count, for a few hours on Dec 29, 2026)
+  const slots = () => { const s = store(allS, 'myTown.slots'), l = s ? [1, 2, 3, 4].filter(n => s.split(',').includes('' + n)) : [1, 2, 3, 4].slice(0, Math.max(1, +store(allS, 'myTown.players') || 1)); return l.length ? l : [1]; };
+  const playersN = () => slots().length;
+  const whoNow = () => { const w = +(store(tabS, 'myTown.who') || store(allS, 'myTown.who')) || 1; return slots().includes(w) ? w : slots()[0]; };
   const WHO = whoNow(), keyOf = n => n > 1 ? 'myTown.v1.p' + n : 'myTown.v1', KEY = keyOf(WHO);
   store(tabS, 'myTown.who', WHO);
   window.tbPlayers = {
-    who: WHO, max: 4, count: playersN,
-    add: () => { const n = playersN() + 1; if (n > 4) return 0; store(allS, 'myTown.players', n); return playersN() === n ? n : 0; },
+    who: WHO, max: 4, count: playersN, list: slots, next: () => [1, 2, 3, 4].find(n => !slots().includes(n)) || 0,
+    add: () => { const n = tbPlayers.next(); if (!n) return 0; store(allS, 'myTown.slots', slots().concat(n).sort().join()); if (!slots().includes(n)) return 0;
+      try { localStorage.removeItem(keyOf(n)); } catch (e) {} return n; },   // always a fresh game
+    remove: n => { const l = slots().filter(s => s !== n); if (!l.length || l.length === playersN()) return false;   // the last player can't be removed (that is Start over)
+      store(allS, 'myTown.slots', l.join()); if (slots().includes(n)) return false;
+      if (n === WHO) { for (const k in data) delete data[k]; window.tbSave = () => {}; }   // nothing left to save back; the page has to load again
+      try { localStorage.removeItem(keyOf(n)); } catch (e) {} if (whoNow() !== n) tbPlayers.pick(whoNow()); return true; },
     pick: n => { store(tabS, 'myTown.who', n); store(allS, 'myTown.who', n); },
     doll: n => { let a = null; try { a = n === WHO ? data.avatar : (JSON.parse(localStorage.getItem(keyOf(n))) || {}).avatar; } catch (e) {} return a || ROOT + 'items/tut-doll.webp'; },
   };
