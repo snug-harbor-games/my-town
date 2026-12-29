@@ -1179,14 +1179,18 @@
     const r = rd; if (r.i >= r.parts.length) return tbReadStop();
     const from = r.at, u = r.u = new SpeechSynthesisUtterance(r.parts[r.i].slice(from)), mine = () => rd === r && r.u === u;
     u.lang = 'en-US'; u.rate = .95; u.voice = rdVoice();   // close to a normal speed: slower makes the voice sound like a robot (Mac, Dec 28, 2026)
-    // the voice says which word it is on; some voices never do (Google's), so then the time each word takes is guessed, and the guess gets better after every part
-    const ws = r.said.map((w, k) => ({ ...w, k })).filter(w => w.i === r.i && w.z > from); let heard = false, t0 = 0, guess = 0, tm = 0;
-    const light = w => { r.at = w.a; rdLight(r, w.k); };
-    const long = (w, nx) => { const gap = r.parts[r.i].slice(w.z, nx ? nx.a : undefined); return 90 + 58 * (w.s.length + 3 * (w.s.match(/\d/g) || []).length) + (/[.!?]/.test(gap) ? 380 : /[,;:]/.test(gap) ? 180 : 0); };
-    const step = n => { if (!mine() || heard || !ws[n]) return; light(ws[n]); tm = setTimeout(step, long(ws[n], ws[n + 1]) * rdPace, n + 1); };
-    u.onstart = () => { if (!mine() || heard) return; t0 = performance.now(); guess = ws.reduce((s, w, n) => s + long(w, ws[n + 1]), 0); step(0); };
-    u.onboundary = e => { if (!mine() || (e.name && e.name !== 'word')) return; heard = true; clearTimeout(tm); const w = ws.find(w => w.z > from + e.charIndex); if (w) light(w); };
-    u.onend = () => { clearTimeout(tm); if (!mine()) return; if (!heard && t0 && guess && ws.length > 2) rdPace = Math.min(1.8, Math.max(.6, (performance.now() - t0) / guess)); r.i++; r.at = 0; rdSay(); }; u.onerror = () => { if (mine()) tbReadStop(); };
+    // The next word lights up a moment before it is heard (RD_LEAD), as a highlight that waits for the voice looks late (Mac, Dec 28, 2026). When each word comes is worked out from a real voice's timing;
+    // when the voice says which word it is on (Google's never do), that keeps the timing right. rdPace learns how fast this voice is.
+    const ws = r.said.map((w, k) => ({ ...w, k })).filter(w => w.i === r.i && w.z > from), RD_LEAD = 130; let last = -1, lastAt = 0, t0 = 0, tm = 0;
+    const light = n => { r.at = ws[n].a; rdLight(r, ws[n].k); };
+    const long = n => { const w = ws[n], nx = ws[n + 1], gap = nx ? r.parts[r.i].slice(w.z, nx.a) : ''; return 112 + 35 * (w.s.length + 3 * (w.s.match(/\d/g) || []).length) + (/[.!?]/.test(gap) ? 600 : /[,;:]/.test(gap) ? 290 : 0); };
+    const learn = (real, guess, much) => { rdPace = Math.min(1.8, Math.max(.6, rdPace + much * (real / guess - rdPace))); };
+    // word n starts being heard at the time "at": light the one after it just before its turn; without news from the voice, keep going
+    const next = (n, at) => { clearTimeout(tm); if (!ws[n + 1]) return; const then = at + long(n) * rdPace; tm = setTimeout(() => { if (!mine()) return; light(n + 1); if (last < 0) next(n + 1, then); }, Math.max(0, then - RD_LEAD - performance.now())); };
+    u.onstart = () => { if (!mine() || last >= 0 || !ws.length) return; t0 = performance.now(); light(0); next(0, t0); };
+    u.onboundary = e => { if (!mine() || (e.name && e.name !== 'word')) return; const n = ws.findIndex(w => w.z > from + e.charIndex), now = performance.now(); if (n < 0 || n <= last) return;
+      if (last >= 0 && n === last + 1) learn(now - lastAt, long(last), .25); last = n; lastAt = now; light(n); next(n, now); };
+    u.onend = () => { clearTimeout(tm); if (!mine()) return; if (last < 0 && t0 && ws.length > 2) learn(performance.now() - t0 - 50, ws.reduce((s, w, n) => s + long(n), 0), .6); r.i++; r.at = 0; rdSay(); };
     speechSynthesis.speak(u);
   }
   window.tbReadToggle = (key, words, b) => {
