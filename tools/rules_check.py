@@ -14,7 +14,7 @@ for n, l in enumerate(lines, 1):
     if re.search(r"getElementById\('(room|game)'\)\.style\.transform", l):
         bad.append(f'{n}: moves the whole screen')
 # the task bar shows the building, never the game (Mac, Dec 4, 2026)
-BUILDINGS = {'Arcade', 'Community Cafe', 'Restaurant', 'School', 'Vet Clinic', 'Hospital', 'Department Store', 'Hair Salon', 'Rec Center', 'Waste and Recycling Center', 'Boutique'}
+BUILDINGS = {'Arcade', 'Community Cafe', 'Restaurant', 'School', 'Vet Clinic', 'Hospital', 'Department Store', 'Hair Salon', 'Rec Center', 'Waste and Recycling Center', 'Boutique', 'Police Station'}
 for m in re.finditer(r'<h1 class="bldg-name">([^<]+)</h1>', src):
     if m.group(1).strip() not in BUILDINGS:
         bad.append(f'{src[:m.start()].count(chr(10)) + 1}: the task bar says "{m.group(1)}"; it must say the building\'s name (section 9)')
@@ -63,8 +63,8 @@ from PIL import ImageChops, ImageStat
 def doll(i):
     i = i.convert('RGBA'); i = i.crop(i.getchannel('A').point(lambda v: 255 * (v > 90)).getbbox()).resize((120, 300)); b = Image.new('RGBA', i.size, 'white'); b.alpha_composite(i); return b.convert('RGB')
 ROOT_ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-for m in re.finditer(r'''\b(worker|baker|chef|scientist|musician|artist|mechatronics|environmental|CAREER_DOLL|CHEF_DOLL|HOSP_DOCTOR|HOSP_SURGEON)["']?\s*[:=]\s*["']data:image/webp;base64,([A-Za-z0-9+/=]+)''', src):
-    who = {'worker': 'sanitation', 'CAREER_DOLL': 'vet', 'CHEF_DOLL': 'chef', 'HOSP_DOCTOR': 'doctor', 'HOSP_SURGEON': 'surgeon'}.get(m.group(1), m.group(1))
+for m in re.finditer(r'''\b(officer|worker|baker|chef|scientist|musician|artist|mechatronics|environmental|CAREER_DOLL|CHEF_DOLL|HOSP_DOCTOR|HOSP_SURGEON)["']?\s*[:=]\s*["']data:image/webp;base64,([A-Za-z0-9+/=]+)''', src):
+    who = {'officer': 'police', 'worker': 'sanitation', 'CAREER_DOLL': 'vet', 'CHEF_DOLL': 'chef', 'HOSP_DOCTOR': 'doctor', 'HOSP_SURGEON': 'surgeon'}.get(m.group(1), m.group(1))
     a, b = doll(Image.open(io.BytesIO(base64.b64decode(m.group(2))))), doll(Image.open(os.path.join(ROOT_, 'items', f'career-{who}.webp')))
     if sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3 > 1.5: bad.append(f'the {who} picture in this game is an old one; put in items/career-{who}.webp')
 # Dress Up: no gap between a top's hem and the pants (Mac, Dec 25, 2026)

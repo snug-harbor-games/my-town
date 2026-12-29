@@ -1,0 +1,508 @@
+@@CSS@@
+  /* ---------- Police Station (built by police/build.py; copies the Waste and Recycling Center's frame, task bar, guide and thanks card) ---------- */
+  body, #loading { background: linear-gradient(160deg, #f6f8fc 0%, #e3e9f3 55%, #cfd8e8 100%) !important; }
+  #game { padding: 8px 12px 10px; }
+  header { max-width: none; }
+  .back.backtown { background: var(--shine), #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); }
+  .frame { flex: none; width: 100%; margin-top: 8px; display: flex; flex-direction: column; background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 30px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; }
+  .taskbar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #fff; border-bottom: 2px solid #f3edf8; }
+  /* the bar keeps one height whatever size its steps are: when it changed with them, the frame and the steps kept resizing each other and the whole screen blinked (Mac, Dec 22, 2026) */
+  .taskbar { box-sizing: border-box; min-height: 76px; }
+  @media (max-width: 760px) { .taskbar { min-height: 72px; } }
+  @media (max-height: 600px) { .taskbar { min-height: 56px; } }
+  .bldg { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
+  .bldg-logo { width: 54px; height: 54px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; padding: 6px;
+    box-shadow: 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; }
+  /* the task bar logo presses in like a button (Mac, Nov 29, 2026) */
+  .bldg-logo { cursor: pointer; transition: transform .126s, box-shadow .126s; }
+  .bldg-logo:active { transform: translateY(4px); box-shadow: 0 0 0 #d9cfe6, 0 3px 8px rgba(74, 59, 92, .12), 0 0 0 2px #f3edf8; }
+  .bldg-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .bldg-name { margin: 0; font-size: 24px; font-weight: bold; color: #4a3b5c; white-space: nowrap; }
+  .bar-div { flex: 0 0 auto; width: 4px; height: 44px; border-radius: 2px; background: #ece4f4; }
+  .play { position: relative; overflow: hidden; flex: none; width: 100%; max-width: none; aspect-ratio: 2000 / 1116; margin: 0; padding: 0; border-radius: 0; box-shadow: none; background: #fffaf5; container-type: inline-size; }
+  #room { width: 100%; height: 100%; display: block; touch-action: none; }
+  .tasks { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; animation: tasksIn .5s .3s ease-out backwards; }
+  @keyframes tasksIn { from { transform: translateX(-12px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .task { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 16px 0 6px; border-radius: 16px; background: #f3edf8; font-size: 16px; font-weight: bold; color: #6b5a80; transition: transform .1s, box-shadow .1s; }
+  .task svg { width: 36px; height: 36px; flex: 0 0 auto; background: #fff; border-radius: 50%; padding: 3px; }
+  .task.cur { height: 58px; padding: 0 20px 0 7px; background: var(--shinepill), #ffc94d; color: #4a3b5c; font-size: 21px; box-shadow: 0 4px 0 #d9a531; cursor: pointer; }
+  .task.cur svg { width: 44px; height: 44px; }
+  .task.done { background: #fff; color: #9b90a8; box-shadow: 0 0 0 3px #f3edf8 inset; }
+  .task.done svg { background: none; padding: 0; }
+  .task.pop { animation: popSoft .45s cubic-bezier(.3, 1.5, .5, 1); }
+  .task.blink { cursor: pointer; animation: blink 1.1s ease-in-out infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+  .trail { flex: 0 1 34px; min-width: 14px; height: 14px; background: radial-gradient(circle, #ddd0ec 3.5px, transparent 4px) 0 50% / 11px 11px repeat-x; }
+  .trail.done { background-image: radial-gradient(circle, #ffc94d 3.5px, transparent 4px); }
+  @keyframes popSoft { from { transform: scale(.85); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+  @media (max-width: 900px) { .bldg-name { display: none; } }
+  .tasks.tight .task:not(.cur) span { display: none; } .tasks.tight .task:not(.cur) { padding: 0 6px; }   /* five steps don't fit beside the full screen button: only the current one keeps its name */
+  @media (max-width: 760px) { .task:not(.cur) span { display: none; } .task:not(.cur) { padding: 0 6px; } .task.cur { font-size: 16px; } .taskbar { padding: 6px 8px; gap: 8px; } }
+  @media (max-height: 600px) {
+    #game { padding: 6px 8px; } header { display: none; }
+    .taskbar .backtown { flex: 0 0 auto; height: 44px; } .taskbar .backtown .back-words { display: none; }
+    .frame { margin-top: 0; } .taskbar { padding: 5px 10px; }
+    .bldg-logo { width: 42px; height: 42px; border-radius: 13px; } .bar-div { height: 34px; }
+    .task { height: 38px; font-size: 14px; } .task svg { width: 28px; height: 28px; }
+    .task.cur { height: 44px; font-size: 16px; } .task.cur svg { width: 34px; height: 34px; }
+  }
+  /* things you use: a glow that follows the thing's own outline shows when it is your turn to use it, or while you hover it */
+  .thing { outline: none; }
+  .thing .ring { opacity: 0; transition: opacity .15s; pointer-events: none; }
+  .thing.on .ring { opacity: 1; }
+  .thing.pick { cursor: grab; }
+  .thing.pick:hover .ring { opacity: .75; }
+  .thing.on:hover .ring { opacity: 1; }
+  .thing.hint .ring { opacity: 1; animation: blink .8s ease-in-out infinite; }
+  .thing.held, .thing.held .ring { cursor: grabbing; opacity: 1; }
+  .thing.held .ring { opacity: 0 !important; }
+  #room:has(.thing:hover) .thing.on:not(:hover) .ring { opacity: 0; }   /* hovering one thing lights only that thing */
+  .thing.point.on:not(:hover) .ring { opacity: 0; }   /* recycling: the things to sort and the bales glow only while you point at them (Mac, Dec 17, 2026) */
+  .thing.shake > .art { animation: shake .47s; transform-box: fill-box; transform-origin: center; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+  .gone { opacity: 0 !important; pointer-events: none; transition: opacity .35s; }
+  .arrow.shake { animation: shake .47s; transform-box: fill-box; transform-origin: center; }
+  .fade { transition: opacity .4s; }
+  /* the guide: one short line that says what to do next, at the bottom center like every room (activity-rules.md 1) */
+  .guide { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; background: #fffaf5; border-radius: 18px; box-shadow: 0 6px 16px rgba(74, 59, 92, .18);
+    padding: 10px 22px; font-size: clamp(14px, var(--u) * 2.2, 24px); font-weight: bold; color: #4a3b5c; white-space: nowrap; transition: opacity .3s; pointer-events: none; }
+  .guide .keep-done { margin-left: 14px; min-height: 46px; padding: 0 22px; border: none; border-radius: var(--br); background: var(--shine), #3d5278; box-shadow: var(--b3d), 0 4px 0 #283a5a; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; pointer-events: auto; vertical-align: middle; transition: transform .1s, box-shadow .1s; }
+  .guide .keep-done:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #283a5a; }
+  .guide.hide .keep-done { pointer-events: none; }
+  .guide.big { font-size: clamp(18px, 3.4cqw, 38px); padding: 14px 30px; color: #283a5a; }
+  .guide.hide, body:has(.overlay.open) .guide { opacity: 0; }
+  .guide.nudge { animation: nudge .45s ease-out; }
+  @keyframes nudge { 0%, 100% { transform: translateX(-50%) scale(1); } 40% { transform: translateX(-50%) scale(1.12); } }
+  .readout { opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .readout.show { opacity: 1; }
+  .burst polygon { transform-box: fill-box; transform-origin: center; animation: burst .8s ease-out forwards; }
+  @keyframes burst { 0% { opacity: 0; transform: translate(0, 0) scale(.3); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(1); } }
+  #toast { position: fixed; z-index: 60; left: 50%; top: 14px; transform: translate(-50%, -30px); background: #fff; border-radius: 14px; box-shadow: 0 6px 16px rgba(74, 59, 92, .18); padding: 10px 18px;
+    font-size: clamp(13px, 2.6vw, 18px); font-weight: bold; opacity: 0; pointer-events: none; transition: opacity .26s, transform .26s; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  /* the thanks card: the Vet Clinic's, with the chef (Mac, Nov 26, 2026: every payout looks the same) */
+  .overlay { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-start; justify-content: center; padding-top: 2%; background: rgba(43, 35, 64, .08); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .panel { background: #fff; border-radius: 28px; box-shadow: 0 12px 34px rgba(74, 59, 92, .25); display: flex; transform: scale(.94); transition: transform .25s ease-out; }
+  .overlay.open .panel { transform: none; }
+  .ok { min-width: 140px; height: 54px; padding: 0 30px; border: none; border-radius: var(--br); background: var(--shine), #3d5278; color: #fff; font-size: 20px; font-weight: bold; box-shadow: var(--b3d), 0 4px 0 #283a5a; }
+  .ok:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #283a5a; }
+  #allDone { align-items: safe flex-end; padding-bottom: 28.4%; }   /* its bottom where the Vet Clinic's sits, just above the tallest pet (Mac, Nov 26) */
+  #allDone .done-panel { width: min(94%, 640px); flex-direction: row; align-items: center; gap: 18px; padding: 18px 22px; }
+  .ad-doll { flex: 0 0 auto; height: min(34vh, 250px); border-radius: 22px; background: #f3edf8; padding: 8px 5px 3px; }
+  .ad-body { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+  .ad-career { padding: 6px 18px; border-radius: 999px; background: #dfe6f2; color: #283a5a; font-size: clamp(16px, 2.4vw, 21px); font-weight: bold; letter-spacing: .5px; }
+  #adTitle { margin: 0; font-size: clamp(24px, 4vw, 38px); line-height: 1.1; color: #5fae7a; text-shadow: 0 3px 0 rgba(0, 0, 0, .08); }
+  .ad-say { margin: 0; font-size: clamp(14px, 2vw, 18px); line-height: 1.4; color: #2b2340; }
+  .ad-slot { display: grid; place-items: center; margin-top: 4px; }
+  .ad-slot > * { grid-area: 1 / 1; }
+  .ad-money { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; padding: 0 30px; border-radius: 16px; background: #e6f4ea; font: bold clamp(24px, 4vw, 36px) Verdana, Geneva, sans-serif; color: #3e6e4b; transition: opacity .3s, transform .3s; }
+  #allDone.paid .ad-money { opacity: 0; transform: scale(.9); pointer-events: none; }
+  .ad-money svg { width: 2.2em; height: 1.25em; animation: paySpin 1.2s ease-in-out infinite; }
+  #adAgain { min-height: 64px; visibility: hidden; opacity: 0; transform: scale(.9); transition: opacity .3s .15s, transform .3s .15s, visibility 0s .45s; }
+  #allDone.paid #adAgain { visibility: visible; opacity: 1; transform: none; }
+  .ad-btns { display: flex; gap: 10px; justify-content: center; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
+  #allDone.paid .ad-btns { visibility: visible; opacity: 1; transform: none; transition: opacity .35s .5s, transform .35s .5s; }
+  .ok.ad-town { background: var(--shine), #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a; }
+  @media (max-width: 560px) { #allDone .done-panel { flex-direction: column; gap: 8px; padding: 14px; } .ad-doll { height: min(22vh, 160px); } }
+  /* the thanks card is bigger with more white space, over a clear room (Mac, Nov 29, 2026; activity-rules.md 5) */
+  #allDone .done-panel { width: min(94%, 780px); gap: 30px; padding: 34px 42px; }
+  #allDone .ad-doll { height: min(40vh, 310px); padding: 14px 12px 6px; box-sizing: border-box; }
+  #allDone .ad-body { gap: 20px; }
+  #allDone h3 { font-size: clamp(28px, 4.8vw, 46px) !important; }
+  #allDone .ad-career { font-size: clamp(17px, 2.6vw, 23px); padding: 7px 22px; }
+  #allDone .ad-money { min-height: 72px; font-size: clamp(26px, 4.4vw, 40px); }
+  #allDone .ok { min-height: 58px; font-size: 22px; }
+  @media (max-width: 560px) { #allDone .done-panel { flex-direction: column; gap: 10px; padding: 18px; } #allDone .ad-doll { height: min(22vh, 170px); } }
+  @keyframes paySpin { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-3px); } }
+  .pay-coin { position: fixed; z-index: 96; width: 58px; height: 33px; margin: -16px 0 0 -29px; pointer-events: none; transition: left .75s cubic-bezier(.5, 0, .7, 1), top .75s cubic-bezier(.3, -.6, .7, 1), transform .75s; }
+  #allDone { align-items: center; padding: 0; }   /* no pet under it: the card sits in the middle of the room */
+  .bldg-name { font-size: 20px; }
+  @media (max-width: 1250px) { .bldg-name { display: none; } }
+  /* the picture with the clues over it; on a phone held up, the clues and the directions sit under the picture, where they are big enough to read */
+  .stage { position: relative; width: 100%; }
+  .clues { position: absolute; z-index: 3; box-sizing: border-box; background: #fffaf5; border-radius: calc(var(--u) * 1.4); box-shadow: 0 6px 16px rgba(74, 59, 92, .2); color: #2b2340; font-size: max(12px, calc(var(--u) * 1.72)); font-weight: bold; line-height: 1.3;
+    padding: calc(var(--u) * 1.4); display: flex; flex-direction: column; gap: calc(var(--u) * .8); transition: opacity .25s, transform .25s; }
+  .clues.hide { opacity: 0; transform: scale(.92); pointer-events: none; }
+  .clues p { margin: 0; } .clues .clue { padding: .5em .6em; border-radius: 10px; background: #e8eef7; transition: background .2s; }
+  .clues .clue.in { animation: popSoft .45s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+  .clues .clue.miss { background: #ffe38a; animation: shake .47s; }
+  .clues .ok { align-self: center; min-width: 0; height: auto; min-height: 46px; padding: 8px 30px; font-size: max(15px, calc(var(--u) * 1.8)); }
+  .clues.talk { left: 71.5%; top: 17%; width: 27%; } .clues.talk::before { content: ''; position: absolute; right: 99%; top: 30%; border: calc(var(--u) * 1.1) solid transparent; border-right-color: #fffaf5; border-left: 0; }
+  .clues.find { left: 1.6%; top: 14%; width: 21.6%; }
+  .person { transition: transform 1.3s ease-in-out; } .shade { transition: opacity .2s; pointer-events: none; }
+  body.up .clues { position: static; width: auto; margin: 12px 12px 0; font-size: 18px; border-radius: 18px; padding: 14px; gap: 9px; box-shadow: 0 0 0 2px #e8eef7; } body.up .clues::before { display: none; }
+  body.up .clues.hide, body.up .guide.hide { display: none; }
+  body.up .guide { position: static; transform: none; margin: 12px auto 14px; font-size: 17px; background: #f3edf8; box-shadow: none; animation: none; } body.up .stage { padding-bottom: 14px; }
+  body.up #allDone { position: fixed; z-index: 50; padding-bottom: 130px; }
+  body.side .guide { font-size: 11px; padding-top: 4px; padding-bottom: 4px; bottom: 2px; }   /* small, so it never covers the bottom shelf */
+  body.side .clues { position: fixed; left: 8px; top: 74px; width: calc((100vw - var(--u) * 100) / 2 - 18px); font-size: 13px; padding: 9px; gap: 6px; border-radius: 14px; } body.side .clues::before { display: none; } body.side .clues .ok { padding: 8px 14px; font-size: 14px; }
+
+@@HTML@@
+  <div class="frame" id="frame">
+  <div class="taskbar">
+    <div class="bldg"><span class="bldg-logo" id="bldgLogo"></span><h1 class="bldg-name">Police Station</h1></div>
+    <i class="bar-div"></i>
+    <div class="tasks" id="tasks" aria-label="Things to do"></div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="play" id="play"><svg id="room" viewBox="0 0 2000 1116" preserveAspectRatio="xMidYMid meet" aria-label="Lost and Found at the Police Station"></svg></div>
+    <div class="clues hide" id="clues" aria-live="polite"></div>
+    <div class="guide hide" id="guide"></div>
+    <div class="overlay" id="allDone" aria-hidden="true">
+      <div class="panel done-panel" role="dialog" aria-labelledby="adTitle">
+        <img class="ad-doll" id="adDoll" alt="The police officer">
+        <div class="ad-body">
+          <div class="ad-career">Police Officer</div>
+          <h3 id="adTitle">Thanks for your help!</h3>
+          <p class="ad-say" id="adSay"></p>
+          <div class="ad-slot"><div class="ad-money" id="adMoney"></div><button class="ok" id="adAgain"></button></div>
+          <div class="ad-btns"><button class="ok ad-town" id="adTown">Back to town</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div id="toast"></div>
+@@JS@@
+// Lost and Found (Mac, Dec 29, 2026; ideas/police-station-plan.md): three people each lost something. Listen to the clues, find it on the shelf, give it back.
+// Units are the pictures' pixels (2000 x 1116). Timing and dragging follow activity-rules.md.
+const NS = 'http://www.w3.org/2000/svg';
+const room = document.getElementById('room'), guideEl = document.getElementById('guide'), play = document.getElementById('play');
+const beep = (n, t) => { if (window.tbBeep) tbBeep(n, t); };
+const SAD = [[330, 0, .15], [262, .12, .2]], GOOD = [[523, 0, .12], [659, .1, .12], [784, .2, .2]], TICK = [[880, 0, .06]];
+GOOD.snd = 'good';   // a step done or a right answer: Mac's sound (Dec 28, 2026)
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let busy = false;
+
+function svgPt(e) { const p = room.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(room.getScreenCTM().inverse()); }
+function add(markup, parent) { (parent || room).insertAdjacentHTML('beforeend', markup); return (parent || room).lastElementChild; }
+// something you can use: the art, plus a glow that follows its own outline (the same art, grown and turned glow yellow)
+function thing(id, art, cls) {
+  return add(`<g class="thing ${cls || ''}" data-id="${id}"><g class="ring" filter="url(#glowF)">${art}</g><g class="art">${art}</g></g>`, document.getElementById('things'));
+}
+const T = id => room.querySelector(`.thing[data-id="${id}"]`);
+function shakeIt(g) { if (!g) return; g.classList.remove('shake'); void g.getBBox(); g.classList.add('shake'); setTimeout(() => g.classList.remove('shake'), 500); }
+function moveTo(g, dx, dy, ms, scale) {
+  g.style.transition = ms ? `transform ${ms}ms ease-in-out` : 'none';
+  g.style.transformBox = 'view-box';
+  g.style.transform = `translate(${dx}px, ${dy}px)${scale ? ` scale(${scale})` : ''}`;
+  return wait(ms || 0);
+}
+
+// ---------- guide line ----------
+let guideT = 0;
+function guide(text) { clearTimeout(guideT); guideEl.classList.add('hide'); guideT = setTimeout(() => { guideEl.textContent = text; guideEl.classList.remove('hide'); }, 250); }
+function quiet() { clearTimeout(guideT); guideEl.classList.add('hide'); }
+function nudge() { guideEl.classList.remove('nudge'); void guideEl.offsetWidth; guideEl.classList.add('nudge'); beep(SAD, 'bad'); }
+
+const G = id => document.getElementById(id);
+const photo = k => `<image href="${ART[k]}" x="0" y="0" width="2000" height="1116"/>`;
+function scene(back, vb) {
+  if (window.tbGuideOff) tbGuideOff();
+  room.setAttribute('viewBox', (vb || [0, 0, 2000, 1116]).join(' '));
+  room.innerHTML = `<defs>
+    <filter id="glowF" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <!-- the same glow as the salon chair (style-guide.md Highlights): a thin soft #fff6b0 line just outside the outline, and a faint fill -->
+      <feMorphology in="SourceAlpha" operator="dilate" radius="11.6" result="out"/><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="in"/>
+      <feComposite in="out" in2="in" operator="out" result="ring0"/><feGaussianBlur in="ring0" stdDeviation="1.3" result="ring"/>
+      <feFlood flood-color="#ffe970" flood-opacity=".82"/><feComposite in2="ring" operator="in" result="r"/>
+      <feFlood flood-color="#ffe970" flood-opacity=".25"/><feComposite in2="in" operator="in" result="f"/>
+      <feMerge><feMergeNode in="f"/><feMergeNode in="r"/></feMerge>
+    </filter>
+  </defs>${back}<g id="behind"></g><g id="things"></g><g id="fx"></g>`;
+}
+
+// ---------- the lost things (Mac's own pictures from items/) ----------
+// is: clues that are surely true. maybe: a player could say yes or no, so that clue is never used to tell this thing apart. Everything else is surely false.
+const CLUE = {
+  red: 'red', blue: 'blue', yellow: 'yellow', green: 'green', pink: 'pink', brown: 'brown', black: 'black', orange: 'orange', gray: 'gray', white: 'white',
+  drink: 'It holds a drink.', back: 'You wear it on your back.', carry: 'You can carry things in it.', rain: 'It keeps you dry in the rain.', photo: 'It takes pictures.', light: 'It makes light.',
+  lunch: 'It holds your lunch.', write: 'You write in it.', pencils: 'It holds pencils.', talk: 'You can talk to a friend with it.', sand: 'You can dig in the sand with it.', play: 'You can play with it.',
+  sport: 'You use it to play a sport.', hit: 'You hit a ball with it.', kick: 'You kick it.',
+  soft: ['It is soft.', 'It is not soft.'], round: ['It is round like a ball.', 'It is not round like a ball.'], animal: ['It looks like an animal.', 'It does not look like an animal.'], bounce: ['It bounces.', 'It does not bounce.'],
+  ears: ['It has long ears.', 'It does not have long ears.'], wheels: ['It has wheels.', 'It does not have wheels.'], strings: ['It has strings.', 'It does not have strings.'], handle: ['It has a handle.', 'It does not have a handle.'],
+  lid: ['It has a black lid.', 'It does not have a black lid.'], redstripe: ['It has a red stripe.', 'It does not have a red stripe.'], yellowstripe: ['It has a yellow stripe.', 'It does not have a yellow stripe.'], leaf: ['It has a leaf on it.', 'It does not have a leaf on it.'],
+  stars: ['It has stars on it.', 'It does not have stars on it.'], pizza: ['It has pizza on it.', 'It does not have pizza on it.'], flames: ['It has flames on it.', 'It does not have flames on it.'], aliens: ['It has aliens on it.', 'It does not have aliens on it.'],
+  squares: ['It has black and white squares.', 'It does not have black and white squares.'], palms: ['It has palm trees on it.', 'It does not have palm trees on it.'], swirl: ['It has a rainbow swirl.', 'It does not have a rainbow swirl.'],
+};
+const COLORS = ['red', 'blue', 'yellow', 'green', 'pink', 'brown', 'black', 'orange', 'gray', 'white'];
+const T_ = (name, kind, h, is, maybe = '') => ({ name, kind, h, is: is.split(' '), maybe: maybe.split(' ') });
+const THINGS = {
+  'junk-backpack': T_('blue backpack', 'bag', 225, 'blue back carry', 'brown yellow orange soft handle lunch drink pencils strings round'),
+  'junk-umbrella': T_('red umbrella', 'umbrella', 200, 'red rain handle', 'yellow orange strings play'),
+  'junk-camera': T_('camera', 'camera', 140, 'blue photo', 'white gray black strings play light handle'),
+  'junk-flashlight': T_('flashlight', 'light', 145, 'light', 'yellow white gray handle play round'),
+  'junk-food-box': T_('lunch box', 'box', 130, 'red lunch', 'blue handle carry drink'),
+  'junk-metal-bottle': T_('gray water bottle', 'bottle', 205, 'gray drink', 'white handle lunch'),
+  'junk-notebook': T_('notebook', 'book', 190, 'write leaf', 'brown yellow orange green red'),
+  'junk-pencil-case': T_('pencil case', 'case', 115, 'green pencils', 'blue soft carry orange brown handle'),
+  'junk-thermos': T_('blue thermos', 'bottle', 205, 'blue drink redstripe', 'yellow red handle lunch'),
+  'junk-travel-mug': T_('blue travel mug', 'bottle', 185, 'blue drink lid handle', 'black lunch'),
+  'junk-water-bottle': T_('blue water bottle', 'bottle', 205, 'blue drink yellowstripe', 'yellow handle lunch'),
+  'junk-tote-bag': T_('tote bag', 'bag', 210, 'carry leaf handle', 'white blue green soft strings lunch back drink pencils'),
+  'junk-radio': T_('walkie-talkie', 'radio', 180, 'yellow talk', 'red blue play black'),
+  'junk-shovel-pail': T_('pail and shovel', 'pail', 185, 'red sand play handle', 'yellow blue carry drink'),
+  'plush-bear': T_('teddy bear', 'pet', 205, 'brown soft animal play'),
+  'plush-bunny': T_('bunny', 'pet', 215, 'brown soft animal ears play', 'white pink'),
+  'plush-puppy': T_('puppy', 'pet', 200, 'white soft animal play', 'ears pink brown'),
+  'plush-blue': T_('blue pillow toy', 'puff', 165, 'blue soft round play', 'animal bounce sport kick'),
+  'plush-mint': T_('green pillow toy', 'puff', 165, 'green soft round play', 'animal bounce blue sport kick'),
+  'plush-pink': T_('pink pillow toy', 'puff', 165, 'pink soft round play', 'animal bounce white sport kick'),
+  'plush-yellow': T_('yellow pillow toy', 'puff', 165, 'yellow soft round play', 'animal bounce sport kick'),
+  'plush-potato': T_('potato toy', 'puff', 180, 'brown soft play', 'round animal yellow orange bounce'),
+  'toy-basketball': T_('basketball', 'ball', 185, 'orange round sport play bounce', 'kick black red brown hit redstripe'),
+  'toy-soccer-ball': T_('soccer ball', 'ball', 175, 'round sport play bounce kick', 'black white squares hit soft'),
+  'dog-tennis-ball': T_('tennis ball', 'ball', 110, 'yellow round sport play bounce', 'soft green white hit kick'),
+  'racket-blue': T_('blue tennis racket', 'racket', 238, 'blue strings sport hit play handle', 'white red redstripe squares yellow bounce'),
+  'racket-green': T_('green tennis racket', 'racket', 238, 'green strings sport hit play handle', 'white orange redstripe yellowstripe squares bounce'),
+  'racket-pink': T_('pink tennis racket', 'racket', 238, 'pink strings sport hit play handle', 'white blue redstripe squares bounce'),
+  'racket-red': T_('red tennis racket', 'racket', 238, 'red strings sport hit play handle', 'white blue black pink redstripe squares bounce'),
+  'paddle-black': T_('black paddle', 'racket', 215, 'black sport hit play handle', 'gray white bounce'),
+  'paddle-green': T_('green paddle', 'racket', 215, 'green sport hit play handle', 'white yellow brown bounce yellowstripe'),
+  'sport-skate-space': T_('space skateboard', 'skate', 238, 'stars wheels play', 'blue black yellow sport gray'),
+  'sport-skate-flame': T_('flame skateboard', 'skate', 238, 'flames wheels play', 'red orange yellow sport gray'),
+  'sport-skate-pizza': T_('pizza skateboard', 'skate', 238, 'pizza wheels play', 'red orange yellow green sport gray'),
+  'sport-skate-alien': T_('alien skateboard', 'skate', 238, 'aliens black wheels play', 'green sport gray stars'),
+  'sport-skate-checker': T_('checkered skateboard', 'skate', 238, 'squares wheels play', 'black white pink sport gray'),
+  'sport-skate-sunset': T_('sunset skateboard', 'skate', 238, 'palms wheels play', 'red orange pink blue sport gray'),
+  'sport-skate-tiedye': T_('rainbow skateboard', 'skate', 238, 'swirl wheels play', 'red blue yellow green pink orange sport gray stars'),
+};
+const IDS = Object.keys(THINGS);
+const mix = l => l.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+// a clue is [key, true or false ("does not")]. fits: 1 surely, 0 surely not, .5 a player could argue
+const fits = (id, [k, yes]) => { const t = THINGS[id]; return t.maybe.includes(k) ? .5 : t.is.includes(k) === yes ? 1 : 0; };
+const says = ([k, yes]) => COLORS.includes(k) ? `It is ${yes ? '' : 'not '}${k}.` : Array.isArray(CLUE[k]) ? CLUE[k][yes ? 0 : 1] : CLUE[k];
+const canNot = k => COLORS.includes(k) || Array.isArray(CLUE[k]);
+// one person's puzzle: a lost thing, its clues and the 9 things on the shelf. Exactly one thing fits every clue, and at least two of the clues are needed to find it (every "not" clue is)
+function puzzle(level, used) {
+  for (const id of mix(IDS.filter(i => !used.includes(i)))) for (let n = 0; n < 60; n++) {
+    const t = THINGS[id], yes = mix(t.is.map(k => [k, true])), color = yes.find(c => COLORS.includes(c[0]));
+    let clues;
+    if (level === 1) { if (!color) continue; clues = [color, yes.find(c => c !== color)]; }
+    else if (level === 2) clues = yes.slice(0, 3);
+    else { const nots = rnd([1, 1, 2]); clues = yes.slice(0, nots === 2 ? 2 : rnd([2, 3])).concat(mix(Object.keys(CLUE).filter(k => canNot(k) && !t.is.includes(k) && !t.maybe.includes(k))).slice(0, nots).map(k => [k, false])); }
+    if (clues.length < (level === 1 ? 2 : 3)) continue;
+    const has = k => clues.some(c => c[1] && c[0] === k); if (has('play') && ['sport', 'hit', 'kick', 'sand', 'bounce'].some(has) || has('sport') && has('hit')) continue;   // two clues that say nearly the same thing
+    const others = mix(IDS.filter(o => o !== id && clues.some(c => fits(o, c) === 0))), shelf = [];
+    // a clue is needed when something on the shelf fits all the others but not this one
+    const needed = clues.filter(c => { const o = others.find(o => !shelf.includes(o) && fits(o, c) === 0 && clues.every(d => d === c || fits(o, d) === 1)); if (o) shelf.push(o); return o; });
+    if (needed.length < 2 || clues.some(c => !c[1] && !needed.includes(c))) continue;
+    const alike = o => clues.filter(c => fits(o, c) === 1).length + (THINGS[o].kind === t.kind ? 1 : 0), many = (o, max) => shelf.concat(id).filter(s => THINGS[s].kind === THINGS[o].kind).length < max;
+    const rest = level === 1 ? others : others.map((o, i) => [alike(o) * (level === 2 ? 1 : 3) + Math.random() * 3, o]).sort((a, b) => b[0] - a[0]).map(v => v[1]);
+    for (const o of rest) if (shelf.length < 8 && !shelf.includes(o) && many(o, level === 1 ? 2 : level === 2 ? 3 : 5)) shelf.push(o);
+    if (shelf.length < 8) continue;
+    clues.sort((a, b) => (b[1] - a[1]) || (COLORS.includes(b[0]) - COLORS.includes(a[0])));   // the color first, "not" last
+    return { id, clues, shelf: mix(shelf.concat(id)) };
+  }
+  return null;
+}
+
+// ---------- one thing in the picture: standing on (x, y), h tall, never wider than its shelf space ----------
+const sized = (id, s = 1) => { const [W, H] = SIZE[id], h = Math.min(THINGS[id].h, 238 * H / W) * s; return [h * W / H, h]; };
+function put(id, x, y, s, cls) {
+  const [w, h] = sized(id, s), px = Math.max(w, 120), py = Math.max(h, 120);
+  const g = thing(id, `<image href="${ART[id]}" x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}"/>`, cls);
+  g.insertAdjacentHTML('afterbegin', `<rect x="${x - px / 2}" y="${y - h / 2 - py / 2}" width="${px}" height="${py}" fill="transparent"/>`);   // little things are easy to grab too
+  g.at = [x, y]; g.hh = h; g.ww = w;
+  g.shade = add(`<ellipse class="shade" cx="${x}" cy="${y - 1}" rx="${w * .44}" ry="${9 * (s || 1)}" fill="#3b1c08" opacity=".28"/>`, G('behind'));
+  return g;
+}
+const held = d => [d.g.at[0] + d.x - d.x0, d.g.at[1] - d.g.hh / 2 + d.y - d.y0];   // the middle of the thing in your hand
+const lift = d => { d.g.shade.style.opacity = 0; }, back = d => { setTimeout(() => { d.g.shade.style.opacity = ''; }, 260); return false; };
+
+// ---------- the clues ----------
+const box = document.getElementById('clues');
+function talk(html, cls) { box.className = 'clues ' + cls; box.innerHTML = html; }
+const hush = () => box.classList.add('hide');
+const clueRows = pop => P.clues.map((c, i) => `<p class="clue${pop ? ' in' : ''}" style="animation-delay:${.7 + i * 1.1}s">${says(c)}</p>`).join('');
+
+// ---------- the job: 3 people, each a little harder ----------
+const PEOPLE = mix(['a', 'b', 'c', 'd', 'e', 'f']).slice(0, 3), COUNT = 3;
+const WHO = { x: 1290, y: 985, h: 640 }, DESK = { x: 606, y: 678, s: .56 }, TRAY = { x: 1000, y: 1009 };
+const COLS = [679, 1000, 1321], ROWS = [324, 630, 938];
+let turn = 0, P = null, step = 0, misses = 0, lastTap = null;
+const used = (SAVE.get('last', []) || []).slice();   // not the same lost things as last time
+const personArt = () => { const k = 'person-' + PEOPLE[turn], [W, H] = SIZE[k], w = WHO.h * W / H; WHO.w = w; return `<image href="${ART[k]}" x="${WHO.x - w / 2}" y="${WHO.y - WHO.h}" width="${w}" height="${WHO.h}"/>`; };
+function frontRoom(here) {   // the officer stands behind the desk, the person in front of it
+  const [W, H] = SIZE.officer, h = 590, w = h * W / H;
+  scene(photo('bgRoom') + `<svg x="0" y="0" width="2000" height="665" viewBox="0 0 2000 665"><image href="${ART.officer}" x="${765 - w / 2}" y="262" width="${w}" height="${h}"/></svg>
+    <g class="person" id="person" style="transform:translateX(${here ? 0 : 1000}px)"><ellipse cx="${WHO.x}" cy="${WHO.y - 8}" rx="112" ry="17" fill="#5a3412" opacity=".22"/>${personArt()}</g>`);
+}
+async function nextPerson() {
+  step = 0; misses = 0; busy = true; P = puzzle(turn + 1, used); used.push(P.id); drawTasks(true); quiet(); hush();
+  frontRoom(false); await wait(250); G('person').style.transform = 'none'; await wait(1300);
+  talk(`<p>I lost something. Can you help me find it?</p>${clueRows(true)}<button class="ok" id="goFind">Find it</button>`, 'talk'); G('goFind').onclick = find; busy = false;
+}
+function find() {
+  if (busy || step) return; busy = true; hush(); step = 1; drawTasks(true); lastTap = null;
+  setTimeout(() => {
+    scene(photo('bgShelf')); P.shelf.forEach((id, i) => { put(id, COLS[i % 3], ROWS[Math.floor(i / 3)], 1, 'pick'); }); talk(clueRows(), 'find');
+    if (!turn) guide('Put it on the tray.'); busy = false;
+  }, 300);
+}
+const HANDLERS_FIND = {
+  grab(d) { lift(d); lastTap = d.id; quiet(); },
+  drop(d) {
+    const [x, y] = held(d), far = Math.hypot(d.x - d.x0, d.y - d.y0);
+    if (far < 45 || y < 850 || x < 640 || x > 1360) { if (far < 12) shakeIt(d.g); return back(d); }
+    const miss = P.clues.findIndex(c => fits(d.id, c) === 0);
+    if (miss >= 0) {   // the clue it misses lights up
+      const c = box.querySelectorAll('.clue')[miss]; c.classList.remove('miss'); void c.offsetWidth; c.style.animationDelay = '0s'; c.classList.add('miss'); setTimeout(() => c.classList.remove('miss'), 2600);
+      beep(SAD, 'bad'); if (++misses >= 3) T(P.id).classList.add('on');   // after three tries the right one glows
+      return back(d);
+    }
+    busy = true; quiet(); d.g.classList.remove('pick', 'on'); moveTo(d.g, TRAY.x - d.g.at[0], TRAY.y - d.g.at[1], 200);
+    setTimeout(() => { beep(GOOD); starBurst(TRAY.x, TRAY.y - d.g.hh / 2); }, 220); setTimeout(giveBack, 1500); return true;
+  },
+};
+function giveBack() {
+  step = 2; drawTasks(true); hush(); frontRoom(true); put(P.id, DESK.x, DESK.y, DESK.s, 'pick on'); busy = false;
+  if (!turn) guide('Give it back.');
+}
+const HANDLERS_GIVE = {
+  grab(d) { lift(d); quiet(); },
+  drop(d) {
+    const [x, y] = held(d); if (Math.abs(x - WHO.x) > WHO.w / 2 + 70 || y < WHO.y - WHO.h - 40) return back(d);
+    busy = true; const g = d.g, hx = WHO.x - WHO.w * .4, hy = WHO.y - WHO.h * .3; g.classList.remove('pick', 'on');   // it goes into their hand
+    moveTo(g, hx - g.at[0], hy + g.hh * .75 - g.at[1], 220).then(thanks); return true;
+  },
+};
+async function thanks() {
+  const g = T(P.id), who = G('person'); beep(GOOD); starBurst(WHO.x, WHO.y - WHO.h * .6); who.appendChild(g);
+  talk(`<p>That is my ${THINGS[P.id].name}! Thank you!</p>`, 'talk'); step = 3; drawTasks();
+  await wait(window.tbReadMs ? tbReadMs('') : 4500); for (let i = 0; i < 20 && window.speechSynthesis && speechSynthesis.speaking; i++) await wait(300);
+  hush(); who.style.transform = 'translateX(1000px)'; await wait(1200);
+  if (++turn < COUNT) return nextPerson();
+  SAVE.set('last', used.slice(-3)); SAVE.set('done', SAVE.get('done', 0) + 1);
+  payMe(10, 'Helped with Lost and Found at the Police Station', 'You helped 3 people find the things they lost.', 'Help more people');
+}
+// the guided hand, when a player seems unsure: the thing they tapped goes to the tray, or the thing on the desk goes to the person (activity-rules.md 6)
+addEventListener('load', () => tbUnsure('#play', () => {
+  if (busy || drag || !P) return null;
+  if (step === 1) { const g = T(lastTap || P.shelf[0]); return { k: 'find' + turn, from: g.querySelector('.art'), to: tbAt(room, TRAY.x, TRAY.y - 30) }; }
+  return step === 2 ? { k: 'give' + turn, from: T(P.id).querySelector('.art'), to: tbAt(room, WHO.x, WHO.y - WHO.h * .4) } : null;
+}));
+
+// ---------- dragging: press on a thing, carry it, let go ----------
+let drag = null;
+const handlerFor = () => step === 1 ? HANDLERS_FIND : step === 2 ? HANDLERS_GIVE : null;   // each: { grab(d), drop(d) }
+room.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.thing'); if (!g || busy || drag) return;
+  const id = g.dataset.id, h = handlerFor(id);
+  if (!h) return;
+  if (h.tap) { e.preventDefault(); h.tap(g); return; }
+  if (!g.classList.contains('pick') || (h.pick && !h.pick(g))) { shakeIt(g); return; }
+  e.preventDefault(); try { room.setPointerCapture(e.pointerId); } catch (err) {}
+  const p = svgPt(e);
+  drag = { g, id, h, x0: p.x, y0: p.y, x: p.x, y: p.y, base: g.style.transform || '' };
+  g.classList.add('held'); g.parentNode.appendChild(g); g.style.transition = 'none';
+  if (h.grab) h.grab(drag);
+});
+room.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = svgPt(e); drag.x = p.x; drag.y = p.y;
+  drag.g.style.transform = `translate(${p.x - drag.x0}px, ${p.y - drag.y0}px)`;
+  if (drag.h.move) drag.h.move(drag);
+});
+function letGo() {
+  if (!drag) return; const d = drag; drag = null;
+  d.g.classList.remove('held');
+  if (d.h.drop && d.h.drop(d)) return;   // used: the drop handler moves it on
+  goBack(d.g);
+}
+room.addEventListener('pointerup', letGo); room.addEventListener('pointercancel', letGo);
+function goBack(g) { g.style.transition = 'transform .3s ease-out'; g.style.transform = ''; }
+function starPts(cx, cy, R, r) { let s = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; s += `${(cx + Math.cos(a) * q).toFixed(1)},${(cy + Math.sin(a) * q).toFixed(1)} `; } return s; }
+function starBurst(cx, cy) {
+  let stars = ''; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; stars += `<polygon points="${starPts(cx, cy, 22, 9)}" fill="#ffd34d" style="--bx:${Math.cos(a) * 190}px;--by:${Math.sin(a) * 150}px"/>`; }
+  const g = add(`<g class="burst">${stars}</g>`, document.getElementById('fx')); setTimeout(() => g.remove(), 1000);
+}
+
+// ---------- task bar ----------
+const im = (k, h) => { const [W, H] = SIZE[k], w = h * W / H; return `<image href="${ART[k]}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/>`; };
+const ICON = {
+  listen: () => { const k = 'person-' + PEOPLE[Math.min(turn, COUNT - 1)], [W, H] = SIZE[k]; return `<svg x="-20" y="-20" width="40" height="40" viewBox="0 0 ${W} ${W}" preserveAspectRatio="xMidYMin slice"><image href="${ART[k]}" width="${W}" height="${H}"/></svg>`; },
+  find: () => im('junk-umbrella', 36), give: () => im('junk-backpack', 38),
+  check: () => `<circle r="20" fill="#5fae7a"/><path d="M-9 0 L-3 7 L10 -7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+};
+const STEPS = [['listen', 'Listen'], ['find', 'Find'], ['give', 'Give back']];
+function fitTasks() { const t = document.getElementById('tasks'); t.classList.remove('tight'); t.classList.toggle('tight', t.scrollWidth > t.clientWidth || t.lastElementChild.getBoundingClientRect().right > t.getBoundingClientRect().right - 56); }
+window.addEventListener('resize', () => fitTasks());
+function drawTasks(pop) {
+  document.getElementById('tasks').innerHTML = STEPS.map(([k, name], i) => (i ? `<i class="trail${i <= step ? ' done' : ''}"></i>` : '') +
+    `<div class="task${i < step ? ' done' : i === step ? ' cur' + (pop ? ' pop' : '') : ''}"><svg viewBox="-24 -24 48 48">${ICON[i < step ? 'check' : k]()}</svg><span>${name}</span></div>`).join('');
+  fitTasks();
+}
+document.getElementById('tasks').addEventListener('click', e => { if (e.target.closest('.task.cur')) nudge(); });
+
+// ---------- Getting paid: the Vet Clinic thanks card, with the police officer ----------
+const COIN = '<svg viewBox="0 0 64 36"><rect x="1" y="3" width="62" height="32" rx="5" fill="#468a5e"/><rect x="1" y="1" width="62" height="32" rx="5" fill="#8fd1a4"/>' +
+  '<rect x="5" y="5" width="54" height="24" rx="3" fill="none" stroke="#5fae7a" stroke-width="2.4"/><ellipse cx="32" cy="17" rx="10" ry="10" fill="#e6f8ee"/>' +
+  '<circle cx="12" cy="17" r="3" fill="#5fae7a"/><circle cx="52" cy="17" r="3" fill="#5fae7a"/>' +
+  '<text x="32" y="23.5" text-anchor="middle" font-family="Verdana, Geneva, sans-serif" font-size="17" font-weight="bold" fill="#3e6e4b">$</text></svg>';
+function payMe(amount, words, say, again) {
+  quiet(); busy = true;
+  const ad = document.getElementById('allDone'), m = document.getElementById('adMoney');
+  document.getElementById('adDoll').src = ART.officer;
+  document.getElementById('adSay').textContent = say; document.getElementById('adAgain').textContent = again;
+  m.innerHTML = `${COIN}<span>+$${amount}</span>`;
+  ad.classList.remove('paid'); ad.classList.add('open'); ad.setAttribute('aria-hidden', 'false');
+  beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]]);
+  setTimeout(() => {
+    const to = document.getElementById('tbCard'), c = m.querySelector('svg').getBoundingClientRect();
+    const t = to ? to.getBoundingClientRect() : { left: innerWidth - 80, top: innerHeight - 60, width: 60, height: 40 };
+    for (let i = 0; i < 6; i++) setTimeout(() => {
+      const coin = document.createElement('div'); coin.className = 'pay-coin'; coin.innerHTML = COIN;
+      coin.style.left = (c.left + c.width / 2 + i * 6) + 'px'; coin.style.top = (c.top + c.height / 2) + 'px';
+      document.body.appendChild(coin); void coin.offsetWidth;
+      coin.style.left = (t.left + t.width / 2) + 'px'; coin.style.top = (t.top + t.height / 2) + 'px'; coin.style.transform = 'scale(.6) rotate(200deg)';
+      setTimeout(() => { coin.remove(); beep([[1319 + i * 60, 0, .08]]); }, 760);
+    }, i * 110);
+    setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); }, 6 * 110 + 760);
+  }, 1400);
+}
+// ---------- frame: as big as the screen allows (the room keeps its shape) ----------
+const frame = document.getElementById('frame');
+const short = matchMedia('(max-height: 600px)'), backBtn = document.querySelector('header .backtown');
+function placeBack() { if (window.tbTakeBack) tbTakeBack(backBtn); fitFrame(); }   // Back to town sits at the toolbar's far left (Mac, Dec 3, 2026)
+// the frame stops above the toolbar, so the toolbar never covers the room, its directions or its pop-ups (iPad check, Mac, Dec 1, 2026);
+// short screens (a phone on its side) keep the full size
+// the toolbar's doll button stands taller than the bar: when the frame would reach down to it, the (centered) frame
+// stays short or narrow enough to end before it, whichever keeps the room bigger
+function tbW(g, fr, barH, k) {
+  const tb = document.getElementById('tb'), me = document.getElementById('tbMe');
+  if (!tb || !me || !me.offsetWidth) return Infinity;
+  const ts = getComputedStyle(tb), t = tb.getBoundingClientRect(), m = me.getBoundingClientRect(), gr = g.getBoundingClientRect();
+  const meLeft = innerWidth - (parseFloat(ts.right) || 0) - (t.right - m.left), meTop = innerHeight - (parseFloat(ts.bottom) || 0) - (t.bottom - m.top);
+  const free = meTop - 8 - fr.getBoundingClientRect().top - barH;   // room height that still ends above the doll button
+  return Math.max(280, free * k);   // the toolbar is one bar across the bottom (Dec 3, 2026): the frame always ends above it
+}
+function tbRoom(g, refit) {
+  const tb = document.getElementById('tb'); if (!tb) return 0;
+  if (!tb.tbFit) { tb.tbFit = 1; new ResizeObserver(() => refit()).observe(tb); }
+  if (!tb.offsetHeight) return 0;
+  const gb = g.getBoundingClientRect().bottom - parseFloat(getComputedStyle(g).paddingBottom);   // how far the space reaches into the toolbar
+  return Math.max(0, gb - (innerHeight - tb.offsetHeight - (parseFloat(getComputedStyle(tb).bottom) || 0)) + 8);
+}
+function fitFrame() {
+  const g = document.getElementById('game'), cs = getComputedStyle(g), hd = document.querySelector('header');
+  const w = g.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const top = 0;   // no row above the frame: Back to town is in the toolbar
+  const h = g.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - top - document.querySelector('.taskbar').offsetHeight - tbRoom(g, fitFrame);
+  const fw = Math.max(280, Math.min(w, tbW(g, frame, document.querySelector('.taskbar').offsetHeight, 2000 / 1116), h * 2000 / 1116));
+  frame.style.width = fw + 'px'; document.documentElement.style.setProperty('--u', fw / 100 + 'px');
+  document.body.classList.toggle('up', innerWidth < 760 && innerHeight > innerWidth);   // a phone held up: the clues go under the picture
+  document.body.classList.toggle('side', innerHeight < 600 && innerWidth > innerHeight && (innerWidth - fw) / 2 > 130);   // a phone on its side: the clues go beside it
+}
+short.addEventListener('change', placeBack); addEventListener('resize', fitFrame);
+new ResizeObserver(fitFrame).observe(document.querySelector('.taskbar'));
+document.getElementById('bldgLogo').innerHTML = `<img src="${ART.logo}" alt="Police Station logo">`;
+
+document.getElementById('adAgain').addEventListener('click', () => location.reload());
+document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });
+placeBack(); nextPerson();
+// the logo goes back to the station's front room, with no welcome pop-up (Mac, Dec 6, 2026)
+function toRoom() { try { sessionStorage.setItem('myTown.noCard', '1'); } catch (e) {} location.href = '../index.html#police'; }
+{ const l = document.getElementById('bldgLogo'); l.style.cursor = 'pointer'; l.setAttribute('role', 'link'); l.setAttribute('aria-label', 'Back to the start of the building'); l.addEventListener('click', toRoom); }
