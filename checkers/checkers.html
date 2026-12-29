@@ -965,7 +965,7 @@
   if (typeof data.money !== 'number') { data.money = 20; data.ledger = [{ w: 'Starting money', a: 20 }]; if (!(data.backpack || []).length) data.backpack = ['plant-succulent']; tbSave(); }
   data.ledger = data.ledger || [];
   data.backpack = (data.backpack || []).slice(0, 6);
-  const GONE = /^(dog-disc|toy-car-(classic|bat|red|race)|sport-boxing-gloves|cat-tunnel)$/;   // taken out of town: the flying disc and the model cars (Mac, Dec 7, 2026), the boxing gloves (Dec 22, 2026), the Cat Tunnel (Dec 28, 2026)
+  const GONE = /^(dog-disc|toy-car-(classic|bat|red|race)|sport-boxing-gloves|cat-tunnel|trophy-lf1)$/;   // taken out of town: the flying disc and the model cars (Mac, Dec 7, 2026), the boxing gloves (Dec 22, 2026), the Cat Tunnel (Dec 28, 2026), the magnifying glass trophy (Dec 29, 2026)
   if (data.outfit && GONE.test(data.outfit.hold || '')) { data.outfit.hold = null; tbSave(); }
   const SWAP = { 'cat-zoom-ball': 'cat-balls', 'cat-bell-ball': 'cat-mouse', 'cat-yarn-ball': 'cat-mouse', 'cat-feather-ball': 'cat-mouse', 'cat-feather-wand': 'cat-mouse' };   // old cat toys turn into the new ones (Mac, Dec 17, 2026)
   if ((data.closet || []).includes('hoodie_pullover')) { data.closet = [...new Set(data.closet.map(p => p === 'hoodie_pullover' ? 'hoodie_pocket_charcoalgray' : p))]; tbSave(); }   // the Pullover Hoodie's new id (Dec 25, 2026)
@@ -1555,8 +1555,8 @@
     { id: 'wr2', name: 'Compost Star', game: 'Compost', pic: 1, thing: 'act-compost', at: WASTE, room: 'waste', how: 'Make compost at the Waste and Recycling Center.', did: 'You made compost at the Waste and Recycling Center.' },
     { id: 'wr3', name: 'Trash Star', game: 'Sorting trash', pic: 1, thing: 'act-trash', at: WASTE, room: 'waste', how: 'Sort trash at the Waste and Recycling Center.', did: 'You sorted trash at the Waste and Recycling Center.' },
     { id: 'wr4', name: 'Clean Town Hero', game: 'Waste and Recycling Center', pic: 1, thing: 'logo-waste-center', at: WASTE, room: 'waste', how: 'Recycle, make compost and sort trash.', did: 'You recycled, made compost and sorted trash.' },
-    { id: 'lf1', name: 'Super Finder', game: 'Lost and Found', pic: 1, thing: 'career-police', at: POLICE, room: 'police', how: 'Finish Lost and Found at the Police Station.', did: 'You finished Lost and Found at the Police Station.' },   // Mac's trophy, Dec 29, 2026
     { id: 'fw1', name: 'Map Reader', game: 'Find the Way', pic: null, thing: 'career-police', at: POLICE, room: 'police', how: 'Finish Find the Way at the Police Station.', did: 'You finished Find the Way at the Police Station.' },   // Dec 29, 2026; the standard trophy until Mac's picture comes
+    { id: 'pd1', name: 'Police Badge', game: 'Police Station', pic: 1, thing: 'logo-police', at: POLICE, room: 'police', how: 'Finish Lost and Found, Find the Way and Safe Crossing.', did: 'You finished Lost and Found, Find the Way and Safe Crossing.' },   // Mac's trophy for all 3 police jobs, Dec 29, 2026
     { id: 'pn1', name: 'Piano Star', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play a piano song on the beat.', did: 'You played a piano song on the beat.' },   // then the piano has harder songs (school/game-parts.txt SONGS; Mac, Dec 18, 2026)
     { id: 'pn2', name: 'Master Pianist', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play all 4 piano songs on the beat.', did: 'You played all 4 piano songs on the beat.' },   // Mac, Dec 20, 2026
     { id: 'gt1', name: 'Guitar Star', game: 'Guitar', pic: 1, thing: 'trophy-thing-guitar', at: SCHOOL, room: 'schoolMusic', how: 'Play a guitar song on the beat.', did: 'You played a guitar song on the beat.' },   // Mac's trophies, Dec 22, 2026
@@ -1574,6 +1574,7 @@
   const TROPHY_STD = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240"><ellipse cx="100" cy="226" rx="86" ry="11" fill="#e3d6c8"/><path d="M28 196h144v16q0 12-12 12H40q-12 0-12-12z" fill="#934917"/><rect x="38" y="168" width="124" height="32" rx="7" fill="#b86123"/><rect x="72" y="178" width="56" height="13" rx="3" fill="#e9c48a"/><path d="M64 170q0-16 36-16t36 16z" fill="#e7a91c"/><rect x="88" y="124" width="24" height="34" fill="#e7a91c"/><path d="M52 40H28q-6 40 34 56" fill="none" stroke="#e7a91c" stroke-width="11" stroke-linecap="round"/><path d="M148 40h24q6 40-34 56" fill="none" stroke="#e7a91c" stroke-width="11" stroke-linecap="round"/><path d="M48 24h104v34q0 66-52 74q-52-8-52-74z" fill="#f6c445"/><path d="M62 34h12v30q0 34 18 52q-30-10-30-52z" fill="#fde49a" opacity=".8"/><rect x="42" y="18" width="116" height="14" rx="7" fill="#e7a91c"/><polygon points="100,52 108,69 127,71 113,84 117,103 100,93 83,103 87,84 73,71 92,69" fill="#fff3c4"/></svg>`);
   const troPic = t => t.pic ? ROOT + 'items/trophy-' + t.id + '.webp' : TROPHY_STD;
   if (!Array.isArray(data.trophies)) data.trophies = [];
+  if (data.trophies.includes('lf1')) { data.trophies = data.trophies.filter(id => id !== 'lf1'); if (data.troTut === 'lf1') data.troTut = 'done'; tbSave(); }   // the magnifying glass trophy is gone (Mac, Dec 29, 2026)
   const has = id => data.trophies.includes(id);
   window.tbTrophies = TROPHIES;
   // a trophy you win also goes in your backpack, to put on your closet shelf (Mac, Dec 7, 2026); item id trophy-<id>

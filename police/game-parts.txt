@@ -617,7 +617,7 @@ function payMe(amount, words, say, again) {
       coin.style.left = (t.left + t.width / 2) + 'px'; coin.style.top = (t.top + t.height / 2) + 'px'; coin.style.transform = 'scale(.6) rotate(200deg)';
       setTimeout(() => { coin.remove(); beep([[1319 + i * 60, 0, .08]]); }, 760);
     }, i * 110);
-    setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); setTimeout(() => { if (window.tbTrophy) tbTrophy(WAY ? 'fw1' : 'lf1'); }, 900); }, 6 * 110 + 760);
+    setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); setTimeout(() => { if (window.tbTrophy) tbTrophy([WAY && 'fw1', ['done', 'ways', 'cross'].every(k => SAVE.get(k, 0)) && 'pd1']); }, 900); }, 6 * 110 + 760);
   }, 1400);
 }
 // ---------- frame: as big as the screen allows (the room keeps its shape) ----------
