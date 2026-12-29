@@ -354,7 +354,7 @@
   #tbSet { position: fixed; inset: 0; z-index: 57; display: flex; align-items: center; justify-content: center; padding: 16px 16px 120px; box-sizing: border-box;
     background: rgba(43, 35, 64, .3); opacity: 0; pointer-events: none; transition: opacity .25s; font-family: Verdana, Geneva, sans-serif; }
   #tbSet.open { opacity: 1; pointer-events: auto; }
-  #tbSet .ts-box { position: relative; width: min(440px, 100%); box-sizing: border-box; padding: 24px 26px 28px; background: #fff; border-radius: 30px; color: #4a3b5c;
+  #tbSet .ts-box { position: relative; inset: auto; display: block; width: min(510px, 100%); box-sizing: border-box; padding: 24px 26px 28px; background: #fff; border-radius: 30px; color: #4a3b5c;
     box-shadow: 0 0 0 2px #f3edf8, 0 14px 40px rgba(74, 59, 92, .25); transform: translateY(30px) scale(.7); transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
   #tbSet.open .ts-box { transform: none; }
   #tbSet h3 { margin: 0 0 18px; text-align: center; font-size: 28px; }
@@ -365,7 +365,9 @@
   #tbSet .ts-tab.on { background: #fff; color: #4a3b5c; box-shadow: 0 3px 0 #e6dcef; }
   #tbSet .ts-page { display: flex; flex-direction: column; gap: 12px; text-align: center; }
   #tbSet .ts-page[hidden] { display: none; }
-  #tbSet .ts-tab { white-space: nowrap; padding: 0 4px; font-size: 15px; } #tbSet .ts-hand { margin: 0; } #tbSet .ts-hand .ts-tab { min-height: 64px; } #tbSet .ts-hand .ts-tab.on { background: #4a9be0; color: #fff; box-shadow: 0 3px 0 #3479b8; }
+  #tbSet .ts-tab { white-space: nowrap; flex: 1 1 auto; padding: 0 14px; font-size: 15px; } #tbSet .ts-hand .ts-tab { flex: 1 1 0; }   /* the same room on both sides of every word (Mac, Dec 28, 2026) */
+  @media (max-width: 520px) { #tbSet .ts-box { padding: 24px 16px 24px; } #tbSet .ts-tabs { gap: 2px; } #tbSet .ts-tab { padding: 0 5px; font-size: 12px; } }
+  #tbSet .ts-hand { margin: 0; } #tbSet .ts-hand .ts-tab { min-height: 64px; } #tbSet .ts-hand .ts-tab.on { background: #4a9be0; color: #fff; box-shadow: 0 3px 0 #3479b8; }
   #tbSet .ts-page p { margin: 0; font-size: 14px; line-height: 1.45; color: #6b5a80; }
   #tbSet .tb-big { --c: #5fae7a; --e: #468a5e; min-height: 54px; border: none; border-radius: var(--br); background: var(--shine), var(--c); color: #fff; font: bold 19px Verdana, Geneva, sans-serif; cursor: pointer;
     display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: var(--b3d), 0 4px 0 var(--e); }
