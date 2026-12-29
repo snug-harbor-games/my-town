@@ -742,11 +742,18 @@
 </style>
 <script>if (/^#(?!town$)\w/.test(location.hash)) document.documentElement.classList.add('room-first');   /* opening a room: don't flash the town map first (Mac, Nov 26, 2026) */</script>
 <style>.room-first #wrap { visibility: hidden; }</style>
-<!-- The opening screen (Mac, Dec 28, 2026): its own screen, shown once each time the website is opened (not when you come back to town from a game or open a room). -->
+<!-- The opening screen (Mac, Dec 28, 2026): its own screen, shown every time the website is opened or refreshed (not when you come back to town from a game). -->
 <script>(function () {
-  var seen = null; try { seen = sessionStorage.getItem('myTown.opened'); sessionStorage.setItem('myTown.opened', '1'); } catch (e) { seen = '1'; }
-  var nav = (performance.getEntriesByType('navigation')[0] || {}).type, inside = document.referrer.indexOf(location.origin + '/') === 0 && nav !== 'reload';
-  if (!seen && !inside && !/^#(?!town$)\w/.test(location.hash) && !/[?&]spots\b/.test(location.search)) document.documentElement.classList.add('opening');
+  var H = document.documentElement, seen = null, stay = 0;
+  try { seen = sessionStorage.getItem('myTown.opened'); sessionStorage.setItem('myTown.opened', '1'); stay = +sessionStorage.getItem('myTown.stay') || 0; sessionStorage.removeItem('myTown.stay'); } catch (e) {}
+  var nav = (performance.getEntriesByType('navigation')[0] || {}).type;
+  // already playing: back from a game, the browser's Back button, or a trophy or job card that reloads this page
+  var inside = Date.now() - stay < 5000 || nav === 'back_forward' || (nav !== 'reload' && (location.protocol === 'file:' ? !!seen : document.referrer.indexOf(location.origin + '/') === 0));
+  if (!inside && !/[?&]spots\b/.test(location.search)) {
+    if (/^#(?!town$)\w/.test(location.hash)) history.replaceState(null, '', '#town');   // Play always goes to the town
+    H.classList.remove('room-first'); H.classList.add('opening');
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#tbTroGo, .tu-job')) try { sessionStorage.setItem('myTown.stay', Date.now()); } catch (x) {} }, true);
 })();</script>
 <style>
   #opening { display: none; }
