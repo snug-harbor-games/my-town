@@ -1540,6 +1540,7 @@
   const REC = { name: 'Rec Center', logo: 'logo-rec-center', c: '#3a64b8', e: '#284b91' }, PLAY = { name: 'Arcade', logo: 'logo-play-center', c: '#4a9be0', e: '#3479b8' };
   const VET = { name: 'Vet Clinic', logo: 'logo-vet-clinic', c: '#5fae7a', e: '#468a5e' };
   const SCHOOL = { name: 'School', logo: 'logo-school', c: '#2f8ca3', e: '#226b7d' };
+  const WASTE = { name: 'Waste and Recycling Center', logo: 'logo-waste-center', c: '#468a5e', e: '#356b48' };
   const TROPHIES = [
     { id: 'bb1', name: 'Hoops Rookie', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 15 points in one basketball game.', did: 'You scored 15 points in one basketball game.' },
     { id: 'bb2', name: 'Hoops Star', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 30 points in one basketball game.', did: 'You scored 30 points in one basketball game.' },
@@ -1559,6 +1560,10 @@
     { id: 'ah2', name: 'Hockey Master', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Win a game of air hockey 3 to 0.', did: 'You won a game of air hockey 3 to 0.' },
     { id: 'vt1', name: 'Dog Helper', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help a dog at the Vet Clinic.', did: 'You helped a dog at the Vet Clinic.' },
     { id: 'vt2', name: 'Pet Hero', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help 10 animals at the Vet Clinic.', did: 'You helped 10 animals at the Vet Clinic.' },
+    { id: 'wr1', name: 'Recycling Star', game: 'Recycling', pic: 1, thing: 'act-recycle', at: WASTE, room: 'waste', how: 'Recycle at the Waste and Recycling Center.', did: 'You recycled at the Waste and Recycling Center.' },   // Mac's trophies, Dec 28, 2026
+    { id: 'wr2', name: 'Compost Star', game: 'Compost', pic: 1, thing: 'act-compost', at: WASTE, room: 'waste', how: 'Make compost at the Waste and Recycling Center.', did: 'You made compost at the Waste and Recycling Center.' },
+    { id: 'wr3', name: 'Trash Star', game: 'Sorting trash', pic: 1, thing: 'act-trash', at: WASTE, room: 'waste', how: 'Sort trash at the Waste and Recycling Center.', did: 'You sorted trash at the Waste and Recycling Center.' },
+    { id: 'wr4', name: 'Clean Town Hero', game: 'Waste and Recycling Center', pic: 1, thing: 'logo-waste-center', at: WASTE, room: 'waste', how: 'Recycle, make compost and sort trash.', did: 'You recycled, made compost and sorted trash.' },
     { id: 'pn1', name: 'Piano Star', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play a piano song on the beat.', did: 'You played a piano song on the beat.' },   // then the piano has harder songs (school/game-parts.txt SONGS; Mac, Dec 18, 2026)
     { id: 'pn2', name: 'Master Pianist', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play all 4 piano songs on the beat.', did: 'You played all 4 piano songs on the beat.' },   // Mac, Dec 20, 2026
     { id: 'gt1', name: 'Guitar Star', game: 'Guitar', pic: 1, thing: 'trophy-thing-guitar', at: SCHOOL, room: 'schoolMusic', how: 'Play a guitar song on the beat.', did: 'You played a guitar song on the beat.' },   // Mac's trophies, Dec 22, 2026

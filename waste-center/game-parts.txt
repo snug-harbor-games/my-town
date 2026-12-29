@@ -495,6 +495,7 @@ function sortBelt() {   // things ride by. Take out what can be recycled; the tr
   beltScene();
   const good = mix(['water', 'cola', 'tin', 'news', 'box', 'paper', 'jar', 'glass']).slice(0, 5), bad = mix(['pizza', 'chips', 'toycar', 'sponge', 'pouch', 'sock', 'plate', 'mug', 'candy', 'cup', 'shopbag']).slice(0, 5);
   const line = [good[0], bad[0], ...mix([...good.slice(1), ...bad.slice(1)])], cars = [];
+  let help = 1;   // the belt's speed: it slows down for a player who needs more time (Mac, Dec 28, 2026)
   let left = line.length, heldCar = null, run = 0, last = performance.now(), shown = 0, stuck = null;   // shown: how many of the first two are put away
   const place = (c, x, y, s) => { c.x = x; c.y = y; c.s = s; c.el.setAttribute('transform', `translate(${x} ${y}) scale(${s})`); };
   line.forEach((k, i) => {
@@ -506,14 +507,15 @@ function sortBelt() {   // things ride by. Take out what can be recycled; the tr
   const tick = now => {
     if (!G('cars') || !cars.length) return;
     const dt = Math.min(50, now - last) / 1000; last = now;
-    run += ((stuck || (heldCar && shown < 2) ? 0 : 1) - run) * Math.min(1, dt * 6);   // it waits only for the first two things; after that it keeps going while you sort (Mac, Dec 16, 2026)
+    const late = cars.some(c => c !== heldCar && ITEM[c.k].kind !== 'trash' && c.d > BELT - 950 && c.d < BELT - 190);   // recycling nobody took yet is near the end: slow down so it can still be grabbed
+    run += ((stuck || (heldCar && shown < 2) ? 0 : late ? Math.min(help, .4) : help) - run) * Math.min(1, dt * 6);   // it waits only for the first two things; after that it keeps going while you sort (Mac, Dec 16, 2026)
     if (run > .01) {
       const by = 211.5 * run * dt; turnBelt(by);
       cars.slice().forEach(c => {
         c.d += by; if (c === heldCar || c.d < 0) return;   // the place of a thing you hold rides on too
         c.el.style.display = ''; const [x, y] = along(MID, Math.min(c.d, BELT)); place(c, x, y + 10, sizeAt(c.d)); c.el.setAttribute('opacity', Math.min(1, c.d / 70));
         const can = ITEM[c.k].kind !== 'trash';
-        if (c.d >= BELT + 10) { if (can) { again(c); showToast(`We can recycle ${the(c.k)}. Here ${isAre(c.k) === 'are' ? 'they come' : 'it comes'} again!`); return; } c.el.remove(); gone(c); beep([[150, 0, .1]]); return; }
+        if (c.d >= BELT + 10) { if (can) { help = Math.max(.35, help * .7); again(c); showToast(`We can recycle ${the(c.k)}. Here ${isAre(c.k) === 'are' ? 'they come' : 'it comes'} again!`); return; } c.el.remove(); gone(c); beep([[150, 0, .1]]); return; }
         if (c.n < 2 && c.n === shown && !stuck && c.d > 700) { stuck = c; c.g.classList.add('on'); if (c.n) guide('Put the trash in the trash bin.'); swipeHint(G('fx'), x, y - 60, (can ? 390 : 1424) - x, 930 - y, 1); }   // the first two wait and show how
       });
     }
@@ -531,7 +533,7 @@ function sortBelt() {   // things ride by. Take out what can be recycled; the tr
       hideReadout(); const c = d.g.car, g = d.g, trashy = ITEM[c.k].kind === 'trash', x = c.x, y = c.y - g.hh * c.s / 2; g.style.transform = ''; g.style.transition = 'none';
       const bin = y > 800 && Math.abs(x - 390) < 230 ? 'r' : y > 800 && Math.abs(x - 1424) < 230 ? 't' : '';
       if (bin && (bin === 't') === trashy) {
-        if (c.n < 2) { shown++; if (c.n === 1) guide('Keep sorting!'); } if (stuck === c) stuck = null; heldCar = null; c.el.remove();
+        if (c.n < 2) { shown++; if (c.n === 1) guide('Keep sorting!'); } if (stuck === c) stuck = null; heldCar = null; help = Math.min(1, help + .06); c.el.remove();
         const n = put('in', c.k, c.x, c.y, c.s, ''); into(n, trashy ? 1424 : 390, trashy ? 964 : 970); setTimeout(() => beep(GOOD), 420); gone(c); return true;
       }
       if (bin) no(g, trashy ? `We can't recycle ${the(c.k)}. Put ${isAre(c.k) === 'are' ? 'them' : 'it'} in the trash.` : `We can recycle ${the(c.k)}. Use the recycling bin.`);
@@ -920,8 +922,16 @@ function payMe(amount, words, say, again) {
       coin.style.left = (t.left + t.width / 2) + 'px'; coin.style.top = (t.top + t.height / 2) + 'px'; coin.style.transform = 'scale(.6) rotate(200deg)';
       setTimeout(() => { coin.remove(); beep([[1319 + i * 60, 0, .08]]); }, 760);
     }, i * 110);
-    setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); }, 6 * 110 + 760);
+    setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); setTimeout(wonTrophy, 900); }, 6 * 110 + 760);
   }, 1400);
+}
+// trophies (Mac, Dec 28, 2026): one for each job the first time you finish it, and the big one for all three
+function wonTrophy() {
+  if (!window.tbTrophy) return;
+  const D = window.tbData || {}, JOBS = { wr1: /^Recycled at/, wr2: /^Made compost/, wr3: /^Sorted trash/ }, ids = [{ recycle: 'wr1', compost: 'wr2', trash: 'wr3' }[MODE]];
+  if (!SAVE.get('trophies')) { SAVE.set('trophies', 1); for (const k in JOBS) if (!ids.includes(k) && (D.ledger || []).some(l => l.a > 0 && JOBS[k].test(l.w))) ids.push(k); }   // jobs finished before the trophies came count too
+  if (Object.keys(JOBS).every(k => ids.includes(k) || (D.trophies || []).includes(k))) ids.push('wr4');
+  tbTrophy(ids);
 }
 document.getElementById('adAgain').addEventListener('click', () => toRoom());
 document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });

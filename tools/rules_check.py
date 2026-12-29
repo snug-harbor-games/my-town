@@ -57,6 +57,16 @@ for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.a
     a = Image.open(f).convert('RGBA').getchannel('A'); w, h = a.size
     if max(a.getpixel(c) for c in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))) > 40:
         bad.append(f'items/{os.path.basename(f)}: the logo has a solid box around it; cut it to its own shape (section 11)')
+# a game's own copy of a career doll must be the newest one (Mac, Dec 28, 2026)
+import base64, io
+from PIL import ImageChops, ImageStat
+def doll(i):
+    i = i.convert('RGBA'); i = i.crop(i.getchannel('A').point(lambda v: 255 * (v > 90)).getbbox()).resize((120, 300)); b = Image.new('RGBA', i.size, 'white'); b.alpha_composite(i); return b.convert('RGB')
+ROOT_ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+for m in re.finditer(r'''\b(worker|baker|chef|scientist|musician|artist|mechatronics|environmental|CAREER_DOLL|CHEF_DOLL|HOSP_DOCTOR|HOSP_SURGEON)["']?\s*[:=]\s*["']data:image/webp;base64,([A-Za-z0-9+/=]+)''', src):
+    who = {'worker': 'sanitation', 'CAREER_DOLL': 'vet', 'CHEF_DOLL': 'chef', 'HOSP_DOCTOR': 'doctor', 'HOSP_SURGEON': 'surgeon'}.get(m.group(1), m.group(1))
+    a, b = doll(Image.open(io.BytesIO(base64.b64decode(m.group(2))))), doll(Image.open(os.path.join(ROOT_, 'items', f'career-{who}.webp')))
+    if sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3 > 1.5: bad.append(f'the {who} picture in this game is an old one; put in items/career-{who}.webp')
 # Dress Up: no gap between a top's hem and the pants (Mac, Dec 25, 2026)
 if 'const TOPMASKS = ' in src:
     import subprocess

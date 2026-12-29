@@ -292,6 +292,7 @@ The piano (`school/school.html#piano`) is the model. Guitar and drums (Dec 22, 2
 
 ## 18. Trophies (Mac, Dec 22, 2026; a game rule)
 - **Every trophy base is the same brown**: the Hockey Champ base (front `#934917`, shaded side `#813b14`, top and rim `#b86123`). Only the color matches; each base keeps its own shape, and the trophy on top is never recolored.
+- **The Waste and Recycling Center** (Mac, Dec 28, 2026): one trophy for each job the first time you finish it (Recycling, Compost, Trash), and the big one for all three.
 - Every new trophy: after cutting its picture, add its line to `BASES` in `tools/trophy_bases.py` and run it with the trophy's id. Say these colors in the Gemini prompt too.
 - **Not won yet** (Mac, Dec 22, 2026): tapping a trophy shows its gray shape at the left, an arrow, and the thing you play to win it at the right, then how to win it and the Go to button.
 - **Won**: no picture at the right and no arrow. Only the trophy, in the middle and bigger, with gold light turning behind it, a shine going across it and stars twinkling around it (`wonBox` and `glitter` in `tools/toolbar.html`). The New trophy! pop-up glitters the same way.
@@ -305,3 +306,5 @@ The piano (`school/school.html#piano`) is the model. Guitar and drums (Dec 22, 2
 - **The read-aloud animation**: the white hand taps the yellow speaker, sound waves come out and the words light up one by one, until the player touches anything. Play has no outline unless someone uses the Tab key.
 - **What kids learn by grade** (Mac, Dec 28, 2026): All grades, Pre-K, Kindergarten, 1st, 2nd and 3rd grade. Every subject has its own white circle with a thin colored ring and a picture already in the game (`AREAS` in index.html). Each grade's list is `GRADES`: what kids really do in the game, the Colorado Academic Standard it goes with, and one Colorado Essential Skill. Read the standard's real wording before adding one; never say the game teaches a whole standard or that the state approved it. Colorado has no Pre-K computer science standards.
 - **The ten building logos are one set** (Mac, Dec 28, 2026): a ring in the building's color, a white middle and a flat picture, all the same size. A new building's logo is made the same way. `tools/building_logos.py` cuts them from `images/building-logos-source.jpg` and puts them in the town and every game.
+- **A career picture is the same everywhere** (Mac, Dec 28, 2026): when a career's outfit changes, its thanks card changes too. `tools/rules_check.py` finds a game that still has the old one.
+- **Moving things wait for a player who needs time** (Mac, Dec 28, 2026): the trash belt slows down when recycling nobody took gets near the end, and stays slower after a miss.

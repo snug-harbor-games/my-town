@@ -142,9 +142,9 @@
     <div class="guide hide" id="guide"></div>
     <div class="overlay" id="allDone" aria-hidden="true">
       <div class="panel done-panel" role="dialog" aria-labelledby="adTitle">
-        <img class="ad-doll" id="adDoll" alt="The chef">
+        <img class="ad-doll" id="adDoll" alt="The baker">
         <div class="ad-body">
-          <div class="ad-career">Chef</div>
+          <div class="ad-career">Baker</div>
           <h3 id="adTitle">Thanks for your help!</h3>
           <p class="ad-say" id="adSay"></p>
           <div class="ad-slot"><div class="ad-money" id="adMoney"></div><button class="ok" id="adAgain"></button></div>
@@ -1311,7 +1311,7 @@ const COIN = '<svg viewBox="0 0 64 36"><rect x="1" y="3" width="62" height="32" 
 function payMe(amount, words, say, again) {
   quiet(); busy = true;
   const ad = document.getElementById('allDone'), m = document.getElementById('adMoney');
-  document.getElementById('adDoll').src = ART.chef;
+  document.getElementById('adDoll').src = ART.baker;
   document.getElementById('adSay').textContent = say; document.getElementById('adAgain').textContent = again;
   m.innerHTML = `${COIN}<span>+$${amount}</span>`;
   ad.classList.remove('paid'); ad.classList.add('open'); ad.setAttribute('aria-hidden', 'false');
