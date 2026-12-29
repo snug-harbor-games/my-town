@@ -5338,17 +5338,17 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   // What kids learn: the subjects, then each grade with the Colorado standard it goes with (Mac, Dec 28, 2026).
   // Subject: [name, ring color, picture, how big it is in its circle, bullets]. Pictures are ones already in the game.
   const it = n => 'items/' + n + '.webp', AREAS = {
-    science: ['Science', '#2f8ca3', it('act-science'), '124%', ['Test materials to see which one fits the job', 'Use water, light and weight to find out why']],
+    science: ['Science', '#2f8ca3', it('og-science'), '74%', ['Test materials to see which one fits the job', 'Use water, light and weight to find out why']],
     engineering: ['Engineering', '#d3832f', it('act-engineer'), 0, ['Ask, plan, create and test to solve a problem', 'Fix a landfill so the water stays clean']],
     coding: ['Coding', '#6b7a8c', it('act-robots'), '68%', ['Write code to drive a robot', 'Find the mistake in code and fix it']],
     earth: ['Caring for Earth', '#46805f', WASTE_LOGO, 'logo', ['Sort trash, recycling and compost', 'See how food scraps turn into soil']],
-    health: ['Health and the body', '#2f9e63', it('act-checkup'), '152%', ['Check a heartbeat, temperature and ears', 'Learn what X-rays and scans show']],
+    health: ['Health and the body', '#2f9e63', it('og-health'), '78%', ['Check a heartbeat, temperature and ears', 'Learn what X-rays and scans show']],
     food: ['Food and health', '#d6343a', it('food-apple'), 0, ['Try different meals, fruits and vegetables', 'See how food and activity change the health meter']],
-    animals: ['Caring for animals', '#5fae7a', VET_LOGO, 0, ['Give pets food, water and a bath', 'Learn what each pet needs']],
+    animals: ['Caring for animals', '#5fae7a', it('og-animals'), '100%', ['Give pets food, water and a bath', 'Learn what each pet needs']],
     careers: ['Careers and community', '#d3832f', document.querySelector('#tbJobsBtn img').src, '128%;--y:-14%', ['Try jobs like vet, baker, surgeon and engineer', 'See how each worker helps other people']],
     money: ['Money', '#468a5e', document.querySelector('#tbCard img').src, '68%', ['Earn play money by helping', 'Choose what to spend it on']],
-    music: ['Music', '#9a48b0', it('act-drums'), '86%', ['Listen to notes and play them back', 'Play songs on piano, guitar and drums']],
-    art: ['Art', '#e0457b', it('act-art'), '68%', ['Mix colors to make new ones', 'Paint and frame a picture']],
+    music: ['Music', '#9a48b0', it('og-music'), '58%', ['Listen to notes and play them back', 'Play songs on piano, guitar and drums']],
+    art: ['Art', '#e0457b', it('og-art'), '74%', ['Mix colors to make new ones', 'Paint and frame a picture']],
     games: ['Thinking ahead', '#c85c50', 'checkers/art/red-king.webp', 0, ['Plan moves in Checkers and 4 in a Row', 'Take turns and follow the rules of a game']],
   };
   // Each grade: [subject, what kids do in the game, the standard and its expectation number, what it says in plain words, the Essential Skill].
