@@ -1355,6 +1355,7 @@
     schoolEngineering: ['Engineer Outfit', 'set_engineer', ['outfit_engineer', 'shoe_work']], schoolRobots: ['Mechatronics Engineer Outfit', 'set_mechatronics', ['outfit_mechatronics', 'shoe_chelsea_charcoal']],
     landfill: ['Environmental Engineer Outfit', 'set_environmental', ['outfit_environmental', 'shoe_work']],   // comes with fixing the landfill in the Engineering Lab (Mac, Dec 22, 2026); not a room, only this career's key
     schoolMusic: ['Musician Outfit', 'set_musician', ['outfit_musician', 'shoe_coral_blackgray']], schoolArt: ['Artist Outfit', 'set_artist', ['outfit_artist', 'shoe_chelsea']],
+    police: ['Police Uniform', 'set_police', ['outfit_police', 'shoe_dress_police']],   // out of the store (Mac, Dec 29, 2026); its job at the Police Station comes later
   };
   const giveUniform = room => { const L = data.closet = data.closet || []; ((UNIFORMS[room] || [])[2] || []).forEach(p => { if (!/^shoe_/.test(p) && !L.includes(p)) L.push(p); }); };   // the outfit only: its shoes are not earned (Mac, Dec 28, 2026)
   window.tbMeetOutfit = () => {};   // meeting a career no longer gives its outfit (Mac, Dec 17, 2026)
@@ -1366,7 +1367,7 @@
   if (!data.careerTut && CAREERS.some(helped)) { data.careerTut = 'done'; tbSave(); }   // finished a career before the tutorial came (Dec 24, 2026): skip it
   {   // once: outfits given just for meeting a career, before this rule, go back until that career is done (only the outfit pieces; shoes stay)
     if (!data.outfitRule2) { const keep = new Set(CAREERS.filter(helped).flatMap(j => (UNIFORMS[j.room] || [])[2] || []));
-      data.closet = (data.closet || []).filter(p => !/^outfit_/.test(p) || keep.has(p) || p === 'outfit_engineer' || !tbCareerPieces.includes(p)).filter(p => p !== 'outfit_scrubs'); data.outfitRule2 = 1; tbSave(); }
+      data.closet = (data.closet || []).filter(p => !/^outfit_/.test(p) || keep.has(p) || p === 'outfit_engineer' || p === 'outfit_police' || !tbCareerPieces.includes(p)).filter(p => p !== 'outfit_scrubs'); data.outfitRule2 = 1; tbSave(); }
     tbCareerOutfits();
   }
   // The first job (Mac, Dec 28, 2026; activity-rules.md 14): the one picked at the end of the opening tutorial (data.firstJob, 'hospital' or 'vet'). Until it is
