@@ -129,7 +129,6 @@
   .pay-coin { position: fixed; z-index: 96; width: 58px; height: 33px; margin: -16px 0 0 -29px; pointer-events: none; transition: left .75s cubic-bezier(.5, 0, .7, 1), top .75s cubic-bezier(.3, -.6, .7, 1), transform .75s; }
   #allDone { align-items: center; padding: 0; }   /* no pet under it: the card sits in the middle of the room */
   .bldg-name { font-size: 20px; }
-  @media (max-width: 1250px) { .bldg-name { display: none; } }
   .bob { animation: bob 1s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(-14px); } }
   .shakeM { animation: shakeM .18s linear infinite; } @keyframes shakeM { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-4px, 2px); } 75% { transform: translate(4px, -2px); } }
   .popIn { animation: popIn .5s cubic-bezier(.3, 1.5, .5, 1) backwards; transform-box: fill-box; transform-origin: center bottom; } @keyframes popIn { from { transform: scale(.2); opacity: 0; } }
