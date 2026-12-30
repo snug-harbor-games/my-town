@@ -764,7 +764,7 @@
   .op-land { position: absolute; left: 0; right: 0; bottom: 0; height: 31vh; background: linear-gradient(#9dc56d 0 53%, #e9e4d6 53% 66%, #d3cdbc 66% 68%, #9e9ea0 68%); }
   #opRow { position: absolute; left: 0; bottom: 15.9vh; display: flex; align-items: flex-end; width: max-content; will-change: transform; animation: opStreet var(--t, 90s) linear infinite; }
   .op-b { position: relative; flex: none; margin-right: 5vh; animation: opRise .7s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: calc(var(--n) * 90ms); transform-origin: 50% 100%; }
-  .op-b img { display: block; position: relative; height: calc(var(--h) * min(1vh, 1.7vw)); width: auto; }
+  .op-b img { display: block; position: relative; height: calc(var(--h) * min(1vh, 1.7vw, var(--fit, 1vh))); width: auto; }   /* --fit: small enough to stay under the buttons (fitRow) */
   .op-b .op-sh { position: absolute; left: 0; top: 0; width: 106%; height: 108%; max-width: none; opacity: .6; }   /* the map's own shadow, hugging the building's base */
   .op-b i { position: absolute; bottom: -1.5vh; background: #d2d6d7; }   /* the path from the door to the sidewalk */
   @keyframes opStreet { to { transform: translateX(-50%); } }
@@ -838,6 +838,7 @@
   #opAdd { min-height: 44px; padding: 0 18px; } #opAdd[hidden] { display: none; }
   #opening.many { gap: clamp(8px, 1.8vh, 18px); } #opening.many h1 { font-size: clamp(44px, 12vmin, 120px); }
   @media (max-height: 820px) and (min-width: 560px) { #opening.many .op-list { display: grid; grid-template-columns: auto auto; } }   /* 3 or 4 players on a short screen: two and two */
+  @media (max-width: 559px) and (max-height: 900px) { #opening.many .op-play.who { min-height: 0; padding: 4px 1.2em 4px 6px; } #opening.many .op-play .doll { width: 34px; height: 42px; padding: 2px; border-radius: 8px; } #opening.many .op-list { gap: 11px; } }   /* 3 or 4 players on a phone: slimmer buttons, so the buildings fit under them */
   @media (max-height: 480px) { #opening .op-play.who { min-height: 0; padding: 4px 1em 4px 6px; font-size: 17px; } .op-play .doll { width: 34px; height: 42px; padding: 2px; border-radius: 8px; } .op-list, #opPlays { gap: 9px; } #opAdd { min-height: 38px; } }
   #opNew, #opGone { box-sizing: border-box; width: min(470px, calc(100vw - 32px)); max-height: calc(100dvh - 24px); margin: auto; padding: 26px 26px 30px; border: none; border-radius: 24px; background: #fff; color: #3d3354; text-align: center; font: 18px/1.45 Verdana, Geneva, sans-serif; box-shadow: 0 18px 50px rgba(74, 59, 92, .35); }
   #opNew::backdrop, #opGone::backdrop { background: rgba(74, 59, 92, .45); } #opNew h2, #opGone h2 { margin: 0 0 12px; font-size: 26px; line-height: 1.2; } #opNew p, #opGone p { margin: 0 0 12px; }
@@ -5599,6 +5600,9 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   $('opNewNo').onclick = () => dlg.close(); dlg.onclick = e => { if (e.target === dlg) dlg.close(); }; dlg.onclose = () => tbReadStop();
   $('opNewYes').onclick = () => { if (!tbPlayers.add()) { $('opNewWords').textContent = 'This browser is not saving games, so another game can not be added.'; return; } dlg.close(); showPlayers(); };
   wrap.inert = true; H.classList.add('op-ready');
+  // the buildings stay under the buttons and never touch them, with any number of players on any screen (Mac, Dec 29, 2026); the tallest is 34 units high
+  const fitRow = () => { if (gone) return; const row = $('opRow'), room = row.offsetTop + row.offsetHeight - (plays.offsetTop + plays.offsetHeight) - Math.max(10, innerHeight * .025); row.style.setProperty('--fit', Math.max(innerHeight * .003, room / 34).toFixed(2) + 'px'); };
+  fitRow(); new ResizeObserver(fitRow).observe(plays); new ResizeObserver(fitRow).observe($('opening')); if (document.fonts) document.fonts.ready.then(fitRow);
   // For grown-ups
   const grown = $('opGrown'), lists = [...grown.querySelectorAll('[role="tablist"]')];
   // What kids learn: the subjects, then each grade with the national or Colorado standard it goes with (Mac, Dec 28 and 29, 2026).
