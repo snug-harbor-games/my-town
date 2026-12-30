@@ -424,7 +424,9 @@ const PETS = { bella: 'Bella', milly: 'Milly', griffin: 'Griffin', roxy: 'Roxy',
 const DOGS = ['bella', 'milly', 'griffin', 'roxy', 'suzy', 'willow', 'zuzu', 'spud', 'dachshund'];
 const PETS_NOW = (() => { const last = SAVE.get('pets', []) || [], ok = mix(Object.keys(PETS)).filter(p => !last.includes(p)), dog = p => DOGS.includes(p); const l = [ok.find(dog), ok.find(p => !dog(p))]; return mix(l.concat(ok.find(p => !l.includes(p)))); })();   // always a dog and a cat, never the pets from last time
 const BUILDINGS = ['boutique', 'waste', 'department', 'vet', 'cafe', 'hospital', 'playcenter', 'rec', 'restaurant', 'school', 'police', 'park'];
-const MAP = { x: 550, y: 94, w: 1356, h: 834, x0: 604, y0: 146, dx: 312, dy: 243, road: 62 };   // the board's paper, the first corner, and how far apart the corners are
+const mapAt = (x, y, k) => ({ x, y, k, w: 1356 * k, h: 834 * k, x0: x + 54 * k, y0: y + 52 * k, dx: 312 * k, dy: 243 * k, road: 62 * k });   // the first corner, and how far apart the corners are
+const MAP_BIG = mapAt(550, 94, 1), MAP_WORDS = mapAt(690, 177, .79);   // the whole paper; or smaller, with north, south, east and west on the paper around it (Mac, Dec 29, 2026)
+let MAP = MAP_BIG;
 const BLOCKS = mix(BUILDINGS);   // a new town map each time you play
 const corner = ([c, r]) => [MAP.x0 + c * MAP.dx, MAP.y0 + r * MAP.dy], blockAt = (c, r) => c >= 0 && c < 4 && r >= 0 && r < 3 ? BLOCKS[r * 4 + c] : null;
 const WAYS = { up: [0, -1, 'up', 'north', '\u2191'], down: [0, 1, 'down', 'south', '\u2193'], left: [-1, 0, 'left', 'west', '\u2190'], right: [1, 0, 'right', 'east', '\u2192'] };
@@ -451,20 +453,20 @@ function townMap(compass) {
   const line = (a, b, c, d, w, col, dash) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="${dash ? 'butt' : 'round'}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
   const roads = (w, col, dash) => [0, 1, 2, 3].map(r => line(m.x0, Y(r), x1, Y(r), w, col, dash)).join('') + [0, 1, 2, 3, 4].map(c => line(X(c), m.y0, X(c), y1, w, col, dash)).join('');
   // the town map's own grass, sidewalk and road colors
-  return `<rect x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" rx="12" fill="#9dc56d"/>${roads(m.road + 18, '#e9e4d6')}${roads(m.road, '#9e9ea0')}${roads(3, '#e9e4d6', '16 14')}
+  return `<rect x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" rx="12" fill="#9dc56d"/>${roads(m.road + 18 * m.k, '#e9e4d6')}${roads(m.road, '#9e9ea0')}${roads(3 * m.k, '#e9e4d6', `${16 * m.k} ${14 * m.k}`)}
     ${[0, 1, 2, 3].map(r => [0, 1, 2, 3, 4].map(c => `<rect x="${X(c) - h}" y="${Y(r) - h}" width="${m.road}" height="${m.road}" rx="8" fill="#9e9ea0"/>`).join('')).join('')}
-    ${BLOCKS.map((k, i) => { const [w0, h0] = SIZE['b-' + k], z = Math.min(212 / w0, 134 / h0), w = w0 * z, hh = h0 * z, cx = X(i % 4) + m.dx / 2, by = Y(Math.floor(i / 4)) + m.dy / 2 + 70; return `<image href="${ART['b-' + k]}" x="${cx - w / 2}" y="${k === 'park' ? by - 70 - hh / 2 : by - hh}" width="${w}" height="${hh}"/>`; }).join('')}
-    ${compass ? [['N', m.x + m.w / 2, m.y - 48], ['S', m.x + m.w / 2, m.y + m.h + 48], ['W', m.x - 48, m.y + m.h / 2], ['E', m.x + m.w + 48, m.y + m.h / 2]].map(([l, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Verdana, Geneva, sans-serif" font-weight="bold" font-size="46" fill="#fff">${l}</text>`).join('') : ''}`;
+    ${BLOCKS.map((k, i) => { const [w0, h0] = SIZE['b-' + k], z = Math.min(212 / w0, 134 / h0) * m.k, w = w0 * z, hh = h0 * z, cx = X(i % 4) + m.dx / 2, by = Y(Math.floor(i / 4)) + m.dy / 2 + 70 * m.k; return `<image href="${ART['b-' + k]}" x="${cx - w / 2}" y="${k === 'park' ? by - 70 * m.k - hh / 2 : by - hh}" width="${w}" height="${hh}"/>`; }).join('')}
+    ${compass ? [['north', m.x + m.w / 2, m.y - 38], ['south', m.x + m.w / 2, m.y + m.h + 32], ['west', m.x - 69, m.y + m.h / 2], ['east', m.x + m.w + 69, m.y + m.h / 2]].map(([l, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Verdana, Geneva, sans-serif" font-weight="bold" font-size="42" fill="#6b4226">${l}</text>`).join('') : ''}`;
 }
 const badge = (key, x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fffaf5" stroke="#3d5278" stroke-width="5"/><svg x="${x - r + 4}" y="${y - r + 4}" width="${2 * r - 8}" height="${2 * r - 8}" viewBox="0 0 100 100"><clipPath id="cp-${key}"><circle cx="50" cy="50" r="50"/></clipPath><image href="${ART[key]}" width="100" height="100" clip-path="url(#cp-${key})"/></svg>`;
 async function nextPet() {
   const level = turn + 1, pet = PETS_NOW[turn]; step = 0; busy = true; quiet(); hush(); W = Object.assign(wayHome(level), { i: 0, level, pet, misses: 0 });
-  const draw = () => { drawTasks(true); scene(photo('bgMap') + townMap(level > 1)); mapView(); const [x, y] = corner(W.path[0]);
-    add('<polyline id="trail" fill="none" stroke="#ffc94d" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" points=""/>', G('behind'));
-    const small = document.body.classList.contains('up') || document.body.classList.contains('side'), g = thing('pet', badge('pet-' + pet, x, y, small ? 62 : 47), 'pick'); g.at = [x, y];
-    g.insertAdjacentHTML('afterbegin', `<circle cx="${x}" cy="${y}" r="${small ? 120 : 75}" fill="transparent"/>`); };   // easy to grab, bigger on a phone
+  const draw = () => { MAP = level > 1 ? MAP_WORDS : MAP_BIG; const k = MAP.k; drawTasks(true); scene(photo('bgMap') + townMap(level > 1)); mapView(); const [x, y] = corner(W.path[0]);
+    add(`<polyline id="trail" fill="none" stroke="#ffc94d" stroke-width="${16 * k}" stroke-linecap="round" stroke-linejoin="round" points=""/>`, G('behind'));
+    const small = document.body.classList.contains('up') || document.body.classList.contains('side'), g = thing('pet', badge('pet-' + pet, x, y, (small ? 62 : 47) * k), 'pick'); g.at = [x, y];
+    g.insertAdjacentHTML('afterbegin', `<circle cx="${x}" cy="${y}" r="${(small ? 120 : 75) * k}" fill="transparent"/>`); };   // easy to grab, bigger on a phone
   if (turn) await turnTo(draw); else { draw(); await wait(400); }
-  box.style.cssText = ''; talk(`<div class="who"><img src="${ART['pet-' + pet]}" alt=""><span>Take ${PETS[pet]} home</span></div>${W.dirs.map((d, i) => `<p class="clue in" style="animation-delay:${.7 + i * .9}s"${level === 1 ? ` data-way="${WAYS[d.k][4]}"` : ''}>${wayWords(d, level)}</p>`).join('')}<button class="ok" id="goWalk">Start</button>`, 'read slide');
+  box.style.cssText = ''; talk(`<div class="who"><img src="${ART['pet-' + pet]}" alt=""><span>Take ${PETS[pet]} home</span></div>${W.dirs.map((d, i) => `<p class="clue in" style="animation-delay:${.7 + i * .9}s" data-way="${WAYS[d.k][4]}">${wayWords(d, level)}</p>`).join('')}<button class="ok" id="goWalk">Start</button>`, 'read slide');
   G('goWalk').onclick = () => {
     if (busy || step) return; step = 1; drawTasks(true); G('goWalk').remove(); T('pet').classList.add('on');
     box.querySelectorAll('.clue').forEach(c => { c.classList.remove('in'); c.style.animationDelay = '0s'; }); box.className = 'clues find'; nowLine();
@@ -496,7 +498,7 @@ const HANDLERS_WAY = {
   },
   drop(d) {
     if (W.path[W.i + 1]) { petAt(...corner(W.path[W.i]), 220); return true; }
-    if (Math.hypot(W.xy[0] - W.owner[0], W.xy[1] - W.owner[1]) < 105) { homeNow(); return true; }
+    if (Math.hypot(W.xy[0] - W.owner[0], W.xy[1] - W.owner[1]) < 105 * MAP.k) { homeNow(); return true; }
     petAt(...corner(W.path[W.i]), 220); return true;
   },
 };
@@ -505,13 +507,13 @@ function missWay() {   // the direction to read again lights up
   beep(SAD, 'bad'); if (++W.misses >= 3) { W.misses = 0; const a = W.path[W.i], n = W.path[W.i + 1]; showKey = Object.keys(WAYS).find(k => WAYS[k][0] === n[0] - a[0] && WAYS[k][1] === n[1] - a[1]); padLight(); setTimeout(() => { if (!drag && step === 1) tbGuide(wayHint, { times: 2 }); }, 1500); }   // after three wrong turns the hand shows the way
 }
 function reachedHome() {   // the owner is waiting by the last corner
-  const [cx, cy] = corner(W.path[W.i]), [, , a, b] = W.home; W.owner = [cx + a * 112, cy + b * 92]; step = 2; drawTasks(true); beep(GOOD); trail();
-  const o = thing('owner', badge('person-' + PEOPLE[turn], W.owner[0], W.owner[1], 50), 'on'); o.style.transformBox = 'fill-box'; o.style.transformOrigin = 'center'; o.style.animation = 'popSoft .45s cubic-bezier(.3, 1.5, .5, 1)'; o.style.pointerEvents = 'none'; T('pet').parentNode.appendChild(T('pet'));
+  const [cx, cy] = corner(W.path[W.i]), [, , a, b] = W.home; W.owner = [cx + a * 112 * MAP.k, cy + b * 92 * MAP.k]; step = 2; drawTasks(true); beep(GOOD); trail();
+  const o = thing('owner', badge('person-' + PEOPLE[turn], W.owner[0], W.owner[1], 50 * MAP.k), 'on'); o.style.transformBox = 'fill-box'; o.style.transformOrigin = 'center'; o.style.animation = 'popSoft .45s cubic-bezier(.3, 1.5, .5, 1)'; o.style.pointerEvents = 'none'; T('pet').parentNode.appendChild(T('pet'));
   if (!turn) guide(`Bring ${PETS[W.pet]} to the owner.`);
 }
 async function homeNow() {
-  busy = true; quiet(); padShow(false); const side = W.home[2]; T('owner').classList.remove('on'); T('pet').classList.remove('on', 'pick'); petAt(W.owner[0] + side * 84, W.owner[1] + 6, 220); await wait(240);   // side by side
-  step = 3; drawTasks(); beep(GOOD); starBurst(W.owner[0] + side * 42, W.owner[1]); await wait(1700);
+  busy = true; quiet(); padShow(false); const side = W.home[2]; T('owner').classList.remove('on'); T('pet').classList.remove('on', 'pick'); petAt(W.owner[0] + side * 84 * MAP.k, W.owner[1] + 6, 220); await wait(240);   // side by side
+  step = 3; drawTasks(); beep(GOOD); starBurst(W.owner[0] + side * 42 * MAP.k, W.owner[1]); await wait(1700);
   if (++turn < COUNT) return nextPet();
   hush(); SAVE.set('pets', PETS_NOW); SAVE.set('ways', SAVE.get('ways', 0) + 1);
   payMe(10, 'Helped pets find the way home at the Police Station', 'You read the map and took 3 lost pets home.', 'Help more pets');
@@ -535,7 +537,7 @@ function keyWalk(k) {
   if (next[0] - at[0] === a && next[1] - at[1] === b) { W.i++; showKey = ''; petAt(...corner(next), 220); beep(TICK); nowLine(); if (lineNow() < 0) reachedHome(); return; }
   nudgePet(cx, cy, a, b); missWay();
 }
-function nudgePet(x, y, a, b) { petAt(x + a * 50, y + b * 50, 110); const i = W.i, w = W; setTimeout(() => { if (W === w && W.i === i && !busy && !drag) petAt(x, y, 140); }, 130); }   // a little step the wrong way and back
+function nudgePet(x, y, a, b) { petAt(x + a * 50 * MAP.k, y + b * 50 * MAP.k, 110); const i = W.i, w = W; setTimeout(() => { if (W === w && W.i === i && !busy && !drag) petAt(x, y, 140); }, 130); }   // a little step the wrong way and back
 if (WAY) {
   const NAMES = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
   addEventListener('keydown', e => { const k = NAMES[e.key]; if (!k || e.metaKey || e.ctrlKey || e.altKey || pad.el.hidden) return; e.preventDefault(); if (e.repeat) return; KEYS[k] = 1; keyWalk(k); padLight(); });
@@ -617,7 +619,7 @@ function payMe(amount, words, say, again) {
       coin.style.left = (t.left + t.width / 2) + 'px'; coin.style.top = (t.top + t.height / 2) + 'px'; coin.style.transform = 'scale(.6) rotate(200deg)';
       setTimeout(() => { coin.remove(); beep([[1319 + i * 60, 0, .08]]); }, 760);
     }, i * 110);
-    setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); setTimeout(() => { if (window.tbTrophy) tbTrophy([WAY && 'fw1', ['done', 'ways', 'cross'].every(k => SAVE.get(k, 0)) && 'pd1']); }, 900); }, 6 * 110 + 760);
+    setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); setTimeout(() => { if (window.tbTrophy) tbTrophy([['done', 'ways', 'cross'].every(k => SAVE.get(k, 0)) && 'pd1']); }, 900); }, 6 * 110 + 760);
   }, 1400);
 }
 // ---------- frame: as big as the screen allows (the room keeps its shape) ----------
