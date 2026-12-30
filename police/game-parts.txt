@@ -425,7 +425,7 @@ const DOGS = ['bella', 'milly', 'griffin', 'roxy', 'suzy', 'willow', 'zuzu', 'sp
 const PETS_NOW = (() => { const last = SAVE.get('pets', []) || [], ok = mix(Object.keys(PETS)).filter(p => !last.includes(p)), dog = p => DOGS.includes(p); const l = [ok.find(dog), ok.find(p => !dog(p))]; return mix(l.concat(ok.find(p => !l.includes(p)))); })();   // always a dog and a cat, never the pets from last time
 const BUILDINGS = ['boutique', 'waste', 'department', 'vet', 'cafe', 'hospital', 'playcenter', 'rec', 'restaurant', 'school', 'police', 'park'];
 const mapAt = (x, y, k) => ({ x, y, k, w: 1356 * k, h: 834 * k, x0: x + 54 * k, y0: y + 52 * k, dx: 312 * k, dy: 243 * k, road: 62 * k });   // the first corner, and how far apart the corners are
-const MAP_BIG = mapAt(550, 94, 1), MAP_WORDS = mapAt(690, 177, .79);   // the whole paper; or smaller, with north, south, east and west on the paper around it (Mac, Dec 29, 2026)
+const MAP_BIG = mapAt(550, 94, 1), MAP_WORDS = mapAt(690, 177, .79);   // the whole paper; or smaller, with north, south, east, and west on the paper around it (Mac, Dec 29, 2026)
 let MAP = MAP_BIG;
 const BLOCKS = mix(BUILDINGS);   // a new town map each time you play
 const corner = ([c, r]) => [MAP.x0 + c * MAP.dx, MAP.y0 + r * MAP.dy], blockAt = (c, r) => c >= 0 && c < 4 && r >= 0 && r < 3 ? BLOCKS[r * 4 + c] : null;

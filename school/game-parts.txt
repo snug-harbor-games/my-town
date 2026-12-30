@@ -1651,7 +1651,7 @@ function cleanUp() {
   }, drop() { if (seen.size >= COL * ROW * .4) end = setTimeout(finish, Math.max(700, RUB_MIN - used)); return false; } };
   async function finish() {
     busy = true; noHint(); quiet(); g.classList.remove('on', 'pick'); beep(GOOD); await animate(400, q => G('notes').setAttribute('opacity', 1 - q)); starBurst(1000, 520); await wait(1200);
-    step = 4; drawTasks(); payMe(10, 'Helped the teacher in the Homeroom at the School', 'Teachers plan lessons, check work and help students learn from mistakes. You did it all today!', 'Help the teacher again', 'teacher');
+    step = 4; drawTasks(); payMe(10, 'Helped the teacher in the Homeroom at the School', 'Teachers plan lessons, check work, and help students learn from mistakes. You did it all today!', 'Help the teacher again', 'teacher');
   }
   hint('e', ERASER.x, ERASER.y - 40, 700, 560, true); guide('Erase the board.');
 }

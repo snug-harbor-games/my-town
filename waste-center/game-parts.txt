@@ -442,7 +442,7 @@ function make() {
       if (n < 2) { out.style.transition = 'transform .5s ease-in-out'; out.style.transform = `translate(0px, ${ROW[n] - 888}px)`; await wait(520); }
       add(tag(1600, ROW[n] + 22, thingOf(id).name, '#468a5e', thingOf(id).name.length > 16 ? 21 : 25), G('front')); guide(`${WAS[g.kind]} made ${named(id)}!`); busy = false; left--;
       room.querySelectorAll('.thing').forEach(t => t.classList.add('on'));
-      if (!left) { busy = true; await wait(2300); await showTime(outs); (() => payMe(10, 'Recycled at the Waste and Recycling Center', 'Plastic, cans and paper can be recycled. That means they are made into new things!', 'Pick another job'))(); }
+      if (!left) { busy = true; await wait(2300); await showTime(outs); (() => payMe(10, 'Recycled at the Waste and Recycling Center', 'Plastic, cans, and paper can be recycled. That means they are made into new things!', 'Pick another job'))(); }
     },
     drop(d) { const [x, y] = held(d); if (x < 790 || x > 1340 || y > 960) return false; this.drop_(d.g); return true; },
   };
@@ -692,7 +692,7 @@ function chop() {   // the scraps go on the board, then the chopper cuts them up
     };
   }
 }
-function layers() { fillTray(['pile', 'leaves', 'sticks'], 3, 'Put in the scraps, leaves and sticks.', water); }
+function layers() { fillTray(['pile', 'leaves', 'sticks'], 3, 'Put in the scraps, leaves, and sticks.', water); }
 const CAN = png('can', 215), FORK = png('fork', 372);   // Mac's watering can and garden fork
 function tool(id, artS, x, y, s, name, color, h) {   // a tool on the right tray with its name above it
   room.querySelectorAll('.thing').forEach(t => t.remove());   // the last tool is put away

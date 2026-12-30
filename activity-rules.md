@@ -314,7 +314,7 @@ The piano (`school/school.html#piano`) is the model. Guitar and drums (Dec 22, 2
 - **Not won yet** (Mac, Dec 22, 2026): tapping a trophy shows its gray shape at the left, an arrow, and the thing you play to win it at the right, then how to win it and the Go to button.
 - **Won**: no picture at the right and no arrow. Only the trophy, in the middle and bigger, with gold light turning behind it, a shine going across it and stars twinkling around it (`wonBox` and `glitter` in `tools/toolbar.html`). The New trophy! pop-up glitters the same way.
 - **Won: say what you did, and no button** (Mac, Dec 22, 2026; a game rule): under a trophy you won are only the words for how you won it, in past tense ("You played a piano song on the beat."). No "You won it!" and no Go to button; the X closes it. The New trophy! pop-up uses the same past tense words. Every new trophy in `TROPHIES` gets both: `how` ("Win a game of Checkers.") and `did` ("You won a game of Checkers.").
-- **Commas in a list** (Mac, Dec 29, 2026): trophy sentences have a comma before the "and": "Recycle, make compost, and sort trash."
+- **Commas in a list** (Mac, Dec 29, 2026; a game rule): every list of three or more, anywhere in the game, on the For grown-ups page and on the website, has a comma before the "and" or "or": "Recycle, make compost, and sort trash."
 - **How to win it is one short, direct sentence** that starts with what you do: "Score a goal in soccer." "Win a game of air hockey 3 to 0." Say "in one game" when it has to happen in one game. No "get ahead", "then" or two-part directions.
 
 ## Opening screen (Mac, Dec 28, 2026)

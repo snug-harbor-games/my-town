@@ -695,7 +695,7 @@
     <p>On a tablet or phone, the up arrow goes on this side.</p>
   </div>
   <div class="ts-page" data-page="over" hidden>
-    <p id="tbSetOver">This clears everything: money, backpack, clothes and games. The town starts fresh.</p>
+    <p id="tbSetOver">This clears everything: money, backpack, clothes, and games. The town starts fresh.</p>
     <button class="tb-big pink" id="tbRestartGo"><svg viewBox="0 0 40 40"><path d="M29.5 13.5 A12 12 0 1 0 32 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M33 5 L33 16 L22 16 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>Start over</button>
   </div>
 </div></div>
@@ -886,7 +886,7 @@
     { id: 'food-salmon', name: 'Grilled Salmon', kind: 'food', at: 'restaurant', diet: 'meal-healthy', greens: 1, price: 10, about: 'Grilled salmon with brown rice and broccoli from the Restaurant. Yum!' },
     { id: 'food-grillchicken', name: 'Chicken Salad', kind: 'food', at: 'restaurant', diet: 'meal-healthy', greens: 1, price: 9, about: 'Grilled chicken salad with vinaigrette from the Restaurant. Yum!' },
     { id: 'food-tofu', name: 'Tofu Stir-Fry', kind: 'food', at: 'restaurant', diet: 'meal-healthy', greens: 1, price: 9, about: 'Vegetable and tofu stir-fry with brown rice from the Restaurant. Yum!' },
-    { id: 'food-burrito', name: 'Chicken Burrito', kind: 'food', at: 'restaurant', diet: 'meal-ok', greens: .5, price: 8, about: 'A chicken burrito with rice, beans, cheese and salsa from the Restaurant. Yum!' },
+    { id: 'food-burrito', name: 'Chicken Burrito', kind: 'food', at: 'restaurant', diet: 'meal-ok', greens: .5, price: 8, about: 'A chicken burrito with rice, beans, cheese, and salsa from the Restaurant. Yum!' },
     { id: 'food-spaghetti', name: 'Spaghetti', kind: 'food', at: 'restaurant', diet: 'meal-ok', price: 8, about: 'Spaghetti with meatballs and marinara sauce from the Restaurant. Yum!' },
     { id: 'food-turkeyburger', name: 'Turkey Burger', kind: 'food', at: 'restaurant', diet: 'meal-ok', greens: .5, price: 8, about: 'A turkey burger with sweet potato fries from the Restaurant. Yum!' },
     { id: 'food-baconburger', name: 'Bacon Cheeseburger', kind: 'food', at: 'restaurant', diet: 'meal-unhealthy', price: 8, about: 'A bacon cheeseburger with french fries from the Restaurant. Yum!' },
@@ -1303,7 +1303,7 @@
     { id: 'doctor', name: 'Doctor', c: '#2f8f86', e: '#22706a', room: 'hospital', done: /checkup at the Hospital/i, text: 'Doctors help people who are sick or hurt get better.' },
     { id: 'surgeon', name: 'Surgeon', c: '#2f8f86', e: '#22706a', room: 'hospitalOR', done: /operation at the Hospital/i, text: 'Surgeons fix hurt parts of the body in the operating room.' },
     { id: 'vet', name: 'Veterinarian', c: '#5fae7a', e: '#468a5e', room: 'vet', done: /Vet Clinic/i, text: 'A vet is a doctor for animals. Vets help pets stay healthy and happy.' },
-    { id: 'baker', name: 'Baker', c: '#d38161', e: '#ad5f42', room: 'cafeKitchen', done: /^Baked .*at the Community Cafe/i, text: 'Bakers make bread, muffins and treats. Our cafe gives food to families who need it.' },   // the baker works at the cafe, the chef at the restaurant (Mac, Dec 17, 2026)
+    { id: 'baker', name: 'Baker', c: '#d38161', e: '#ad5f42', room: 'cafeKitchen', done: /^Baked .*at the Community Cafe/i, text: 'Bakers make bread, muffins, and treats. Our cafe gives food to families who need it.' },   // the baker works at the cafe, the chef at the restaurant (Mac, Dec 17, 2026)
     { id: 'chef', name: 'Chef', c: '#d6343a', e: '#a6262b', room: 'restaurantKitchen', done: /at the Restaurant/i, text: 'Chefs cook meals for people to enjoy at the restaurant.' },
     { id: 'sanitation', name: 'Sanitation Worker', c: '#468a5e', e: '#356b48', room: 'waste', done: /Waste and Recycling/i, text: 'Sanitation workers pick up our trash and recycling. They help keep our town clean and healthy.' },
     { id: 'police', name: 'Police Officer', c: '#3d5278', e: '#283a5a', room: 'police', done: /at the Police Station/i, text: 'Police officers help people and keep our town safe.' },   // Lost and Found (Mac, Dec 29, 2026)
@@ -1501,7 +1501,7 @@
   const HL_STEPS = [
     { row: 'tbHealthFoods', say: 'These are the foods you eat.' },
     { row: 'tbHealthActs', say: 'These are the things you do.' },
-    { say: 'Eat fruits, vegetables and healthy meals, and play sports, to make your health go up!' } ];   // how to get healthier, very generally
+    { say: 'Eat fruits, vegetables, and healthy meals, and play sports, to make your health go up!' } ];   // how to get healthier, very generally
   function hlClear() { const box = $('tbHealth').querySelector('.hl-box'); box.classList.remove('hl-tut'); box.querySelectorAll('.hl-coach').forEach(c => c.remove()); box.querySelectorAll('.hl-on').forEach(r => r.classList.remove('hl-on')); return box; }
   function hlCoach(i) {
     const box = hlClear();
@@ -1797,7 +1797,7 @@
   const setWords = () => { if (playersN() < 2) return; const me = 'Player ' + WHO;   // two or more players: say whose game it is
     $('tbSetTitle').textContent = me + ' settings';
     $('tbSetFile').textContent = `Save puts ${me}'s game in a small file on this device. Load opens a file as ${me}'s game.`;
-    $('tbSetOver').textContent = `This clears everything in ${me}'s game: money, backpack, clothes and games. The other players keep their games.`; };
+    $('tbSetOver').textContent = `This clears everything in ${me}'s game: money, backpack, clothes, and games. The other players keep their games.`; };
   const openSet = open => { if (open) { setWords(); closePanels(); openJobs(false); setTab('game'); } $('tbSet').classList.toggle('open', open); $('tbSet').setAttribute('aria-hidden', open ? 'false' : 'true'); };
   $('tbSetBtn').onclick = e => { e.stopPropagation(); wiggle($('tbSetBtn')); const open = !$('tbSet').classList.contains('open'); openSet(open); beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]); };
   // left or right handed (Mac, Dec 18, 2026): right unless you pick left. Games with arrow keys listen for 'tbhand'
