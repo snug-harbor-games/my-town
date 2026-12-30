@@ -2430,6 +2430,42 @@ document.addEventListener('click', function (e) {
   setInterval(check, 100); addEventListener('resize', check);
 })();
 </script>
+<script>
+// Arrow keys scroll the list in front (Mac, Dec 29, 2026): store clothes, My Closet, My Money, trophies, any long pop-up. Games that use the arrows keep them.
+(function () {
+  var d = document, last = null, on = null, to = 0, at = 0;
+  addEventListener('pointerover', function (e) { last = e.target; }, true);
+  function scroller(el) {
+    for (; el && el.nodeType === 1 && el !== d.documentElement; el = el.parentElement) {
+      if (el.scrollHeight > el.clientHeight + 4 && el.clientHeight > 60 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return el;
+    }
+    return null;
+  }
+  function seen(el) {   // on screen, with nothing on top of it
+    var r = el.getBoundingClientRect(); if (r.width < 60 || r.height < 60) return false;
+    return [[.5, .5], [.5, .15], [.5, .85], [.1, .5]].some(function (p) { var t = d.elementFromPoint(r.left + r.width * p[0], r.top + r.height * p[1]); return t && el.contains(t); });
+  }
+  function find() {
+    var a = [scroller(d.activeElement), last && last.isConnected ? scroller(last) : null].filter(function (e) { return e && seen(e); })[0];
+    if (a) return a;
+    var best = null, size = 0;
+    d.querySelectorAll('div, section, main, ul').forEach(function (el) {
+      if (el.scrollHeight <= el.clientHeight + 4 || el.clientHeight < 60 || !scroller(el) || scroller(el) !== el || !seen(el)) return;
+      var s = el.clientWidth * el.clientHeight; if (s > size) { size = s; best = el; }
+    });
+    return best;
+  }
+  addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+    var t = e.target; if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    var el = find(); if (!el) return;
+    e.preventDefault();
+    var now = Date.now(); if (el !== on || now - at > 500) { on = el; to = el.scrollTop; }   // quick presses add up
+    at = now; to = Math.max(0, Math.min(el.scrollHeight - el.clientHeight, to + (e.key === 'ArrowDown' ? 1 : -1) * Math.min(e.repeat ? 60 : 160, el.clientHeight * .6)));
+    el.scrollTo({ top: to, behavior: e.repeat ? 'auto' : 'smooth' });
+  });
+})();
+</script>
 <!-- ===== end toolbar ===== -->
 
 
@@ -2771,7 +2807,6 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   <div class="sd-body">
     <div class="sd-place">Hair Salon</div>
     <h3 id="sdTitle">You look great!</h3>
-    <button class="sd-btn sd-again" id="sbAgain">Get another style</button>
     <button class="sd-btn sd-town" id="sbLooks">Back to town</button>
   </div>
 </div></div>
@@ -5516,7 +5551,6 @@ if (SALON) {
   wireWash();
   document.getElementById('salonNext').addEventListener('click', () => { tone([587, 784], 'triangle', 0.08); if (wsh && wsh.ready && !wsh.finished) return washDone(); salonGo(sStep + 1); });
   document.getElementById('sbLooks').addEventListener('click', () => { location.href = document.querySelector('.backtown').href; });
-  document.getElementById('sbAgain').addEventListener('click', () => location.reload());   // start over for another style
 }
 if (SALON) { stage.insertBefore(document.getElementById('salonBackTpl').content.cloneNode(true), document.getElementById('doll')); salonGo(0); }
 hideLoading();
