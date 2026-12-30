@@ -475,7 +475,16 @@
   .sh-empty { grid-column: 1 / -1; align-self: center; text-align: center; font-size: 18px; font-weight: bold; color: #8796ab; padding: 40px 0; }
   @media (max-width: 600px) { .sh-grid.clothes .sh-card { padding-top: 44px; } .sh-tab { font-size: 11px; min-height: 44px; } .sh-tab .ti { width: 18px; height: 18px; } .sh-filter { font-size: 11px; padding: 0 3px; } .sh-grid.clothes { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); grid-auto-rows: 170px; } }
   @media (max-width: 700px) { .sh-grid:not(.clothes) { grid-template-columns: repeat(3, 1fr); gap: 8px; } .sh-card { padding-bottom: 42px; } .sh-panel { height: min(78%, 700px); } }
-  @media (max-width: 440px) { .sh-grid { grid-template-columns: repeat(2, 1fr); overflow-y: auto; grid-auto-rows: 150px; } }   /* the town icon sits on a white badge so it shows on any button color */
+  @media (max-width: 440px) { .sh-grid { grid-template-columns: repeat(2, 1fr); overflow-y: auto; grid-auto-rows: 150px; } }
+  /* phones held upright (Mac, Dec 29, 2026): two wide cards across and three down, with both arrows up beside the name, so the pictures are bigger and the whole name shows */
+  @media (max-width: 600px) and (orientation: portrait) {
+    #shop #shGrid.paged { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); grid-auto-rows: 0; overflow: hidden; gap: 10px; padding: 10px 0 0; }
+    .sh-panel.paged .sh-pg { position: absolute; top: 12px; left: 14px; width: 48px; height: 48px; } .sh-panel.paged #shNext { left: 70px; }
+    .sh-panel.paged .sh-head { padding: 0 60px 0 112px; } .sh-panel.paged .sh-head h3 { text-align: center; line-height: 1.15; } .sh-panel.paged:has(#shPrev:is([hidden], .off)):has(#shNext:is([hidden], .off)) .sh-head { padding: 0 60px; }
+    #shGrid.paged .sh-card { padding: 8px 10px 42px; } #shGrid.paged .sh-card img { max-width: 64%; }
+    #shGrid.paged .sh-name { bottom: 6px; box-sizing: border-box; width: max-content; max-width: calc(100% - 8px); padding: 3px 9px; border-width: 2px; border-radius: 14px; font-size: 12px; line-height: 1.15; white-space: normal; text-align: center; }
+    #shGrid.paged .sh-price { right: 6px; top: 6px; min-width: 40px; padding: 4px 7px; } #shGrid.paged .sh-own { right: 6px; top: 6px; }
+  }   /* the town icon sits on a white badge so it shows on any button color */
   /* ---------- opening tutorial (Nov 25, 2026): picture cards, then the doll ---------- */
   #tut { position: fixed; inset: 0; z-index: 110; display: flex; align-items: center; justify-content: center; padding: 16px;
     background: rgba(43, 35, 64, .35); opacity: 0; pointer-events: none; transition: opacity .3s; font-family: Verdana, Geneva, sans-serif; }
