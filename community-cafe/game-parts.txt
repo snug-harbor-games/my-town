@@ -82,7 +82,7 @@
   .card .row.done .tick { background: #5fae7a; }
   .card .oven { margin-top: .5cqw; padding-top: .5cqw; border-top: .2cqw solid #f3edf8; text-align: center; font-weight: bold; }
   #recipe { right: 1.4%; top: 3%; }
-  #list { right: 1.4%; top: 3%; width: 23%; }
+  #list { right: 3.4%; top: 5.8%; width: 23%; }   /* all of it inside the packing pop-up's white frame (Mac, Dec 29, 2026) */
   .readout { opacity: 0; transition: opacity .2s; pointer-events: none; }
   .readout.show { opacity: 1; }
   .burst polygon { transform-box: fill-box; transform-origin: center; animation: burst .8s ease-out forwards; }
@@ -158,6 +158,8 @@
 @@JS@@
 // Two jobs (ideas/community-cafe-plan.md): #bake (Mix, Bake, Plate, Decorate in the kitchen) and #pack (Pack, Close, Load in the Food Share room).
 // Room units are the room picture's pixels (2000 x 1116). Timing and rubbing follow activity-rules.md (the Vet Clinic).
+// how wide a label has to be: its words measured in the real letters, plus the same clear space on both sides, so no word ever sits close to the edge (Mac, Dec 29, 2026)
+const tbWide = (text, size, pad = size) => { const c = tbWide.c = tbWide.c || document.createElement('canvas').getContext('2d'); c.font = 'bold 100px Verdana, Geneva, sans-serif'; return Math.ceil(c.measureText(text).width * size / 100 + pad * 2); };
 const MODE = /pack/.test(location.hash) ? 'pack' : 'bake';
 const NS = 'http://www.w3.org/2000/svg';
 const room = document.getElementById('room'), guideEl = document.getElementById('guide'), play = document.getElementById('play');
@@ -331,7 +333,7 @@ function starBurst(cx, cy) {
 function readout(x, y, text) {   // a little white bubble with a word or number
   let g = document.getElementById('readout');
   if (!g) g = add(`<g id="readout" class="readout"><rect rx="26" height="64" fill="rgba(74,59,92,.16)"/><rect rx="26" height="64" fill="#fffaf5"/><text text-anchor="middle" font-size="38" font-weight="bold" fill="#4a3b5c"></text></g>`, document.getElementById('fx'));
-  const w = String(text).length * 24 + 50, [sh, bg] = g.querySelectorAll('rect');
+  const w = tbWide(String(text), 38, 34), [sh, bg] = g.querySelectorAll('rect');
   sh.setAttribute('x', x - w / 2); sh.setAttribute('y', y - 28); sh.setAttribute('width', w);
   bg.setAttribute('x', x - w / 2); bg.setAttribute('y', y - 32); bg.setAttribute('width', w);
   const t = g.querySelector('text'); t.setAttribute('x', x); t.setAttribute('y', y + 13); t.textContent = text;
@@ -390,11 +392,11 @@ const TOOL_SPOT = { 'cup-1': [.42, .14, .33, .07, 0], 'cup-half': [.35, .235, .2
 const POUR = { 'cup-1': -110, 'cup-half': -110, tablespoon: 110, teaspoon: 110 };   // how far each tool turns: nearly upside down, so it pours from its opening straight down (Mac, Nov 26)
 const LIDDED = ['flour', 'sugar', 'cocoa', 'cinnamon'];   // jars whose lid opens when you scoop
 const LABELED = ['flour', 'sugar', 'milk'];   // hard to tell apart, so they wear a label (the Vet Clinic's white label with a dark edge)
-const label = (cx, y, text) => `<g class="label" pointer-events="none"><rect x="${cx - text.length * 11 - 30}" y="${y}" width="${text.length * 22 + 60}" height="56" rx="28" fill="#fff" stroke="#4a3b5c" stroke-width="5"/>
+const label = (cx, y, text) => `<g class="label" pointer-events="none"><rect x="${cx - tbWide(text, 32) / 2}" y="${y}" width="${tbWide(text, 32)}" height="56" rx="28" fill="#fff" stroke="#4a3b5c" stroke-width="5"/>
   <text x="${cx}" y="${y + 39}" text-anchor="middle" font-size="32" font-weight="bold" fill="#4a3b5c">${text}</text></g>`;
 const TOOLPOS = {};   // where each tool waits: [cx, bottom, height]
 // a name tag: a pill in the tool's color with its name in white (above where the tool waits)
-const tagW = text => text.length * 21 + 46;
+const tagW = text => tbWide(text, 32, 30);
 function tag(cx, y, text, color, k) { const w = tagW(text); return `<g class="tag" data-for="${k || ''}" pointer-events="none"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="54" rx="27" fill="${color}" stroke="#fff" stroke-width="5"/><text x="${cx}" y="${y + 38}" text-anchor="middle" font-size="32" font-weight="bold" fill="#fff">${text}</text></g>`; }
 function toolAt(k, cx, bottom, h, cls, name, color, tagY) {   // a tool where it waits, with its name tag above it (tagY: one height for a row of tags)
   TOOLPOS[k] = [cx, bottom, h];
@@ -1111,7 +1113,7 @@ const FOOD_LABEL = { apple: 'Apple', soup: 'Soup', pasta: 'Pasta', bread: 'Bread
 // You take one at a time; the rest stay. Labels sit on the shelf's lip and on the counter's edge.
 const SHELF = { x0: 70, x1: 1000, top: 420 }, ROWS = [SHELF.top + 4, 822], FOOD_X = [60, 1020];
 const POPK = 2.3, fh = k => FOOD_H[k] * POPK;   // the pop-up is a close-up, so everything is bigger
-const smallLabel = (cx, y, text) => { const w = text.length * 11.5 + 30; return `<g class="label" pointer-events="none"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="38" rx="19" fill="#fff" stroke="#4a3b5c" stroke-width="4"/><text x="${cx}" y="${y + 27}" text-anchor="middle" font-size="21" font-weight="bold" fill="#4a3b5c">${text}</text></g>`; };
+const smallLabel = (cx, y, text) => { const w = tbWide(text, 21, 20); return `<g class="label" pointer-events="none"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="38" rx="19" fill="#fff" stroke="#4a3b5c" stroke-width="4"/><text x="${cx}" y="${y + 27}" text-anchor="middle" font-size="21" font-weight="bold" fill="#4a3b5c">${text}</text></g>`; };
 // the box: its open, half shut and closed pictures are lined up by their front bottom corner and the width of the box's body
 const POP_BOX = { x: 1330, y: 862, w: 440 }, ROOM_BOX = { x: 1530, y: 1000, w: 320 };   // the box on the pop-up's counter, then on the room's floor
 let BOXF = POP_BOX;   // the front bottom corner, and the body's width

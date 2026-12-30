@@ -155,6 +155,8 @@
 @@JS@@
 // Three jobs (Mac, Dec 15, 2026): #recycle (Sort, Press, Make new), #trash (Start, Sort, Crush, Truck, Landfill), #compost (Chop, Layers, Water, Mix, Worms, Grow).
 // Units are the pictures' pixels (2000 x 1116). Timing and dragging follow activity-rules.md.
+// how wide a label has to be: its words measured in the real letters, plus the same clear space on both sides, so no word ever sits close to the edge (Mac, Dec 29, 2026)
+const tbWide = (text, size, pad = size) => { const c = tbWide.c = tbWide.c || document.createElement('canvas').getContext('2d'); c.font = 'bold 100px Verdana, Geneva, sans-serif'; return Math.ceil(c.measureText(text).width * size / 100 + pad * 2); };
 const MODE = (location.hash.match(/trash|compost/) || ['recycle'])[0];
 const NS = 'http://www.w3.org/2000/svg';
 const room = document.getElementById('room'), guideEl = document.getElementById('guide'), play = document.getElementById('play');
@@ -235,7 +237,7 @@ const ITEM = {
 ITEM.water2 = ITEM.water3 = ITEM.water; ITEM.cola2 = ITEM.cola;   // nothing from the cafe in here: its colors don't match (Mac, Dec 16, 2026)
 const art = (k, x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${ITEM[k].art}</g>`;
 function put(id, k, x, y, s = 1, cls = 'pick') { const g = thing(id, art(k, x, y, s), cls); g.at = [x, y]; g.key = k; g.hh = ITEM[k].h * s; return g; }
-const tag = (cx, y, text, color, size = 28) => { const w = text.length * size * .72 + 44; return `<g class="tag" pointer-events="none"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="${size * 1.75}" rx="${size * .87}" fill="${color}" stroke="#fff" stroke-width="4"/><text x="${cx}" y="${y + size * 1.23}" text-anchor="middle" font-size="${size}" font-weight="bold" fill="#fff">${text}</text></g>`; };
+const tag = (cx, y, text, color, size = 28) => { const w = tbWide(text, size, size * .95); return `<g class="tag" pointer-events="none"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="${size * 1.75}" rx="${size * .87}" fill="${color}" stroke="#fff" stroke-width="4"/><text x="${cx}" y="${y + size * 1.23}" text-anchor="middle" font-size="${size}" font-weight="bold" fill="#fff">${text}</text></g>`; };
 const mix = l => l.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
 const the = k => 'the ' + ITEM[k].name.toLowerCase(), isAre = k => /s$/.test(ITEM[k].name) ? 'are' : 'is';
 const no = (g, msg) => { shakeIt(g); beep(SAD, 'bad'); showToast(msg); return false; };
@@ -624,7 +626,7 @@ const CR = { x0: 760, x1: 1214, rim: 736 };   // the middle compost box in the p
 const tray = (x, w, y = 560) => `<rect x="${x}" y="${y + 8}" width="${w}" height="${1030 - y}" rx="36" fill="rgba(74,59,92,.18)"/><rect x="${x}" y="${y}" width="${w}" height="${1030 - y}" rx="36" fill="#fffaf6"/>`;
 let inBox = [], wet = 0, soil = 0;
 async function compost() {   // the picture is placed so that its middle box sits where you work
-  scene(`<image href="${ART.bgCompost}" x="-925.3" y="-741" width="3800" height="2137.5"/>`); await glide([-925, -732, 3800, 2120], [0, 0, 2000, 1116]);
+  scene(`<image href="${ART.bgCompost}" x="-925.3" y="-741" width="3800" height="2137.5"/><image href="${ART.bgCompostNear}" x="-.8" y="-.2" width="2001.8" height="1116.8" preserveAspectRatio="none"/>`); await glide([-925, -732, 3800, 2120], [0, 0, 2000, 1116]);
   // binC: the inside lining of the box, traced from the picture (Mac, Dec 16, 2026); everything drawn in the box stays inside it
   add(`<clipPath id="binC"><path d="M798 628 L821 622.5 H1141 L1164 627 L1199.5 730 L1176 733 L1172 737 H787 L783 733 L760 730.5 Z"/></clipPath><g clip-path="url(#binC)"><rect x="750" y="615" width="460" height="130" fill="#4b301c"/><rect x="750" y="615" width="460" height="27" fill="#3b2415"/><path d="M750 745 V736 Q796 704 884 698 Q980 686 1076 698 Q1164 704 1210 736 V745 Z" fill="#7b5233"/><path id="soil" d="M750 745 V728 Q796 680 884 668 Q980 652 1076 668 Q1164 680 1210 728 V745 Z" fill="#553319" opacity="0"/></g>`, G('behind'));
   G('clipRect').setAttribute('height', CR.rim + 200); add('<g id="layer"></g><g id="soil2" clip-path="url(#binC)" opacity="0"></g><g id="wet" clip-path="url(#binC)"></g>', G('inside'));
@@ -890,7 +892,7 @@ function starBurst(cx, cy) {
 function readout(x, y, text) {   // a little white bubble with a word or number
   let g = document.getElementById('readout');
   if (!g) g = add(`<g id="readout" class="readout"><rect rx="26" height="64" fill="rgba(74,59,92,.16)"/><rect rx="26" height="64" fill="#fffaf5"/><text text-anchor="middle" font-size="38" font-weight="bold" fill="#4a3b5c"></text></g>`, document.getElementById('fx'));
-  const w = String(text).length * 24 + 50, [sh, bg] = g.querySelectorAll('rect');
+  const w = tbWide(String(text), 38, 34), [sh, bg] = g.querySelectorAll('rect');
   sh.setAttribute('x', x - w / 2); sh.setAttribute('y', y - 28); sh.setAttribute('width', w);
   bg.setAttribute('x', x - w / 2); bg.setAttribute('y', y - 32); bg.setAttribute('width', w);
   const t = g.querySelector('text'); t.setAttribute('x', x); t.setAttribute('y', y + 13); t.textContent = text;

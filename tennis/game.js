@@ -162,7 +162,7 @@ async function serve() {
   say(hits ? '' : `Move your ${GAME === 'tennis' ? 'racket' : 'paddle'} to hit the ball. Swipe to aim it!`);
 }
 function cpuHit() {
-  cpu.fw = 0; cpu.dir = cpu.X > 0 ? -1 : 1; beep([[620, 0, .05]], 'triangle');
+  cpu.fw = 0; cpu.dir = cpu.X > 0 ? -1 : 1; beep([[620, 0, .05]], 'hit');
   shoot((Math.random() * 2 - 1) * .48 * U, C.NEAR[0] + Math.random() * (C.NEAR[1] - C.NEAR[0]), flight);
 }
 // aiming (Mac, Dec 24, 2026): the ball goes the way you swipe as you hit it. Chasing the ball is not a swipe: only how much faster than the ball
@@ -174,7 +174,7 @@ function meHit(dx) {
   // how hard you swing: a quick swipe is a fast, long shot, a gentle one an easy return
   const hard = Math.max(0, Math.min(1, (Math.hypot(me.sw, me.py) - 350) / 1900));
   me.fw = 0; me.amp = .7 + hard * .5; me.stop = .035 + hard * .02;   // the ball sits on the strings for a blink
-  hits++; setTasks(); beep([[700 - hard * 180, 0, .05], [230 - hard * 50, 0, .07 + hard * .04]], 'triangle');
+  hits++; setTasks(); beep([[700 - hard * 180, 0, .05], [230 - hard * 50, 0, .07 + hard * .04]], 'hit');
   b.aim = soft(me.sw, 420, 1500); me.sw = 0; me.on = 9; b.from = b.X / U * .3 + Math.max(-1, Math.min(1, dx / RW)) * .1; b.tx0 = me.tx; b.since = 0;
   const up = Math.max(-1, Math.min(1, soft(me.py, 300, 1600) + hard * .25));
   flight = Math.max(FASTEST, flight * .98);
@@ -288,7 +288,7 @@ function finish() {
   $('adTitle').textContent = won ? 'You won!' : 'Good try!';
   $('adText').textContent = won ? `You beat the computer ${you} to ${them}.` : `You scored ${you}. Play again to beat it!`;
   openOverlay($('allDone')); if (won && window.tbSparkle) tbSparkle($('adTitle'), 22);
-  beep(won ? [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]] : [[440, 0, .12], [392, .12, .2]]);
+  beep(won ? [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]] : [[440, 0, .12], [392, .12, .2]], won ? 'tada' : undefined);
 }
 
 // ---------- the start and the end ----------

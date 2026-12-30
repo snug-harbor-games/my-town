@@ -6,7 +6,7 @@ os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = 'tennis/tennis.html'; A = 'tennis/art/'
 d = lambda f, t='webp': f'data:image/{t};base64,' + base64.b64encode(open(A + f, 'rb').read()).decode()
 art_js = 'const ART = {\n' + f"  board: '{d('scoreboard.webp')}',\n" + ''.join(
-    f"  {g}: {{\n    court: '{d(f'court-{g}.jpg', 'jpeg')}',\n    net: '{d(f'net-{g}.webp')}',\n    racket: '{d(f'racket-{g}.webp')}',\n    blue: '{d(f'racket-{g}-blue.webp')}',\n    ball: '{d(f'ball-{g}.webp')}',\n  }},\n" for g in ('tennis', 'pickleball')) + '};\n'
+    f"  {g}: {{\n    court: '{d(f'court-{g}-crisp.jpg', 'jpeg')}',\n    net: '{d(f'net-{g}.webp')}',\n    racket: '{d(f'racket-{g}.webp')}',\n    blue: '{d(f'racket-{g}-blue.webp')}',\n    ball: '{d(f'ball-{g}.webp')}',\n  }},\n" for g in ('tennis', 'pickleball')) + '};\n'
 game = open('tennis/game.js').read()
 CSS = """  /* pick your racket (Mac, Dec 24, 2026): the ones you bought at the Department Store, on the first card */
   .gear { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-height: min(30vh, 210px); overflow-y: auto; padding: 5px; }

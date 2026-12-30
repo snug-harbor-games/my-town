@@ -23,14 +23,15 @@ def webp(path, maxw=None, q=88):
 ART, SIZE = {}, {}
 def add(key, path, **kw):
     ART[key], SIZE[key] = webp(path, **kw)
-add('kitchen', 'images/cafe-kitchen-room.jpg', q=95); add('packing', 'images/cafe-packing-room.jpg', q=95)   # rooms stay sharp (Mac, Nov 26)
-add('logo', 'community-cafe/art/cafe-logo.png', maxw=200); add('baker', 'items/career-baker.webp')
+add('kitchen', 'community-cafe/art/kitchen-crisp.jpg', q=90); add('packing', 'community-cafe/art/packing-crisp.jpg', q=90)   # rooms stay sharp (Mac, Nov 26 and Dec 29; tools/crisp_rooms.py)
+add('logo', 'items/logo-community-cafe.webp'); add('baker', 'items/career-baker.webp')
+# items and sides come from art/crisp, twice as big with clean edges (community-cafe/tools/crisp_cafe.py; Mac, Dec 29, 2026)
 for f in sorted(os.listdir('community-cafe/art/items')):
-    if f.endswith('.png') and not (f.endswith('-side.png') and f != 'oven-mitt-side.png'): add(f[:-4], 'community-cafe/art/items/' + f, maxw=420)   # the pans from the side are not shown any more (Mac, Dec 28, 2026)
+    if f.endswith('.png') and not (f.endswith('-side.png') and f != 'oven-mitt-side.png'): add(f[:-4], 'community-cafe/art/crisp/items/' + f, maxw=860)   # the pans from the side are not shown any more (Mac, Dec 28, 2026)
 for f in sorted(os.listdir('community-cafe/art/singles')):
     if f.endswith('.png'): add('s-' + f[:-4], 'community-cafe/art/singles/' + f)
 for f in sorted(os.listdir('community-cafe/art/side')):
-    if f.endswith('.png'): add('side-' + f[:-4], 'community-cafe/art/side/' + f, maxw=300)
+    if f.endswith('.png'): add('side-' + f[:-4], 'community-cafe/art/crisp/side/' + f, maxw=600)
 SINGLES = json.load(open('community-cafe/art/singles/singles.json'))
 art = 'const ART = {\n' + ''.join(f"  '{k}': '{v}',\n" for k, v in ART.items()) + '};\n'
 art += 'const SIZE = ' + json.dumps(SIZE) + ';\nconst SINGLES = ' + json.dumps(SINGLES) + ';\n'

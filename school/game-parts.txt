@@ -212,6 +212,8 @@
   </div>
   <div id="toast"></div>
 @@JS@@
+// how wide a label has to be: its words measured in the real letters, plus the same clear space on both sides, so no word ever sits close to the edge (Mac, Dec 29, 2026)
+const tbWide = (text, size, pad = size) => { const c = tbWide.c = tbWide.c || document.createElement('canvas').getContext('2d'); c.font = 'bold 100px Verdana, Geneva, sans-serif'; return Math.ceil(c.measureText(text).width * size / 100 + pad * 2); };
 // The School's jobs (Mac, Dec 18, 2026): #science is the Science Lab, #piano, #guitar and #drums are the Music Room's, #art is the Art Room's easel, #engineering is the Engineering Lab, #robots its robot course, #teacher the Homeroom's chalkboard. The other instruments come later (the plan is in games.md).
 // Units are 2000 x 1116. Timing and dragging follow activity-rules.md; the frame, dragging and thanks card are the Waste Center's.
 const MODE = /teacher/.test(location.hash) ? 'teacher' : /robots/.test(location.hash) ? 'robots' : /piano/.test(location.hash) ? 'piano' : /guitar/.test(location.hash) ? 'guitar' : /drums/.test(location.hash) ? 'drums' : /art/.test(location.hash) ? 'art' : /engineering/.test(location.hash) && ART['eng-under'] ? 'engineering' : 'science';
@@ -263,7 +265,7 @@ function showToast(msg) { const t = document.getElementById('toast'); t.textCont
 
 // ---------- the things: each is drawn with its bottom middle at 0,0; h is its height ----------
 const png = (k, h) => { const [W, H] = SIZE[k], w = h * W / H; return `<image href="${ART[k]}" x="${-w / 2}" y="${-h}" width="${w}" height="${h}"/>`; };
-const tag = (cx, y, text, color, size = 28) => { const w = text.length * size * .72 + 44; return `<g class="tag" pointer-events="none"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="${size * 1.75}" rx="${size * .87}" fill="${color}" stroke="#fff" stroke-width="4"/><text x="${cx}" y="${y + size * 1.23}" text-anchor="middle" font-size="${size}" font-weight="bold" fill="#fff">${text}</text></g>`; };
+const tag = (cx, y, text, color, size = 28) => { const w = tbWide(text, size, size * .95); return `<g class="tag" pointer-events="none"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="${size * 1.75}" rx="${size * .87}" fill="${color}" stroke="#fff" stroke-width="4"/><text x="${cx}" y="${y + size * 1.23}" text-anchor="middle" font-size="${size}" font-weight="bold" fill="#fff">${text}</text></g>`; };
 const mix = l => l.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
 const no = (g, msg) => { shakeIt(g); beep(SAD, 'bad'); showToast(msg); return false; };
 const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
@@ -628,7 +630,7 @@ function piano() {
 function pianoPanel() {
   const { x, y, w, h, split } = PB, line = i => ST.e4 - i * ST.gap;
   const staff = [0, 1, 2, 3, 4].map(i => `<rect x="${ST.x0}" y="${line(i) - 2}" width="${ST.x1 - ST.x0}" height="4" rx="2" fill="#8d84a0"/>`).join('');
-  const cw = 98, ch = cw * SIZE.clef[1] / SIZE.clef[0], tw = song.name.length * 21 + 60;
+  const cw = 98, ch = cw * SIZE.clef[1] / SIZE.clef[0], tw = tbWide(song.name, 32, 30);
   const beats = [0, 1, 2, 3].map(i => `<g class="pbeat"><circle class="b" cx="${ST.beats[0] + i * 76}" cy="${ST.beats[1]}" r="32" fill="#f3edf8"/><text x="${ST.beats[0] + i * 76}" y="${ST.beats[1] + 13}" text-anchor="middle" font-size="36" font-weight="bold" fill="#4a3b5c">${i + 1}</text></g>`).join('');
   const whites = KEYS.map(k => `<g class="pk" data-k="${k}"><g class="face"><image href="${ART['key-white']}" x="${KB.x + KEYS.indexOf(k) * KB.w + 1}" y="${KB.top - 20}" width="${KB.w - 2}" height="${KB.bottom - KB.top + 20}" preserveAspectRatio="none"/>
     <text x="${keyX(k)}" y="${KB.bottom - 50}" text-anchor="middle" font-size="66" font-weight="bold" fill="#4a3b5c">${k}</text></g></g>`).join('');
@@ -639,7 +641,7 @@ function pianoPanel() {
   const neck = () => KEYS.map((k, i) => { const x = KB.x + i * KB.w, box = `x="${x}" y="${KB.top}" width="${KB.w}" height="${y + h - KB.top}"`, a = ART['neck-' + i];
     return `<g class="pk neck" data-k="${k}"><g class="face"><image href="${a}" ${box} preserveAspectRatio="none"/>${gl(a, box, 'keyF')}</g><circle cx="${keyX(k)}" cy="${KB.bottom - 66}" r="46" fill="#fff8e6"/><text x="${keyX(k)}" y="${KB.bottom - 43}" text-anchor="middle" font-size="62" font-weight="bold" fill="#4a3b5c">${k}</text></g>`; }).join('');
   const drums = () => `<image href="${ART.drumsKit}" x="${KIT.x}" y="${KIT.y}" width="${1066 * KIT.k}" height="${972}"/>` + DRUM.map(d => {
-    const a = 'drum-' + d.p, [X, Y] = kit(d.box), box = `x="${X}" y="${Y}" width="${SIZE[a][0] / 2 * KIT.k}" height="${SIZE[a][1] / 2 * KIT.k}"`, [tx, ty] = kit(d.at), [nx, ny] = kit(d.tag), [zx, zy] = kit(d.tap), nw = d.name.length * 15 + 30;
+    const a = 'drum-' + d.p, [X, Y] = kit(d.box), box = `x="${X}" y="${Y}" width="${SIZE[a][0] / 2 * KIT.k}" height="${SIZE[a][1] / 2 * KIT.k}"`, [tx, ty] = kit(d.at), [nx, ny] = kit(d.tag), [zx, zy] = kit(d.tap), nw = tbWide(d.name, 23, 20);
     return `<g class="pk drum${d.cym ? ' cym' : ''}" data-k="${d.k}"><rect x="${zx}" y="${zy}" width="${d.tap[2] * KIT.k}" height="${d.tap[3] * KIT.k}" rx="60" fill="transparent"/><g class="face">${gl(ART[a], box, 'glowF')}<image href="${ART[a]}" ${box}/>${gl(ART[a], box, 'keyF')}</g>
       <text x="${tx}" y="${ty + 20}" text-anchor="middle" font-size="56" font-weight="bold" fill="#4a3b5c" pointer-events="none">${d.k}</text>
       <rect x="${nx - nw / 2}" y="${ny - 20}" width="${nw}" height="40" rx="20" fill="#fff" stroke="#4a3b5c" stroke-width="3"/><text x="${nx}" y="${ny + 8}" text-anchor="middle" font-size="23" font-weight="bold" fill="#4a3b5c">${d.name}</text></g>`; }).join('');
@@ -1736,7 +1738,7 @@ function starBurst(cx, cy) {
 function readout(x, y, text) {   // a little white bubble with a word or number
   let g = document.getElementById('readout');
   if (!g) g = add(`<g id="readout" class="readout"><rect rx="26" height="64" fill="rgba(74,59,92,.16)"/><rect rx="26" height="64" fill="#fffaf5"/><text text-anchor="middle" font-size="38" font-weight="bold" fill="#4a3b5c"></text></g>`, document.getElementById('fx'));
-  const w = String(text).length * 24 + 50, [sh, bg] = g.querySelectorAll('rect');
+  const w = tbWide(String(text), 38, 34), [sh, bg] = g.querySelectorAll('rect');
   sh.setAttribute('x', x - w / 2); sh.setAttribute('y', y - 28); sh.setAttribute('width', w);
   bg.setAttribute('x', x - w / 2); bg.setAttribute('y', y - 32); bg.setAttribute('width', w);
   const t = g.querySelector('text'); t.setAttribute('x', x); t.setAttribute('y', y + 13); t.textContent = text;

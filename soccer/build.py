@@ -5,12 +5,12 @@ import base64, os, re
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = 'soccer/soccer.html'
 d = lambda f, t='webp': f'data:image/{t};base64,' + base64.b64encode(open(f, 'rb').read()).decode()
-art = {'field': d('soccer/art/field-goal2.jpg', 'jpeg'), 'ball': d('soccer/art/ball.webp'), 'net': d('soccer/art/net.webp'), 'goal': d('soccer/art/goal.webp')}
+art = {'field': d('soccer/art/field-crisp.jpg', 'jpeg'), 'ball': d('soccer/art/ball.webp'), 'net': d('soccer/art/net.webp'), 'goal': d('soccer/art/goal.webp')}
 art.update({f'goalie{i}': d(f'soccer/art/goalie-{i}.webp') for i in range(1, 10)})   # Mac's goalie, 9 poses (soccer/cut_goalie.py, Dec 6, 2026)
 import json
 art_js = 'const ART = {\n' + ''.join(f"  {k}: '{v}',\n" for k, v in art.items()) + '};\n'
 art_js += 'const GOALIE = ' + json.dumps([{k: g[k] for k in ('w', 'h', 'box', 'grid')} for g in json.load(open('soccer/art/goalie.json'))]) + ';\n'
-game = open('soccer/game.js').read()
+game = open('tools/trackpad.js').read() + open('soccer/game.js').read()   # the track pad lesson, shared by soccer and basketball
 s = open(OUT).read() if os.path.exists(OUT) else ''
 if '// @@GAME@@' not in s:
     s = open('air-hockey/air-hockey.html').read()

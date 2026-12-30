@@ -2,6 +2,8 @@
 // Checkers on Mac's 6 by 6 board (Dec 20, 2026). You are red, at the bottom, and go first: drag a piece (or tap it, then tap a square)
 // one square forward, slanted, on the dark squares. Jump over a black piece to take it; when you can jump, you must, and one piece can
 // keep jumping. A piece that gets to the far side becomes a king and can also go backward. Take every piece, or leave none that can move, to win.
+// how wide a label has to be: its words measured in the real letters, plus the same clear space on both sides, so no word ever sits close to the edge (Mac, Dec 29, 2026)
+const tbWide = (text, size, pad = size) => { const c = tbWide.c = tbWide.c || document.createElement('canvas').getContext('2d'); c.font = 'bold 100px Verdana, Geneva, sans-serif'; return Math.ceil(c.measureText(text).width * size / 100 + pad * 2); };
 const NS = 'http://www.w3.org/2000/svg', room = document.getElementById('room'), $ = id => document.getElementById(id);
 const N = 6, BS = 950, BX = (1984 - BS) / 2, BY = 28, SQ = BS * 800 / 5100, OFF = BS * 50 / 1700;   // the board picture: a 50 px frame around squares of 266.7 px (1700 px wide)
 const at = (r, c) => ({ x: BX + OFF + (c + .5) * SQ, y: BY + OFF + (r + .5) * SQ }), PD = 124, TP = 118;   // the middle of a square; piece sizes on the board and in a tray
@@ -20,7 +22,7 @@ function drawRoom() {
   el('rect', { x: BX, y: BY, width: BS, height: BS, fill: '#cd9155', filter: 'url(#soft)' }, room);
   el('image', { href: ART.board, x: BX, y: BY, width: BS, height: BS }, room);
   for (const who of ['you', 'cpu']) {                   // the trays hold the pieces each side took
-    const t = TRAY[who], lw = t.label.length * 17 + 56;
+    const t = TRAY[who], lw = tbWide(t.label, 26, 28);
     el('rect', { x: t.x, y: t.y, width: t.w, height: t.h, rx: 40, fill: '#fffaf6', filter: 'url(#soft)' }, room);
     el('rect', { x: t.x + t.w / 2 - lw / 2, y: t.y - 26, width: lw, height: 52, rx: 26, fill: t.c }, room);
     el('text', { x: t.x + t.w / 2, y: t.y + 9, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 26, fill: '#fff' }, room).textContent = t.label;
@@ -128,7 +130,7 @@ async function play(m, placed) {                         // placed: you already 
   grid[m.r][m.c] = null; grid[m.r2][m.c2] = p; p.r = m.r2; p.c = m.c2; glow();
   quiet = m.hit || !p.king ? 0 : quiet + 1;
   await glide(p, at(m.r2, m.c2), placed ? 110 : m.hit ? 520 : 400, !placed && m.hit ? 1 : 0); if (n !== gameN) return;
-  beep([[p.who === 'you' ? 523 : 392, 0, .07]], 'sine');
+  beep(0, 'pop');
   if (m.hit) {
     const h = grid[m.hit[0]][m.hit[1]], t = TRAY[p.who], i = took[p.who]++; grid[m.hit[0]][m.hit[1]] = null;
     beep(p.who === 'you' ? [[659, 0, .08], [880, .08, .14]] : [[392, 0, .1], [330, .09, .14]], 'sine');
@@ -187,7 +189,7 @@ function endGame(who) {
   if (window.tbActivity) tbActivity('checkers');         // the health meter
   over = true; busy = true; const n = gameN; say('');
   grid.flat().forEach(p => p && p.g.classList.toggle('can', p.who === who));
-  if (who === 'you') beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]]);
+  if (who === 'you') beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]], 'tada');
   else beep([[392, 0, .15], [330, .14, .18], [262, .3, .3]], 'sine');
   SAVE.set('played', SAVE.get('played', 0) + 1); if (who === 'you') SAVE.set('won', SAVE.get('won', 0) + 1);
   if (who === 'you') setTimeout(() => window.tbTrophy && tbTrophy(['ch1']), 2200);

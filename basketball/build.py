@@ -5,9 +5,9 @@ import base64, os, re
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = 'basketball/basketball.html'
 d = lambda f, t='webp': f'data:image/{t};base64,' + base64.b64encode(open(f, 'rb').read()).decode()
-art = {'court': d('basketball/art/court.jpg', 'jpeg'), 'ball': d('basketball/art/ball.webp'), 'net': d('basketball/art/net.webp'), 'board': d('basketball/art/scoreboard.webp')}
+art = {'court': d('basketball/art/court-crisp.jpg', 'jpeg'), 'ball': d('basketball/art/ball.webp'), 'net': d('basketball/art/net.webp'), 'board': d('basketball/art/scoreboard.webp')}
 art_js = 'const ART = {\n' + ''.join(f"  {k}: '{v}',\n" for k, v in art.items()) + '};\n'
-game = open('basketball/game.js').read()
+game = open('tools/trackpad.js').read() + open('basketball/game.js').read()   # the track pad lesson, shared by soccer and basketball
 s = open(OUT).read() if os.path.exists(OUT) else ''
 if '// @@GAME@@' not in s:
     s = open('soccer/soccer.html').read()

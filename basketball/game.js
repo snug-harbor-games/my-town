@@ -162,12 +162,12 @@ function step(b, dt) {
   // the first time it comes down to the rim's height without going in: which way it missed, for a hint
   if (!b.crossed && pY >= YR && b.Y < YR && b.vY < 0) { b.crossed = true; if (!b.scored) b.miss = b.z < ZR - RR * .4 ? 'short' : b.z > ZR + RR * .4 ? 'long' : 'side'; }
   // the floor
-  if (b.Y < RB) { b.Y = RB; if (b.vY < 0) { b.vY = -b.vY * .55; b.vX *= .85; b.vz *= .85; b.floor++; if (b.floor < 3 && Math.abs(b.vY) > 300) beep([[110, 0, .07]], 'sine'); } }
+  if (b.Y < RB) { b.Y = RB; if (b.vY < 0) { b.vY = -b.vY * .55; b.vX *= .85; b.vz *= .85; b.floor++; if (b.floor < 3 && Math.abs(b.vY) > 300) beep(0, 'bounce'); } }
   b.spin -= (b.vz > 0 ? 1 : -1) * Math.hypot(b.vz, b.vY) * dt * .12;
 }
 function basket(b) {
   made++; score += POINTS; showBoard(); netT = performance.now(); setTasks();
-  beep([[523, 0, .08], [659, .07, .08], [784, .14, .16]]);
+  beep(0, 'good');
   flashText('+3');   // every basket is a 3-point shot
   say('');
 }
@@ -288,5 +288,5 @@ function start() { state = 'ready'; newHand(); say(''); showSwipe(); }
 function showSwipe() { swipeHint(room, 1000, 880, 0, -330, 1.25); }   // the finger shows the flick up at the hoop (no words)
 $('adAgain').addEventListener('click', () => { closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); newGame(); start(); });
 $('adTown').addEventListener('click', () => { location.href = '../index.html#recCourts'; });   // back on the Rec Center's courts
-$('hiGo').addEventListener('click', () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); start(); });
+$('hiGo').addEventListener('click', () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); padLesson('basketball', start); });   // on a computer, first how to press and swipe on the track pad (Mac, Dec 29, 2026)
 drawRoom();

@@ -306,5 +306,5 @@ function start() { state = 'ready'; say(''); showSwipe(); }
 function showSwipe() { const c = zoomed(BX, BG - R0); swipeHint(room, c.x, c.y, 0, -300, 1.25); }   // the finger shows the flick at the goal (no words)
 $('adAgain').addEventListener('click', () => { closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); newGame(); start(); });
 $('adTown').addEventListener('click', () => { location.href = '../index.html#recField'; });   // back on the Rec Center's soccer field
-$('hiGo').addEventListener('click', () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); start(); });
+$('hiGo').addEventListener('click', () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); padLesson('soccer', start); });   // on a computer, first how to press and swipe on the track pad (Mac, Dec 29, 2026)
 drawRoom(); keeperReady();

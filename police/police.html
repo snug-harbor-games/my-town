@@ -572,7 +572,7 @@
   @media (max-height: 500px) { #tbFirst { padding: 6px 12px 84px; } #tbFirst .ft-box { padding: 10px 14px 12px; } #tbFirst .ft-room { width: 200px; min-width: 0; margin-bottom: 6px; } .ft-say, #tbFtTipBox .ft-say { font-size: 16px; margin-bottom: 8px; } #tbFtTipBox { padding: 8px 12px 10px; } .ft-ok { padding: 7px 28px; font-size: 17px; } .ft-ok.next { padding: 6px 24px; } }
   @media (prefers-reduced-motion: reduce) { #tb .ft-lit, #tbFtPtr.on, #tbJobs .tj-check.ft-pop { animation: none; } #tbFirst .ft-thing { transition: none; } }
   /* Trash (Mac, Dec 15, 2026): drag a thing onto it */
-  #tb .tb-trash .tb-plain { width: 100%; height: 100%; display: block; object-fit: contain; filter: drop-shadow(0 2px 1px rgba(43, 35, 64, .28)); pointer-events: none; -webkit-user-drag: none; transition: transform .21s; }
+  #tb .tb-trash .tb-plain { padding: 3px; box-sizing: border-box; width: 100%; height: 100%; display: block; object-fit: contain; filter: drop-shadow(0 2px 1px rgba(43, 35, 64, .28)); pointer-events: none; -webkit-user-drag: none; transition: transform .21s; }
   html.first-job :is(#backMap, .backtown) { display: none !important; }   /* no going back to town until the first job is done (Mac, Dec 28, 2026) */
   html.tutoring #tbTrash { display: none; }   /* the trash appears once the opening tutorial is done (Mac, Dec 18, 2026) */
   #tb .tb-trash.over { transform: scale(1.18); filter: brightness(1.15); }
@@ -811,8 +811,8 @@
     { id: 'puzzle-candy', name: 'Candy Puzzle', kind: 'game', price: 15, play: 'candy-puzzle/candy-puzzle.html' },
     { id: 'puzzle-park', name: 'Park Puzzle', kind: 'game', price: 15, play: 'park-puzzle/park-puzzle.html' },
     // things to ride, sold at the Department Store's Sports sign (Mac, Dec 1, 2026); kept at the Arcade like games and driven on its go-kart track
-    { id: 'vehicle-wagon', name: 'Wagon', kind: 'vehicle', price: 10, play: 'go-kart/go-kart.html?v=vehicle-wagon' },
-    { id: 'vehicle-bike', name: 'Bike', kind: 'vehicle', price: 15, play: 'go-kart/go-kart.html?v=vehicle-bike' },
+    { id: 'vehicle-wagon', name: 'Wagon', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-wagon' },
+    { id: 'vehicle-bike', name: 'Bike', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-bike' },
     { id: 'vehicle-kart', name: 'Go-Kart', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-kart' },
     { id: 'vehicle-bumper', name: 'Bumper Car', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-bumper' },
     // sports gear, also at the Sports sign (Mac, Dec 3, 2026): worn in My Closet under Other, or kept on the closet shelf (never both).
@@ -972,7 +972,7 @@
   if (typeof data.money !== 'number') { data.money = 20; data.ledger = [{ w: 'Starting money', a: 20 }]; if (!(data.backpack || []).length) data.backpack = ['plant-succulent']; tbSave(); }
   data.ledger = data.ledger || [];
   data.backpack = (data.backpack || []).slice(0, 6);
-  const GONE = /^(dog-disc|toy-car-(classic|bat|red|race)|sport-boxing-gloves|cat-tunnel|trophy-lf1)$/;   // taken out of town: the flying disc and the model cars (Mac, Dec 7, 2026), the boxing gloves (Dec 22, 2026), the Cat Tunnel (Dec 28, 2026), the magnifying glass trophy (Dec 29, 2026)
+  const GONE = /^(dog-disc|toy-car-(classic|bat|red|race)|sport-boxing-gloves|cat-tunnel|trophy-lf1|trophy-fw1)$/;   // taken out of town: the flying disc and the model cars (Mac, Dec 7, 2026), the boxing gloves (Dec 22, 2026), the Cat Tunnel (Dec 28, 2026), the magnifying glass and Map Reader trophies (Dec 29, 2026)
   if (data.outfit && GONE.test(data.outfit.hold || '')) { data.outfit.hold = null; tbSave(); }
   const SWAP = { 'cat-zoom-ball': 'cat-balls', 'cat-bell-ball': 'cat-mouse', 'cat-yarn-ball': 'cat-mouse', 'cat-feather-ball': 'cat-mouse', 'cat-feather-wand': 'cat-mouse' };   // old cat toys turn into the new ones (Mac, Dec 17, 2026)
   if ((data.closet || []).includes('hoodie_pullover')) { data.closet = [...new Set(data.closet.map(p => p === 'hoodie_pullover' ? 'hoodie_pocket_charcoalgray' : p))]; tbSave(); }   // the Pullover Hoodie's new id (Dec 25, 2026)
@@ -1020,12 +1020,25 @@
     return null;
   }
   if (!ROOT && data.tutorial !== 'done') document.documentElement.classList.add('tutoring');
+  // the doll fills its box (Mac, Dec 29, 2026; a game rule): the empty edges of its picture are cut off, so it stands as tall as the box; a tall hat fits too, with the doll a little smaller
+  let meSrc = '';
+  function meFill(src) {
+    if (src === meSrc) return; meSrc = src; const im = new Image(), show = u => { if (meSrc === src) $('tbMeImg').src = u; };
+    im.onerror = () => show(src);
+    im.onload = () => { try {
+      const k = Math.min(1, 420 / im.naturalHeight), w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k), c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data; let l = w, r = 0, t = h, b = 0;
+      for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) if (d[(y * w + i) * 4 + 3] > 40) { if (i < l) l = i; if (i > r) r = i; if (y < t) t = y; if (y > b) b = y; }
+      if (r <= l || b <= t) return show(src); const o = document.createElement('canvas'); o.width = r - l + 1; o.height = b - t + 1; o.getContext('2d').drawImage(c, -l, -t); show(o.toDataURL());
+    } catch (e) { show(src); } };
+    im.src = src;
+  }
   function render() {
     const has = !!data.avatar;   // before your first outfit (the tutorial), the doll in a tee and jeans stands in (Mac, Dec 3, 2026)
     // but while you dress your first outfit in Dress Up, the plain placeholder shows (Mac, Dec 3, 2026)
     const blank = !has && /[?&]mode=tutorial\b/.test(location.search);
     $('tbMeImg').hidden = blank; $('tbEmpty').toggleAttribute('hidden', !blank);
-    if (!blank) $('tbMeImg').src = has ? data.avatar : ROOT + 'items/tut-doll.webp';
+    if (!blank) meFill(has ? data.avatar : ROOT + 'items/tut-doll.webp');
     renderBag(); renderMoney();
   }
   // ---- Mac's sounds (Dec 28, 2026; activity-rules.md 7): real recordings only, sounds/<name>.wav, made by tools/make_sounds.py. Never a computer beep:
@@ -1204,7 +1217,12 @@
   const rdLight = (r, k) => {   // word k of all the words said
     if (!r.b || !r.b.isConnected || r.b.dataset.read !== r.key) r.b = [...document.querySelectorAll('.tb-read')].find(b => b.dataset.read === r.key && b.getClientRects().length);
     if (!r.b) return rdMark(); const l = rdShown(r.b); rdMark(l[rdMatch(r.said, l)[k]]); };
-  let rdPace = 1;   // how long this voice takes for a word, next to the guess below
+  let rdPace = 1, rdPaces = {}; const rdHears = {};   // how long each voice takes for a word, next to the guess below; which voices say what word they are on
+  try { rdPaces = JSON.parse(localStorage.getItem('myTown.readPace')) || {}; } catch (e) {}
+  // how long a word takes, in thousandths of a second: its beats (syllables) and letters, little words shorter, and the rest after a comma or at the end of a sentence
+  const RD_FIT = [77, 60, 34, -110, 321, 359], RD_LITTLE = new Set('a an the to of and in on at it is you your for so or as i they their them with from that this are can be by its he she we our was if'.split(' '));
+  const rdBeats = s => { if (/\d/.test(s)) return 1.6 * s.replace(/\D/g, '').length; s = s.replace(/[^a-z]/g, ''); let n = (s.match(/[aeiouy]+/g) || []).length; if (/[^aeiouyl]e$|[^tdaeiouy]ed$|[^aeiouyszxc]es$/.test(s)) n--; return Math.max(1, n); };
+  const rdWordMs = (s, gap) => Math.max(60, RD_FIT[0] + RD_FIT[1] * rdBeats(s) + RD_FIT[2] * s.length + (RD_LITTLE.has(s) ? RD_FIT[3] : 0) + (/[.!?]/.test(gap) ? RD_FIT[5] : /[,;:]/.test(gap) ? RD_FIT[4] : 0));
   window.tbCanRead = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
   window.tbReadStop = () => { if (!tbCanRead) return; rd = null; speechSynthesis.cancel(); rdMark(); rdPaint(); };
   // the most natural voice on this device (Mac, Dec 28, 2026): the downloaded Premium and Enhanced ones on a Mac or iPad, Natural ones in Edge, then the best of the rest
@@ -1212,30 +1230,30 @@
   const rdVoice = () => { const v = speechSynthesis.getVoices().filter(o => /^en[-_]US/i.test(o.lang)); for (const k of RD_VOICES) { const m = v.filter(o => k.test(o.name)); if (m.length) return m.find(o => RD_FIRST.test(o.name)) || m[0]; } return v.find(o => o.default) || null; };
   if (tbCanRead) speechSynthesis.getVoices();   // some browsers only start looking for voices when asked, so the first read already has a good one
   // short sentences are read together, so the voice flows on from one to the next; about 180 letters at most, as some browsers stop in the middle of a longer one
-  const rdParts = w => [].concat(w).flatMap(s => (s.match(/[^.!?]+[.!?]*\s*/g) || []).reduce((a, p) => { const n = a.length - 1; if (n >= 0 && (a[n] + p).length < 180) a[n] += p; else a.push(p); return a; }, []));
+  const rdParts = (w, most = 180) => [].concat(w).flatMap(s => (s.match(/[^.!?]+[.!?]*\s*/g) || []).reduce((a, p) => { const n = a.length - 1; if (n >= 0 && (a[n] + p).length < most) a[n] += p; else a.push(p); return a; }, []));
   function rdSay() {
     const r = rd; if (r.i >= r.parts.length) return tbReadStop();
     const from = r.at, u = r.u = new SpeechSynthesisUtterance(r.parts[r.i].slice(from)), mine = () => rd === r && r.u === u;
     u.lang = 'en-US'; u.rate = .95; u.voice = rdVoice();   // close to a normal speed: slower makes the voice sound like a robot (Mac, Dec 28, 2026)
-    // The next word lights up a moment before it is heard (RD_LEAD), as a highlight that waits for the voice looks late (Mac, Dec 28, 2026). When each word comes is worked out from a real voice's timing;
-    // when the voice says which word it is on (Google's never do), that keeps the timing right. rdPace learns how fast this voice is.
-    const ws = r.said.map((w, k) => ({ ...w, k })).filter(w => w.i === r.i && w.z > from), RD_LEAD = 130; let last = -1, lastAt = 0, t0 = 0, tm = 0;
+    // Each word lights up right when it starts (Mac, Dec 29, 2026: it was too slow or too fast at times). A voice that says which word it is on is followed word by word, with no guessing.
+    // For a voice that never says (Google's), each word's time comes from RD_FIT, measured on a real voice (Zoe) over 70 lines of the game, one sentence at a time, and rdPace learns how fast this voice is and remembers it.
+    const vn = u.voice ? u.voice.name : '', ws = r.said.map((w, k) => ({ ...w, k })).filter(w => w.i === r.i && w.z > from); let last = -1, lastAt = 0, t0 = 0, tm = 0, sum = 0; rdPace = rdPaces[vn] || 1;
     const light = n => { r.at = ws[n].a; rdLight(r, ws[n].k); };
-    const long = n => { const w = ws[n], nx = ws[n + 1], gap = nx ? r.parts[r.i].slice(w.z, nx.a) : ''; return 112 + 35 * (w.s.length + 3 * (w.s.match(/\d/g) || []).length) + (/[.!?]/.test(gap) ? 600 : /[,;:]/.test(gap) ? 290 : 0); };
-    const learn = (real, guess, much) => { rdPace = Math.min(1.8, Math.max(.6, rdPace + much * (real / guess - rdPace))); };
-    // word n starts being heard at the time "at": light the one after it just before its turn; without news from the voice, keep going
-    const next = (n, at) => { clearTimeout(tm); if (!ws[n + 1]) return; const then = at + long(n) * rdPace; tm = setTimeout(() => { if (!mine()) return; light(n + 1); if (last < 0) next(n + 1, then); }, Math.max(0, then - RD_LEAD - performance.now())); };
-    u.onstart = () => { if (!mine() || last >= 0 || !ws.length) return; t0 = performance.now(); light(0); next(0, t0); };
-    u.onboundary = e => { if (!mine() || (e.name && e.name !== 'word')) return; const n = ws.findIndex(w => w.z > from + e.charIndex), now = performance.now(); if (n < 0 || n <= last) return;
-      if (last >= 0 && n === last + 1) learn(now - lastAt, long(last), .25); last = n; lastAt = now; light(n); next(n, now); };
-    u.onend = () => { clearTimeout(tm); if (!mine()) return; if (last < 0 && t0 && ws.length > 2) learn(performance.now() - t0 - 50, ws.reduce((s, w, n) => s + long(n), 0), .6); r.i++; r.at = 0; rdSay(); };
+    const long = n => { const w = ws[n], nx = ws[n + 1]; return rdWordMs(w.s, nx ? r.parts[r.i].slice(w.z, nx.a) : ''); };
+    const learn = (real, guess, much) => { rdPace = rdPaces[vn] = Math.min(1.8, Math.max(.6, rdPace + much * (real / guess - rdPace))); try { localStorage.setItem('myTown.readPace', JSON.stringify(rdPaces)); } catch (e) {} };
+    const guess = (n, at) => { clearTimeout(tm); if (!ws[n + 1]) return; const then = at + long(n) * rdPace; tm = setTimeout(() => { if (!mine()) return; light(n + 1); guess(n + 1, then); }, Math.max(0, then - performance.now())); };
+    u.onstart = () => { if (!mine() || last >= 0 || !ws.length) return; t0 = performance.now(); light(0); if (rdHears[vn] !== true) guess(0, t0); };
+    u.onboundary = e => { if (!mine() || rdHears[vn] === false || (e.name && e.name !== 'word')) return; const n = ws.findIndex(w => w.z > from + e.charIndex), now = performance.now(); if (n < 0 || n <= last) return;
+      if (last >= 0) { sum = 0; for (let k = last; k < n; k++) sum += long(k); if (now - lastAt < sum * .2) { rdHears[vn] = false; return guess(last, lastAt); } }   // the words come all at once, before they are heard: not to be trusted
+      if (last >= 0 && n === last + 1) learn(now - lastAt, long(last), .1); if (n) rdHears[vn] = true; last = n; lastAt = now; clearTimeout(tm); light(n); };
+    u.onend = () => { clearTimeout(tm); if (!mine()) return; if (rdHears[vn] !== true && t0 && ws.length > 2) learn(performance.now() - t0 - 80, ws.reduce((s, w, n) => s + long(n), 0), .6); r.i++; r.at = 0; rdSay(); };
     speechSynthesis.speak(u);
   }
   window.tbReadToggle = (key, words, b) => {
     if (!tbCanRead) return;
     if (rd && rd.key === key && !rd.paused) { rd.paused = true; rd.u = null; speechSynthesis.cancel(); rdMark(); return rdPaint(); }   // the browser's own pause gets stuck on phones, so it stops and remembers the word
     if (rd && rd.key === key) { rd.paused = false; rdPaint(); return rdSay(); }
-    speechSynthesis.cancel(); const w = typeof words === 'function' ? words() : words; rdMark(); rd = { key, b, parts: rdParts(w), i: 0, at: 0 };
+    speechSynthesis.cancel(); const w = typeof words === 'function' ? words() : words; rdMark(); const v = rdVoice(); rd = { key, b, parts: rdParts(w, v && !v.localService ? 0 : 180), i: 0, at: 0 };   // a voice from the internet reads one sentence at a time, so its words never drift
     rd.said = rd.parts.flatMap((p, i) => [...p.matchAll(RD_WORD)].map(m => ({ s: m[0].toLowerCase(), i, a: m.index, z: m.index + m[0].length }))); rdPaint(); rdSay();
   };
   window.tbReadBtn = (key, words) => { const b = document.createElement('tb-say'); b.className = 'tb-read'; b.dataset.read = key; b.hidden = !tbCanRead; b.tabIndex = 0; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'Read to me'); b._say = words; return b; };
@@ -1609,7 +1627,7 @@
   let troAt = null;
   function openTroPop(t) {   // the trophy next to the thing you play to win it, how to win it, and a button to go there
     troAt = t; const won = has(t.id);
-    $('tbTroPopRow').innerHTML = won ? '' : `<img class="tr-pic tr-gray" src="${troPic(t)}" alt=""><svg class="tp-arrow" viewBox="0 0 34 34"><path d="M24 7 L12 17 L24 27" fill="none" stroke="#c9bcd9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><img class="tp-thing" src="${ROOT}items/${t.thing}.webp?v=1229" alt="">`;
+    $('tbTroPopRow').innerHTML = won ? '' : `<img class="tr-pic tr-gray" src="${troPic(t)}" alt=""><svg class="tp-arrow" viewBox="0 0 34 34"><path d="M24 7 L12 17 L24 27" fill="none" stroke="#c9bcd9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><img class="tp-thing" src="${ROOT}items/${t.thing}.webp?v=1230" alt="">`;
     if (won) $('tbTroPopRow').appendChild(wonBox(t));   // won: only the trophy, in the middle, glittering (Mac, Dec 22, 2026)
     $('tbTroPopName').textContent = t.name;
     $('tbTroPopHow').textContent = won ? t.did : t.how;   // won: what you did, in past tense, and no button (Mac, Dec 22, 2026)
