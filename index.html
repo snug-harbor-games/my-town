@@ -498,14 +498,26 @@
   #tut.open .tu-card { transform: scale(1); }
   .tu-map { width: 100%; height: 100%; background: center / contain no-repeat; position: relative; }
   .tu-map svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  #map .bld.tour-lit { filter: drop-shadow(0 0 5px #ffe970) drop-shadow(0 0 9px #ffc94d); }   /* the building to tap in the guided tutorial */
+  #map :is(.bld, .sign).tour-lit { filter: drop-shadow(0 0 5px #ffe970) drop-shadow(0 0 9px #ffc94d); }   /* the building to tap in the guided tutorial */
   html.tour #shop, html.tour #buy { padding-bottom: calc(var(--tbH, 70px) + max(8px, var(--tipH, 0px))); }   /* the pop-ups end above the tutorial's words */
   html.tour #buy { padding-top: var(--tbTop, 14px); } html.tour #buy .by-pic { height: clamp(90px, calc(100dvh - var(--tbTop, 14px) - var(--tbH, 70px) - var(--tipH, 0px) - 230px), 300px); }
   #tourEnd { position: fixed; inset: 0; z-index: 126; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; background: rgba(43, 35, 64, .35); opacity: 0; transition: opacity .25s; font-family: Verdana, Geneva, sans-serif; }
   #tourEnd.open { opacity: 1; } #tourEnd:not(.open) { pointer-events: none; }
   .te-box { box-sizing: border-box; width: min(520px, 100%); padding: 30px; display: flex; flex-direction: column; align-items: center; gap: 22px; border-radius: 30px; background: #fff; box-shadow: 0 0 0 2px #f3edf8, 0 14px 40px rgba(74, 59, 92, .3); transform: scale(.7); transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
   #tourEnd.open .te-box { transform: none; }
-  .te-box img { height: min(38vh, 300px); padding: 12px 16px; box-sizing: border-box; border-radius: 22px; background: #f3edf8; }
+  .te-box > :not(.te-bit) { flex: none; } .te-box { width: min(640px, 100%); max-height: 100%; gap: 18px; overflow: hidden auto; }
+  .te-stage { position: relative; width: 100%; height: min(34vh, 280px); border-radius: 22px; background: #f3edf8; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+  .te-stage img { position: relative; height: 88%; margin-bottom: 1%; transform-origin: 50% 100%; }
+  .te-rays { position: absolute; left: 50%; top: 55%; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; background: repeating-conic-gradient(#ffe9a8 0 15deg, #fff6d9 15deg 30deg); opacity: 0; transition: opacity .5s; }
+  #tourEnd.go .te-rays { opacity: 1; animation: teTurn 24s linear infinite; } @keyframes teTurn { to { transform: rotate(360deg); } }
+  #tourEnd.go .te-stage img { animation: teJump .8s ease-in-out 5; } @keyframes teJump { 0%, 100% { transform: none; } 12% { transform: scale(1.05, .94); } 45% { transform: translateY(-6%) scale(.98, 1.02); } 85% { transform: scale(1.03, .97); } }
+  .te-did { display: flex; justify-content: center; gap: 12px; width: 100%; } .te-did > div { flex: 1 1 0; max-width: 150px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 15px; font-weight: bold; line-height: 1.25; color: #4a3b5c; text-align: center; opacity: 0; transform: scale(.3); transition: transform .45s cubic-bezier(.3, 1.7, .5, 1), opacity .2s; }
+  .te-did > .on { opacity: 1; transform: none; } .te-did :is(img, svg) { height: min(12vh, 84px); max-width: 100%; object-fit: contain; } .te-did svg { width: 96px; }
+  #tourEnd :is(.te-box > .ft-say, .te-box > .ft-ok) { opacity: 0; transform: scale(.5); pointer-events: none; transition: transform .45s cubic-bezier(.3, 1.7, .5, 1), opacity .2s; } #tourEnd.go :is(.te-box > .ft-say, .te-box > .ft-ok) { opacity: 1; transform: none; pointer-events: auto; }
+  .te-bit { position: fixed; top: 0; z-index: 2; border-radius: 3px; pointer-events: none; }
+  @media (max-width: 480px) { .te-box { padding: 20px 16px; } .te-did { gap: 6px; } .te-did > div { font-size: 12px; } }
+  @media (max-height: 560px) { .te-box { padding: 14px 20px; gap: 8px; } .te-box .ft-ok { min-height: 44px; } }
+  @media (prefers-reduced-motion: reduce) { #tourEnd.go :is(.te-rays, .te-stage img) { animation: none; } }
   .te-box .ft-say { margin: 0; font-size: clamp(22px, 4.6vw, 32px); line-height: 1.2; text-align: center; }
   .te-box .ft-ok { min-width: 160px; min-height: 58px; font-size: 24px; }
   #tb #tbPanel .tour-new { box-shadow: 0 0 0 4px #ffe970, 0 0 0 8px rgba(255, 201, 77, .6) !important; }
@@ -572,14 +584,16 @@
   #tut.placed { display: block; }
   #tut.placed .tu-card { position: absolute; width: min(640px, calc(100% - 24px)); transition: transform .4s cubic-bezier(.3, 1.5, .5, 1), left .45s ease, top .45s ease; }
   .tu-card.compact .tu-pic { height: var(--ph, 220px); margin: 6px 0 14px; }
-  .tu-card.compact .tu-say { font-size: 26px; margin: 0 20px 16px; }
+  .tu-card.compact .tu-say { font-size: 26px; margin: 0 20px 16px; } .tu-say { text-wrap: balance; }
+  @media (max-width: 600px) { .tu-card .tu-say, .tu-card.compact .tu-say { font-size: 22px; margin: 0 4px 16px; } }
+  .tu-jobs:has(.tu-near) { gap: 14px; align-items: center; justify-content: center; } .tu-jobs:has(.tu-near) .tu-job { flex: none; width: 128px; min-width: 0; height: auto; } .tu-near { flex: none; width: 118px; height: 110px; overflow: visible; font-family: Verdana, Geneva, sans-serif; filter: drop-shadow(0 0 5px #ffe970) drop-shadow(0 0 12px rgba(255, 201, 77, .95)); animation: tuBldBob 1.2s ease-in-out infinite; }   /* phones: the building and its name inside the card */
   .tu-card.compact .tu-chip { min-width: 96px; height: 86px; } .tu-card.compact .tu-arrow { width: 70px; height: 70px; }
   #tuPtr svg { transform: rotate(var(--rot, 0deg)); transform-origin: 50% 86.4%; }
   #tuPtr.on { animation: tuBobDir 1s ease-in-out infinite; }
   @keyframes tuBobDir { 50% { transform: translate(var(--bx, 0px), var(--by, 12px)); } }
-  #tuBld { position: fixed; z-index: 116; pointer-events: none; opacity: 0; transition: opacity .3s; transform-origin: 50% 100%;
+  #tuBld { position: fixed; overflow: visible; font-family: Verdana, Geneva, sans-serif; z-index: 116; pointer-events: none; opacity: 0; transition: opacity .3s; transform-origin: 50% 100%;
     filter: drop-shadow(0 0 5px #ffe970) drop-shadow(0 0 12px rgba(255, 201, 77, .95)); }
-  #map .bld.tu-on .lift { opacity: 0; }   /* the lit copy stands in for it, so there are never two (Mac, Dec 29, 2026) */
+  #map .tu-on .lift { opacity: 0; }   /* the lit copy stands in for it, so there are never two (Mac, Dec 29, 2026) */
   #tuBld.on { opacity: 1; animation: tuBldBob 1.2s ease-in-out infinite; }
   @keyframes tuBldBob { 50% { transform: translateY(-4px); } }   /* a small bounce, clear of its name sign */
   /* card 2: a mouse moves to a building, the building lifts like in the town, and the mouse clicks it */
@@ -749,7 +763,7 @@
   .tu-item { height: 96px; width: 96px; object-fit: contain; background: #fff; border-radius: 18px; padding: 8px; box-sizing: border-box; box-shadow: 0 4px 0 #e6dcef; }
   .tu-chip.tu-closet-s { min-width: 0; width: 100px; height: 136px !important; padding: 8px; border-radius: 22px; background: linear-gradient(#fff 35%, #ffcfdf) !important; }
   .tu-chip.tu-closet-s img, .tu-chip.tu-closet-s svg { width: 100%; height: 100%; }
-  @media (prefers-reduced-motion: reduce) { .tu-dbld, .tu-dglow, .tu-mouse, .tu-dring, #tuBld.on, #tuPtr.on { animation: none; } .tu-mouse { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .tu-dbld, .tu-dglow, .tu-mouse, .tu-dring, #tuBld.on, #tuPtr.on { animation: none; } .tu-near { animation: none; } .tu-mouse { transform: none; } }
   @media (max-width: 600px) { .tu-pic { height: 170px; } .tu-pic img.b { height: 105px; } .tu-pic img.b.small { height: 80px; } .tu-say { font-size: 19px; }
     .tu-things { gap: 8px; } .tu-thing .tu-chip { min-width: 50px; height: 50px; } .tu-chip img, .tu-chip svg { width: 34px; height: 34px; } .tu-chip .bd { width: 40px; height: 40px; } }
   @media (prefers-reduced-motion: reduce) { .tu-tap, #tuPtr.on, html.touring #tb .tu-lit { animation: none; } .tu-card { transition: none; } }
@@ -2417,7 +2431,7 @@
     b.classList.add('ft-lit'); ftAim(); if (hand) tbGuide(() => ftTap === b ? { k: 'first', from: b } : null);
   }
   addEventListener('resize', ftAim);
-  function ftClear() { ftTs.forEach(clearTimeout); ftTs = []; cancelAnimationFrame(ftRoll); $('tbFirst').classList.remove('open'); $('tbFirst').setAttribute('aria-hidden', 'true'); $('tbFtTipBox').classList.remove('on'); document.querySelectorAll('.ft-on').forEach(e => e.classList.remove('ft-on')); ftTap = null; ftLight(null); }
+  function ftClear() { ftTs.forEach(clearTimeout); ftTs = []; cancelAnimationFrame(ftRoll); $('tbFirst').classList.remove('open'); $('tbFirst').setAttribute('aria-hidden', 'true'); $('tbFtTipBox').classList.remove('on', 'up', 'nob'); $('tbFtTipBox').style.left = $('tbFtTipBox').style.bottom = $('tbFtTipBox').style.maxWidth = ''; document.querySelectorAll('.ft-on').forEach(e => e.classList.remove('ft-on')); ftTap = null; ftLight(null); }
   function ftBtn(b, last, then) { b.className = 'ft-ok' + (last ? '' : ' next'); b.innerHTML = last ? 'OK' : FT_NEXT; b.setAttribute('aria-label', last ? 'OK' : 'Next');
     b.onclick = e => { e.stopPropagation(); beep(last ? [[659, 0, .1], [784, .09, .1], [1047, .18, .25]] : [[440, 0, .1], [660, .07, .15]]); then(); }; }
   function ftTip(words, last, then) {   // the bubble just above the toolbar
@@ -2438,17 +2452,23 @@
       ftLater(() => put(to), 1300); ftLater(() => tbSparkle(im, 10), 2150); ftLater(loop, 5600);
     })();
   }
+  // the words say why, with no button: the lit toolbar button is the thing to tap (Mac, Dec 29, 2026)
+  function ftWhy(words) { ftTip(words, false, () => {}); $('tbFtTipBox').classList.add('nob'); ftPlace(); setTimeout(ftPlace, 420); }
   const ftBring = (box, card) => { box.scrollTop = Math.max(0, card.offsetTop - 24); };
   function ftDone(kind) { ftClear(); data[kind === 'job' ? 'careerTut' : 'troTut'] = 'done'; tbSave(); ftKind = null; ftNow[kind] = false; ftQuiet = 0; document.documentElement.classList.remove('tb-first'); openJobs(false); openTro(false); }
   function ftStart(kind) {
     const id = data[kind === 'job' ? 'careerTut' : 'troTut'], j = CAREERS.find(c => c.id === id), t = TROPHIES.find(x => x.id === id);
+    if (data.firstJob && !data.payTut) {   // the first pay: why there is more money now, before anything else (Mac, Dec 29, 2026)
+      closePanels(); tbTour({ words: 'You earned money by helping! You can use it to buy things.', lit: $('tbCard'), next: 'next', then: () => { tbTour(); data.payTut = true; tbSave(); ftStart(kind); } }); return;
+    }
     ftKind = kind; if (!(kind === 'job' ? j : t)) { ftDone(kind); return; }
     closePanels(); document.documentElement.classList.add('tb-first');
     ftTap = $(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn'); ftLight(ftTap, true);
+    ftWhy(kind === 'job' ? 'You finished a career! Tap here to see it.' : 'You won a trophy! Tap here to see it.');
   }
   function ftOutfit() {   // the last card: the outfit goes into the closet. After the first job there is no OK: the hand taps the lit My Closet button, the only way on
     const u = UNIFORMS[CAREERS.find(c => c.id === data.careerTut).room]; ftClear(); openJobs(false);
-    ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1237`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, true, () => ftDone('job'));
+    ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1237`, [50, 50, 88], [68.5, 35, 34], `You earned the ${u[0]}! It is in your closet now.${closetDue() ? " Let's go see!" : ''}`, true, () => ftDone('job'));
     ftTap = $('tbMe'); if (closetDue()) { $('tbFtOk').style.display = 'none'; ftLater(() => ftLight($('tbMe'), true), 3200); }
   }
   $('tbMe').addEventListener('click', () => { if (ftKind === 'job' && ftTap === $('tbMe')) ftDone('job'); }, true);
@@ -2495,13 +2515,13 @@
   // The words' one place: the middle, just above the toolbar. Beside the backpack when it is open (over it on a phone), and a little left of the arrow (higher on a phone).
   // --tipH: how tall the words are, so the store's pop-ups can end above them.
   function ftPlace() {
-    const b = $('tbFtTipBox'), H = document.documentElement; b.style.left = b.style.bottom = b.style.maxWidth = ''; if (!tour || !b.classList.contains('on')) { H.style.setProperty('--tipH', '0px'); return; }
+    const b = $('tbFtTipBox'), H = document.documentElement; b.style.left = b.style.bottom = b.style.maxWidth = ''; const lit = tour ? tour.lit : ftTap && ftLitB; if ((!tour && !lit) || !b.classList.contains('on')) { H.style.setProperty('--tipH', '0px'); return; }
     b.classList.remove('up'); const p = $('tbPanel').classList.contains('open') && $('tbPanel').getBoundingClientRect(), r = b.getBoundingClientRect();
     if (p && r.right > p.left - 16) {
       if (p.left > 340) { const w = Math.min(r.width, p.left - 28); b.style.maxWidth = w + 'px'; b.style.left = p.left - 16 - w / 2 + 'px'; }
       else b.style.bottom = innerHeight - p.top + 14 + 'px';
     }
-    if (tour.lit) { const l = tour.lit.getBoundingClientRect(), m = l.left + l.width / 2, q = b.getBoundingClientRect(); hit = m > q.left - 48 && m < q.right + 48, x = m - 48 - q.width; if (hit && m > innerWidth / 2 && x >= 12) b.style.left = x + q.width / 2 + 'px'; else b.classList.toggle('up', hit); }   // a little to the left of the arrow; higher only when there is no room
+    if (lit) { const l = lit.getBoundingClientRect(), m = l.left + l.width / 2, q = b.getBoundingClientRect(); hit = m > q.left - 48 && m < q.right + 48, x = m - 48 - q.width; if (hit && m > innerWidth / 2 && x >= 12) b.style.left = x + q.width / 2 + 'px'; else b.classList.toggle('up', hit); }   // a little to the left of the arrow; higher only when there is no room
     H.style.setProperty('--tipH', b.offsetHeight + 44 + 'px');
   }
   addEventListener('resize', ftPlace);
@@ -2526,7 +2546,7 @@
     const up = [...document.querySelectorAll('[aria-hidden="false"]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > innerWidth * .4 && r.height > innerHeight * .4 && getComputedStyle(e).pointerEvents !== 'none'; });
     const mine = up.some(e => /^tb/.test(e.id)), ok = !document.hidden && !(window.tbBusy && tbBusy()) && !ftDown && hlStep < 0 && !document.documentElement.classList.contains('tutoring') && !mine && ftSeen($('tbMe')) && (kind === 'health' || ftSeen($(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn')))
       && ((kind === 'health' ? hlNow : ftNow[kind]) || closetDue() || (!ROOT && !up.length));   // just earned: over the thanks card or the end card; later: only in the town, with nothing open
-    ftQuiet = ok ? ftQuiet + 1 : 0; if (ftQuiet >= 4) { ftQuiet = 0; if (kind === 'health') { data.healthOn = true; tbSave(); healthIntro(); } else if (kind === 'closet') { ftKind = 'job'; document.documentElement.classList.add('tb-first'); ftTap = $('tbMe'); ftLight(ftTap, true); } else ftStart(kind); }
+    ftQuiet = ok ? ftQuiet + 1 : 0; if (ftQuiet >= 4) { ftQuiet = 0; if (kind === 'health') { data.healthOn = true; tbSave(); healthIntro(); } else if (kind === 'closet') { ftKind = 'job'; document.documentElement.classList.add('tb-first'); ftTap = $('tbMe'); ftLight(ftTap, true); ftWhy("Your new outfit is in your closet. Let's go see!"); } else ftStart(kind); }
   }, 350);
 
   // ---- Back to town lives at the far left of the toolbar (Mac, Dec 3, 2026). Games call tbTakeBack(button); it also finds it by itself ----
@@ -5208,7 +5228,7 @@ function openShop(sp) {
   document.getElementById('shTabs').hidden = !cl; document.getElementById('shGrid').classList.toggle('clothes', cl);
   if (cl) { renderClothes(); document.getElementById('shGrid').scrollTop = 0; } else document.getElementById('shFilters').hidden = true;
   // your games come first; tapping one of them asks Play at Arcade, or Play now at the Arcade (Mac, Nov 29, 2026)
-  shItems = cl ? null : items; if (!cl) shBuild();
+  shItems = cl ? null : sp.shop === 'toy' ? mixToys(items) : items; if (!cl) shBuild();
   shPage = 0; document.getElementById('shGrid').classList.toggle('paged', !cl); el.querySelector('.sh-panel').classList.toggle('paged', !cl);
   if (!cl) shRender(); else document.getElementById('shPrev').hidden = document.getElementById('shNext').hidden = true;
   const [W, H] = ROOMS[roomId].view, r = roomSvg.getBoundingClientRect(), [cx, cy] = sp.sign || [sp.x + sp.w / 2, sp.y + sp.h / 2];
@@ -5216,6 +5236,12 @@ function openShop(sp) {
   pn.style.transformOrigin = `${r.left + cx / W * r.width - pn.offsetLeft}px ${r.top + cy / H * r.height - pn.offsetTop}px`;
   el.classList.add('open'); el.setAttribute('aria-hidden', 'false');
   beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]);
+}
+// the Toys shelf takes turns: a ball, a doll, a vehicle, so the first page shows every kind of toy (Mac, Dec 29, 2026)
+function mixToys(items) {
+  const kind = i => /-ball$|basketball/.test(i.id) ? 0 : /^toy-doll-/.test(i.id) ? 1 : 2, rows = [[], [], []], out = []; items.forEach(i => rows[kind(i)].push(i));
+  while (out.length < items.length) rows.forEach(r => { if (r.length) out.push(r.shift()); });
+  return out;
 }
 let shCards = [], shPage = 0, shItems = null;
 function shBuild() {   // the cards of the open shop
@@ -5361,17 +5387,9 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   if (d.tutorial === 'done') return;
   const $ = id => document.getElementById(id), pic = id => BLDG_IMG[id].src;
   const blockArrow = (c, e, hi) => `<path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" transform="translate(0 7)" fill="${e}" stroke="${e}" stroke-width="12" stroke-linejoin="round"/><path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" fill="${c}" stroke="${c}" stroke-width="12" stroke-linejoin="round"/><path d="M-6 -74 V-48" stroke="${hi}" stroke-width="7" stroke-linecap="round"/>`;
-  // arrows have depth like the town's pick arrow: a darker copy just under the main color, and one small light streak
-  const RIGHT = 'M-40 -14 H4 V-34 L40 0 L4 34 V14 H-40 Z';   // the same block arrow, pointing right
-  const ARROW = `<svg class="tu-arrow" viewBox="-50 -50 100 100"><path d="${RIGHT}" transform="translate(0 7)" fill="#d9a531" stroke="#d9a531" stroke-width="10" stroke-linejoin="round"/><path d="${RIGHT}" fill="#ffc94d" stroke="#ffc94d" stroke-width="10" stroke-linejoin="round"/><path d="M-32 -5 H-8" stroke="#fff1c2" stroke-width="6" stroke-linecap="round"/></svg>`;
   const NEXT = '<svg viewBox="0 0 26 26"><path d="M9 5 L17 13 L9 21" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const inner = sel => { const n = document.querySelector(sel); return n ? n.outerHTML.replace(/ id="[^"]*"/g, '').replace(/ hidden(="")?/g, '') : ''; };
-  const chip = (c, e, body, cls = '') => `<div class="tu-chip ${cls}" style="background:${c};--e:${e}">${body}</div>`;
-  const thing = (c, e, body, word, cls) => `<div class="tu-thing">${chip(c, e, body, cls)}<span>${word}</span></div>`;
-  const doll = `<img src="${d.avatar || 'items/tut-doll.webp'}" alt="">`;   // before the first outfit: the doll in a tee and jeans (Mac, Dec 3, 2026)
-  const item = src => `<img class="tu-item" src="${src}" alt="">`;
   const MOUSE_SVG = '<path d="M4 3 L4 40 L13 31 L19 46 L26 43 L20 29 L33 29 Z" fill="#4a3b5c" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>';
-  const MOUSE = `<svg class="tu-mouse" viewBox="0 0 40 52">${MOUSE_SVG}</svg>`, JMOUSE = `<svg class="tu-jm" viewBox="0 0 40 52">${MOUSE_SVG}</svg>`;
+  const JMOUSE = `<svg class="tu-jm" viewBox="0 0 40 52">${MOUSE_SVG}</svg>`;
   // demos run by timers (Mac, Dec 3, 2026): the mouse (tu-jm) moves to things and taps them; the timers stop when the card changes
   let demoTs = [];
   const later = (f, ms) => demoTs.push(setTimeout(f, ms)), stopDemo = () => { demoTs.forEach(clearTimeout); demoTs = []; };
@@ -5382,80 +5400,6 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   function tap(root) {
     const m = jm(root), r = root.querySelector('.tu-jr'); r.style.left = m.style.left; r.style.top = m.style.top;
     r.classList.remove('go'); m.classList.remove('press'); void r.offsetWidth; r.classList.add('go'); m.classList.add('press'); later(() => m.classList.remove('press'), 180);
-  }
-  function careersDemo(root) {
-    const set = s => { root.className = 'tu-demo tu-car ' + s; };
-    (function loop() {
-      set('a'); mouseOff(root);
-      later(() => mouseTo(root, root.querySelector('.cr-btn')), 300);
-      later(() => tap(root), 1250);
-      later(() => { set('a box'); jm(root).classList.remove('on'); }, 1550);
-      later(() => { set('b'); mouseOff(root); }, 4700);
-      later(() => mouseTo(root, root.querySelector('.cr-bld'), .5, .62), 5000);
-      later(() => { tap(root); set('b lift'); }, 6000);
-      later(() => { set('b lift room'); jm(root).classList.remove('on'); }, 6350);
-      later(() => set('b lift room card'), 6900);
-      later(loop, 10400);
-    })();
-  }
-  function troDemo(root) {
-    const set = s => { root.className = 'tu-demo tu-car tu-tro ' + s; }, pics = [...root.querySelectorAll('.cr-box img')];
-    (function loop() {
-      set('a'); mouseOff(root); pics.forEach(p => p.classList.add('tr-gray'));
-      later(() => mouseTo(root, root.querySelector('.cr-btn')), 300);
-      later(() => tap(root), 1250);
-      later(() => { set('a box'); jm(root).classList.remove('on'); }, 1550);   // the screen of trophies not won yet; none is shown won (Mac, Dec 17, 2026)
-      later(loop, 6000);
-    })();
-  }
-  function payDemo(root) {
-    (function loop() {
-      root.className = 'tu-demo tu-pay';
-      later(() => root.classList.add('in'), 150);
-      later(() => {   // the bills fly from the thanks card into your money, like after a job
-        const a = rel(root.querySelector('.py-m svg'), root), b = rel(root.querySelector('.py-chip'), root);
-        // the same bills, path and timing as the game's thanks card (hospPay), just to the money button on this card (Mac, Dec 18, 2026)
-        for (let i = 0; i < 6; i++) later(() => {
-          const coin = document.createElement('div'); coin.className = 'h-coin'; coin.innerHTML = H_BILL;
-          coin.style.left = a.x + a.w / 2 + i * 6 + 'px'; coin.style.top = a.y + a.h / 2 + 'px'; root.appendChild(coin); void coin.offsetWidth;
-          coin.style.left = b.x + b.w / 2 + 'px'; coin.style.top = b.y + b.h / 2 + 'px'; coin.style.transform = 'scale(.6) rotate(200deg)';
-          later(() => coin.remove(), 760);
-        }, i * 110);
-      }, 1400);
-      later(() => { root.classList.add('paid'); tbSparkle(root.querySelector('.py-chip'), 16); }, 1400 + 6 * 110 + 760);
-      later(loop, 5600);
-    })();
-  }
-  function backDemo(root) {
-    (function loop() {
-      root.classList.remove('town'); mouseOff(root);
-      later(() => mouseTo(root, root.querySelector('.bk-btn'), .5, .6), 500);
-      later(() => tap(root), 1500);
-      later(() => { root.classList.add('town'); jm(root).classList.remove('on'); }, 1800);
-      later(loop, 4600);
-    })();
-  }
-  const SHIRTS = ['jersey_hockey', 'polo_boxy', 'tee_sun', 'flannel_open_red', 'hoodie_zip', 'shirt_layered', 'shirt_camp_coral', 'tee_gt_ski', 'cardigan_twocolor_blue', 'tee_gt_flower', 'tee_gt_tree', 'polo_boxy_red'];
-  const SHIRT = 'tee_gt_tree', shirtPrice = id => '$' + (CLOTHES.find(c => c[0] === id) || [])[4], shirtPic = clPic;
-  const shopPic = () => `<div class="tu-demo tu-shop"><div class="ts-box"><b>Clothes</b><div class="ts-view"><div class="ts-grid">${SHIRTS.map(id => `<i data-id="${id}"><img src="${shirtPic(id)}" alt=""><s>${shirtPrice(id)}</s><u>Yours</u></i>`).join('')}</div></div></div>
-      <div class="ts-buy"><img class="ts-pic" src="${shirtPic(SHIRT)}" alt=""><div class="ts-side"><b>${(CLOTHES.find(c => c[0] === SHIRT) || [])[1]}</b>
-        <div class="ts-row"><span class="ts-price">${shirtPrice(SHIRT)}</span><span class="ts-go">${inner('#tbCard .tb-plain')}Buy</span></div></div></div><span class="tu-dring tu-jr"></span>${JMOUSE}</div>`;
-  function shopDemo(root) {
-    const q = s => root.querySelector(s), grid = q('.ts-grid'), view = q('.ts-view'), card = q(`.ts-grid i[data-id="${SHIRT}"]`);
-    (function loop() {
-      root.classList.remove('buy'); card.classList.remove('mine'); grid.style.transition = 'none'; grid.style.top = 0; void grid.offsetWidth; grid.style.transition = ''; mouseOff(root);
-      const end = Math.min(card.offsetTop - grid.offsetTop + card.offsetHeight + 8 - view.clientHeight, grid.offsetHeight - view.clientHeight);
-      later(() => mouseTo(root, view, .62, .55), 300);
-      later(() => { grid.style.top = -end / 2 + 'px'; }, 1300);   // scrolling through the shirts
-      later(() => { grid.style.top = -end + 'px'; }, 2300);
-      later(() => mouseTo(root, card, .5, .55), 3300);
-      later(() => tap(root), 4250);
-      later(() => root.classList.add('buy'), 4500);
-      later(() => mouseTo(root, q('.ts-go'), .6, .6), 5300);
-      later(() => { tap(root); q('.ts-go').classList.add('press'); }, 6250);
-      later(() => { q('.ts-go').classList.remove('press'); root.classList.remove('buy'); jm(root).classList.remove('on'); card.classList.add('mine'); }, 6550);
-      later(loop, 8800);
-    })();
   }
   // Dress Up's own tabs, and the first three color dots of each top (the pictures come from dress-up/tools/tutorial_dress.py)
   const DRESS_TABS = ["<svg class=\"ti\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 14C4 7 7.6 3 12 3s8 4 8 10c0 3-.8 6-2 8l-1-7c-3-1-6.5-3-8-6-1 3-3 5-3 6v7c-1.2-2-2-4-2-7z\" fill=\"currentColor\"/></svg><span>Hair</span>", "<svg class=\"ti\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 3 4 5 1 9.5 4.5 12 6 10.5V21h12V10.5l1.5 1.5L23 9.5 20 5l-4-2c-1 2-2.4 3-4 3s-3-1-4-3z\" fill=\"currentColor\"/></svg><span>Tops</span>", "<svg class=\"ti\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 3h12l1.6 18H14l-2-10.5L10 21H4.4z\" fill=\"currentColor\"/></svg><span>Bottoms</span>", "<svg class=\"ti\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 2h1.6c.4 1.4.8 2 1.4 2s1-.6 1.4-2H15l-.6 5.5L19.5 21h-15l5.1-13.5z\" fill=\"currentColor\"/></svg><span>Outfits</span>", "<svg class=\"ti\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 17v-6.2C2 9.3 3.2 8 4.8 8.3L9 9c.9 2 3 3 6 3.5l4 .9c1.9.5 3 2 3 3.6zM2 18h20v1.5c0 .8-.7 1.5-1.5 1.5h-17C2.7 21 2 20.3 2 19.5z\" fill=\"currentColor\"/></svg><span>Shoes</span>", "<svg class=\"ti\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 15c0-5.5 3.4-9 7.5-9s7.5 3.5 7.5 9zM2.5 16h19a1.5 1.5 0 0 1 0 3h-19a1.5 1.5 0 0 1 0-3z\" fill=\"currentColor\"/></svg><span>Other</span>"];
@@ -5471,62 +5415,17 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
       later(step, 2300);
     })();
   }
-  const items = (...s) => `<div class="tu-items">${s.map(item).join('')}</div>`;
-  const bagChip = () => chip('#3fb5a8', '#2e8c82', '<span class="bd">' + inner('#tbBag .tb-ic') + '</span>');
-  const closetChip = () => chip('#fff', '#f5bcd0', doll, 'tu-closet-s');
-  const buyBox = () => `<div class="tu-bbox"><img src="items/sport-skate-flame.webp" alt=""><b>Flame Skateboard</b>
-      <div class="tu-brow"><span class="by-price">$8</span><span class="by-go">${inner('#tbCard .tb-plain')}Buy<span class="tu-dring"></span><svg class="tu-mouse" viewBox="0 0 40 52"><path d="M4 3 L4 40 L13 31 L19 46 L26 43 L20 29 L33 29 Z" fill="#4a3b5c" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg></span></div></div>`;
-  // the order (Mac, Nov 29, 2026): welcome, how to go in, jobs, money, the store, the backpack, the closet, then get dressed.
-  // tb: the toolbar buttons that light up and bounce, with the arrow over them (the card moves down near the toolbar);
-  // store: the building on the map that lights up and bounces, the card beside it and the arrow pointing from the card to it
+  // two cards (Mac, Dec 29, 2026): what the town is for, then getting dressed. The toolbar cards are gone: each button is taught when it is first used, with the reason why.
+  // store: the building on the map that lights up and bounces with its name sign, the card beside it and the arrow pointing from the card to it
   const CARDS = [
-    { say: 'Welcome to the town!', pic: () => `<div class="tu-map" inert style="background-image:url(${MAP_IMG})">${document.getElementById('map').outerHTML.replace(' id="map"', '').replace(' class="zoom"', '')}</div>` },
-    // a mouse moves to a building, the building lifts like it does in the town, and the mouse clicks it (for players who can't read yet)
-    { say: 'Tap a building to go inside.', pic: () => `<div class="tu-demo tu-in"><span class="tu-dglow"></span><img class="tu-dbld" src="${pic('hospital')}" alt=""><span class="tu-dring"></span>
-        ${MOUSE}<img class="tu-clroom" src="${ROOMS.hospital.img}" alt=""></div>` },
-    // the Trophies button is tapped and the Trophies screen opens with every trophy still gray, not won yet (Mac, Dec 17, 2026)
-    { say: 'Earn trophies for doing things around town.', tb: ['tbTroBtn'], near: .62, run: troDemo, pic: () => `<div class="tu-demo tu-car tu-tro"><span class="cr-btn">${inner('#tbTroBtn .tb-badge')}</span>
-        <div class="cr-box"><b>Trophies</b><div>${['bb1', 'sc2', 'tt1', 'ah2'].map(id => `<i><img class="tr-gray" src="items/trophy-${id}.webp" alt=""></i>`).join('')}</div></div>
-        <span class="tu-dring tu-jr"></span>${JMOUSE}</div>` },
-    // the Careers button is tapped and the careers pop-up opens; then the Hospital is tapped, you go in and the Doctor's card pops up (Mac, Dec 3, 2026)
-    { say: 'Help complete jobs in town.', tb: ['tbJobsBtn'], near: .45, run: careersDemo, pic: () => `<div class="tu-demo tu-car"><span class="cr-btn">${inner('#tbJobsBtn .tb-badge')}</span>
-        <div class="cr-box"><b>Careers</b><div>${['doctor', 'vet', 'chef', 'barista'].map(id => (window.tbCareers || []).find(j => j.id === id)).filter(Boolean).map(j => `<i style="--c:${j.c}"><img src="items/career-${j.id}.webp?v=1239" alt=""><span>${j.name}</span></i>`).join('')}</div></div>
-        <img class="cr-bld" src="${pic('hospital')}" alt=""><img class="cr-room" src="${ROOMS.hospital.img}" alt="">
-        <div class="cr-cc" style="--c:${CAREERS.hospital.color};--e:${CAREERS.hospital.shadow}"><img src="items/career-doctor.webp?v=1235" alt=""><div><small>MEET A</small><b>Doctor</b><span>Let's help!</span></div></div>
-        <span class="tu-dring tu-jr"></span>${JMOUSE}</div>` },
-    // after helping: the thanks card, its bills fly into your money and it goes up by $10 (Mac, Dec 3, 2026)
-    { say: 'Earn money by helping with jobs.', tb: ['tbCard'], near: .3, run: payDemo, pic: () => { const m = window.tbMoney ? tbMoney() : 20;
-      return `<div class="tu-demo tu-pay"><div class="py-card"><img src="items/career-vet.webp?v=1231" alt=""><div><b>Thank you!</b><span class="py-m">${H_BILL}+$10</span></div></div>
-        <span class="py-chip">${inner('#tbCard .tb-plain')}<span class="py-n"><b class="py-a">$${m}</b><b class="py-b">$${m + 10}</b></span></span></div>`; } },
-    // the store's shirts scroll by, one is tapped, a color is picked, then Buy (Mac, Dec 18, 2026)
-    { say: 'Spend your money at the Department Store.', store: 'department', at: 'tbCard', run: shopDemo, pic: shopPic },
-    // the skateboard flies into the backpack, which bounces as it lands
-    // buy the skateboard, it flies into the backpack, and the backpack opens to show it inside (Mac, Dec 3, 2026)
-    { say: 'Things you buy go in your backpack.', tb: ['tbBag'], near: .8, pic: () => `<div class="tu-demo tu-fly2">${buyBox()}<img class="tu-fitem" src="items/sport-skate-flame.webp" alt="">
-        <div class="tu-bagw"><div class="tu-bpan">${[0, 1, 2, 3, 4, 5].map(i => `<i>${i ? '' : '<img src="items/sport-skate-flame.webp" alt="">'}</i>`).join('')}</div><span class="tu-tbbag">${inner('#tbBag .tb-badge')}</span></div></div>` },
-    // a mouse taps the doll button and My Closet opens
-    { say: 'More clothes and things you buy are kept in your closet.', tb: ['tbMe'], near: 1, pic: () => `<div class="tu-demo tu-cl"><div class="tu-clchip">${closetChip()}<span class="tu-dring"></span><svg class="tu-mouse" viewBox="0 0 40 52"><path d="M4 3 L4 40 L13 31 L19 46 L26 43 L20 29 L33 29 Z" fill="#4a3b5c" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg></div><img class="tu-clroom" src="items/tut-closet.webp?v=1230" alt=""></div>` },
-    // inside a building, the mouse taps Back to town and the town map comes back (Mac, Dec 24, 2026). pre: always just before getting dressed
-    { say: 'Tap this button to go back to town.', tb: ['backMap'], pre: true, run: backDemo, pic: () => `<div class="tu-demo tu-back"><img class="bk-room" src="${ROOMS.hospital.img}" alt="">
-        <div class="tu-map bk-town" inert style="background-image:url(${MAP_IMG})">${document.getElementById('map').outerHTML.replace(' id="map"', '').replace(' class="zoom"', '')}</div>
-        <span class="bk-btn">${inner('#backMap')}</span><span class="tu-dring tu-jr"></span>${JMOUSE}</div>` },
+    { say: 'Welcome to your town! You can help people, earn money, and have fun.', pic: () => `<div class="tu-map" inert style="background-image:url(${MAP_IMG})">${document.getElementById('map').outerHTML.replace(' id="map"', '').replace(' class="zoom"', '')}</div>` },
     // a little Dress Up: a mouse puts a few outfits on the doll, in a random order (Mac, Dec 3, 2026)
-    { say: 'Time to get dressed!', go: true, run: dressDemo, pic: () => `<div class="tu-demo tu-dress"><div class="dr-stage"><span class="dr-floor"></span>${[0, 1, 2, 3, 4, 5].map(i => `<img class="dr-doll" data-i="${i}" src="items/tut-dress-${i}.webp?v=1230" alt="">`).join('')}</div>
+    { say: "First, let's get you dressed!", go: true, run: dressDemo, pic: () => `<div class="tu-demo tu-dress"><div class="dr-stage"><span class="dr-floor"></span>${[0, 1, 2, 3, 4, 5].map(i => `<img class="dr-doll" data-i="${i}" src="items/tut-dress-${i}.webp?v=1230" alt="">`).join('')}</div>
         <div class="dr-tray"><div class="dr-tabs">${DRESS_TABS.map((t, i) => `<b${i === 1 ? ' class="on"' : ''}>${t}</b>`).join('')}</div><div class="dr-grid">${[0, 1, 2, 3, 4, 5].map(i => `<i data-i="${i}"><img src="items/tut-dress-t${i}.webp?v=1230" alt=""><span class="dr-dots">${DRESS_DOTS[i].map(c => `<u style="background:${c}"></u>`).join('')}</span></i>`).join('')}</div></div><span class="tu-dring tu-jr"></span>${JMOUSE}</div>` },
   ];
-  // Game rule (Mac, Dec 17, 2026): the toolbar cards go in the toolbar's order, left to right. Each card belongs to its lit button (tb)
-  // or to `at` (the store card follows money); cards are sorted by where that button sits in the toolbar now, so a new toolbar order
-  // reorders the tutorial by itself. Cards with no button keep their place: the town ones first, getting dressed last.
-  {
-    const btns = [...document.querySelectorAll('#tb > button')].filter(b => b.offsetWidth), pos = c => { if (c.pre) return 1e8; const id = c.at || (c.tb && c.tb[0]); return id ? btns.findIndex(b => b.id === id) : (c.go ? 1e9 : -1); };
-    const order = CARDS.map((c, i) => [pos(c), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
-    CARDS.splice(0, CARDS.length, ...order);
-    // the card slides toward its button: left buttons sit left of the middle, right ones toward the corner
-    CARDS.forEach(c => { if (c.pre) c.near = -1; else if (c.tb) { const i = btns.findIndex(b => b.id === c.tb[0]); c.near = Math.max(.1, Math.min(1, i / Math.max(1, btns.length - 1))); } });
-  }
   // the last card (Mac, Dec 29, 2026): no choosing; everyone's first career is the Veterinarian, so everyone wins the Animal Helper trophy and sees how trophies work.
   // There is no going back to town until a job is finished (data.firstJob in tools/toolbar.html; Mac, Dec 28, 2026)
-  const DONE = { say: "Let's help with our first career!", end: true, store: 'vet', pic: () => `<div class="tu-jobs">${['vet'].map(id => (window.tbCareers || []).find(j => j.id === id)).filter(Boolean).map(j => `<button class="tu-job" data-room="${j.room}" style="--c:${j.c};--e:${j.e}" aria-label="${j.name}"><img src="items/career-${j.id}.webp?v=1239" alt=""><span>${j.name}</span></button>`).join('')}</div>` };
+  const DONE = { say: "Let's help with a job! The animals at the Vet Clinic need you.", end: true, store: 'vet', pic: () => `<div class="tu-jobs">${['vet'].map(id => (window.tbCareers || []).find(j => j.id === id)).filter(Boolean).map(j => `<button class="tu-job" data-room="${j.room}" style="--c:${j.c};--e:${j.e}" aria-label="${j.name}"><img src="items/career-${j.id}.webp?v=1239" alt=""><span>${j.name}</span></button>`).join('')}</div>` };
   let k = 0, list = d.tutorial === 'dressed' ? [DONE] : CARDS;
   function show() {
     const c = list[k]; stopDemo(); $('backMap').hidden = !c.pre;   // Back to town shows in the toolbar only for its own card
@@ -5559,14 +5458,22 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     aim((left + right) / 2, top - 30, 0, 1);   // tip 30 px above the button, so its bounce stays clear of the button's glow
   }
   // the building on the map shows above the dim, lit and bouncing like the toolbar buttons
-  const bl = document.createElement('img'); bl.id = 'tuBld'; bl.alt = ''; bl.setAttribute('aria-hidden', 'true'); document.body.appendChild(bl);
+  // (the building and its name sign together, so you can see what it is called; Mac, Dec 29, 2026)
+  const bl = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); bl.id = 'tuBld'; bl.setAttribute('aria-hidden', 'true'); document.body.appendChild(bl);
   let litTm = 0;
+  const litParts = id => ['bld', 'sign'].map(c => document.querySelector(`#map .${c}[data-id="${id}"]`));
+  const litBox = id => {   // the building and its sign: where they are on the screen, and on the map
+    const ls = litParts(id).map(g => g.querySelector('.lift')), q = ls.map(l => l.getBoundingClientRect()), b = ls.map(l => l.getBBox());
+    const join = (rs, x, y, w, h) => { const l = Math.min(...rs.map(r => r[x])), t = Math.min(...rs.map(r => r[y])); return [l, t, Math.max(...rs.map(r => r[x] + r[w])) - l, Math.max(...rs.map(r => r[y] + r[h])) - t]; };
+    const [left, top, width, height] = join(q, 'left', 'top', 'width', 'height'); return { left, top, width, height, right: left + width, bottom: top + height, view: join(b, 'x', 'y', 'width', 'height') };
+  };
   function lightStore(r, from) {
-    clearInterval(litTm); document.querySelectorAll('#map .bld.tu-on').forEach(b => b.classList.remove('tu-on'));
+    clearInterval(litTm); document.querySelectorAll('#map .tu-on').forEach(b => b.classList.remove('tu-on'));
     if (!r) { bl.classList.remove('on'); return; }
-    const c = list[k], b = document.querySelector(`#map .bld[data-id="${c.store}"]`), im = b.querySelector('.lift image'); b.classList.add('tu-on');
-    litTm = setInterval(() => { const q = im.getBoundingClientRect(); if (list[k] === c && q.width && Math.abs(q.left - r.left) + Math.abs(q.top - r.top) + Math.abs(q.width - r.width) > 1) place(c); }, 150);   // the map moved (the toolbar or window changed size): the lit copy, card and arrow go with it
-    bl.src = pic(list[k].store); Object.assign(bl.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    const c = list[k], parts = litParts(c.store); parts.forEach(g => g.classList.add('tu-on'));
+    litTm = setInterval(() => { const q = litBox(c.store); if (list[k] === c && q.width && Math.abs(q.left - r.left) + Math.abs(q.top - r.top) + Math.abs(q.width - r.width) > 1) place(c); }, 150);   // the map moved (the toolbar or window changed size): the lit copy, card and arrow go with it
+    bl.setAttribute('viewBox', r.view.join(' ')); bl.innerHTML = parts.map(g => g.querySelector('.lift').innerHTML).join('');
+    Object.assign(bl.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
     bl.classList.add('on');
     // the arrow goes from the card toward the building; its tip stops short of the building's edge
     const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
@@ -5591,10 +5498,16 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
       card.style.left = Math.max(12, x) + 'px'; card.style.top = Math.max(12, bottom - ch) + 'px';
       pointAt(c.tb);
     } else {   // beside the store, on the side with more room
-      const g = document.querySelector(`#map .bld[data-id="${c.store}"] .lift image`); if (!g) return;
-      const r = g.getBoundingClientRect();
+      if (litParts(c.store).some(g => !g)) return; const r = litBox(c.store);
       card.style.setProperty('--ph', Math.max(90, Math.min(290, H - 300)) + 'px');
-      const cw = card.offsetWidth, ch = card.offsetHeight, gap = 150, right = (r.left + r.right) / 2 < W / 2;
+      const gap = 150, right = (r.left + r.right) / 2 < W / 2, room = (right ? W - r.right : r.left) - gap - 12;
+      document.querySelectorAll('.tu-near').forEach(n => n.remove());
+      if (room < 360 && W < 700) {   // a phone: no room beside the building, so it shows in the card with its name (Mac, Dec 29, 2026)
+        el.classList.remove('placed'); card.style.left = card.style.top = card.style.maxWidth = '';
+        $('tuPic').firstElementChild.insertAdjacentHTML('beforeend', `<svg class="tu-near" viewBox="${r.view.join(' ')}" aria-hidden="true">${litParts(c.store).map(g => g.querySelector('.lift').innerHTML).join('')}</svg>`); return;
+      }
+      card.style.maxWidth = room >= 360 ? room + 'px' : '';   // narrow enough that the arrow never lies on the card
+      const cw = card.offsetWidth, ch = card.offsetHeight;
       let x = right ? r.right + gap : r.left - gap - cw; x = Math.max(12, Math.min(W - cw - 12, x));
       const y = Math.max(12, Math.min(H - ch - 150, (r.top + r.bottom) / 2 - ch / 2));
       card.style.left = x + 'px'; card.style.top = y + 'px';
@@ -5638,27 +5551,39 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   if (d.tour === 'store' && (tbBagFull() || !toys.some(i => !tbOwns(i.id) && i.price <= tbMoney()))) d.tour = 'end';   // no room or money for a toy: skip buying
   const store = () => [...document.querySelectorAll('#map .bld[data-id="department"], #map .sign[data-id="department"]')], sign = () => roomSvg.querySelector('.spot[data-spot="toys"]');
   const canBuy = () => [...document.querySelectorAll('#shGrid .sh-card:not(.owned)')].find(c => (tbItems.find(i => i.id === c.dataset.id) || {}).price <= tbMoney());
-  const guide = ROOMS.department.guide; if (d.tour === 'store') ROOMS.department.guide = { spots: ['toys'], text: 'Tap the Toys sign.', x: 113, y: 243 };   // only the Toys sign glows, with the arrow over it
+  const guide = ROOMS.department.guide; if (d.tour === 'store') ROOMS.department.guide = { spots: ['toys'], text: "Let's look at the toys! Tap the Toys sign.", x: 113, y: 243 };   // only the Toys sign glows, with the arrow over it
   const STEPS = {
-    town: () => tbTour({ words: 'Now tap the Department Store!', on: store, hand: () => store()[0] }),
+    town: () => tbTour({ words: `You have $${tbMoney()} to spend! Let's go to the Department Store to buy something.`, on: store, hand: () => store()[0] }),
     sign: () => tbTour({ on: () => [sign()], hand: () => tbAt(roomSvg, ...ROOMS.department.spots.find(s => s.id === 'toys').sign) }),   // the room's own line says Tap the Toys sign.
-    pick: () => tbTour({ words: 'Pick a toy you like!', on: () => [...document.querySelectorAll('#shGrid .sh-card:not(.owned)'), $('shPrev'), $('shNext')], hand: canBuy }),
-    buy: () => tbTour({ words: 'Tap Buy to get it!', on: () => [$('byGo'), $('byClose')], hand: () => $('byGo') }),
+    pick: () => tbTour({ words: 'Pick a toy to buy with your money!', on: () => [...document.querySelectorAll('#shGrid .sh-card:not(.owned)'), $('shPrev'), $('shNext')], hand: canBuy }),
+    buy: () => tbTour({ words: `It costs ${$('byPrice').textContent}, and you have $${tbMoney()}. Tap Buy to get it!`, on: () => [$('byGo'), $('byClose')], hand: () => $('byGo') }),
     bag: () => { closeShop(); if (roomId === 'department') { ROOMS.department.guide = null; drawRoom(roomId); } ROOMS.department.guide = guide;   // the room is quiet while the backpack shows
       tbOpenBag(); const s = $('tbPanel').children[(d.backpack || []).indexOf(d.tourToy)]; if (s) { s.classList.add('tour-new'); tbSparkle(s, 14); }
-      tbTour({ words: 'Your new toy is in your backpack!', next: 'next', then: () => { if (s) s.classList.remove('tour-new'); $('tbPanel').classList.remove('open');
-        tbTour({ words: 'Come back to the Department Store to buy more things!', next: 'next', then: () => { d.tour = 'end'; delete d.tourToy; tbSave(); history.replaceState(null, '', '#town'); showMap(); } }); } }); },
-    end: () => tbTour({ words: 'Find all of the careers around town!', lit: $('tbJobsBtn'), next: 'next', then: () =>
-      tbTour({ words: 'Earn all of the trophies, too!', lit: $('tbTroBtn'), next: 'next', then: ready }) }),
+      tbTour({ words: 'Things you buy go in your backpack. There is your new toy!', next: 'next', then: () => { if (s) s.classList.remove('tour-new'); $('tbPanel').classList.remove('open');
+        tbTour({ words: 'When you help with more jobs, you can earn more money to spend here!', next: 'next', then: () => { d.tour = 'end'; tbSave(); history.replaceState(null, '', '#town'); showMap(); } }); } }); },
+    end: () => tbTour({ words: 'There are more people to help! Try to finish all of the careers.', lit: $('tbJobsBtn'), next: 'next', then: () =>
+      tbTour({ words: 'You win trophies for doing great things. Try to get them all!', lit: $('tbTroBtn'), next: 'next', then: ready }) }),
   };
-  // the last card (Mac, Dec 29, 2026): your doll, "You are ready to play!" and the tada; Play closes it and the town is yours
+  // the big finish (Mac, Dec 29, 2026): what you did pops in one at a time (the job, the pay, the trophy, the toy), then your doll jumps in front of
+  // turning rays with confetti over the town, the tada and "You are ready to play!"; Play closes it and the town is yours
   function ready() {
-    clearInterval(tm); delete d.tour; tbSave();
-    const c = document.createElement('div'); c.id = 'tourEnd'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'You are ready to play!');
-    c.innerHTML = `<div class="te-box"><img src="${d.avatar || 'items/tut-doll.webp'}" alt=""><p class="ft-say">You are ready to play!</p><button class="ft-ok">Play</button></div>`; document.body.appendChild(c);
-    const b = c.querySelector('button'); tbTour({ on: () => [b] }); void c.offsetWidth; c.classList.add('open');
-    if (window.tbSound) tbSound('tada'); setTimeout(() => tbSparkle(c.querySelector('img'), 26), 250);
+    clearInterval(tm); const toy = tbItems.find(i => i.id === d.tourToy); delete d.tour; delete d.tourToy; tbSave();
+    const did = [[`<img src="items/career-vet.webp?v=1239" alt="">`, 'You helped a pet!'], [H_BILL, 'You earned money!'], (d.trophies || []).includes('vt1') && [`<img src="${tbTrophyPic('vt1')}" alt="">`, 'You won a trophy!'],
+      toy && [`<img src="${tbItemPic(toy.id)}" alt="">`, 'You bought a toy!']].filter(Boolean);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, c = document.createElement('div'); c.id = 'tourEnd'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'You are ready to play!');
+    c.innerHTML = `<div class="te-box"><div class="te-stage"><span class="te-rays"></span><img src="${d.avatar || 'items/tut-doll.webp'}" alt=""></div>
+      <div class="te-did">${did.map(([p, w]) => `<div>${p}<span>${w}</span></div>`).join('')}</div><p class="ft-say">You are ready to play!</p><button class="ft-ok">Play</button></div>`; document.body.appendChild(c);
+    const b = c.querySelector('button'), cards = [...c.querySelectorAll('.te-did > div')], gap = still ? 0 : 750; tbTour({ on: () => [b] }); void c.offsetWidth; c.classList.add('open');
+    cards.forEach((e, i) => setTimeout(() => { e.classList.add('on'); if (window.tbSound && !still) tbSound('pop'); if (!still) tbSparkle(e, 10); }, 500 + i * gap));
+    setTimeout(() => { c.classList.add('go'); if (window.tbSound) tbSound('tada'); if (!still) { tbSparkle(c.querySelector('.te-stage img'), 26); rain(c, 90); setTimeout(() => { if (c.isConnected) rain(c, 60); }, 1500); } }, 700 + cards.length * gap);
     b.onclick = () => { tbTour(); H.classList.remove('tour'); c.classList.remove('open'); setTimeout(() => c.remove(), 300); };
+  }
+  function rain(box, n) {   // confetti in the town's colors falls over the whole screen
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('i'), w = 9 + Math.random() * 8, x = Math.random() * innerWidth, turn = (Math.random() < .5 ? -1 : 1) * (360 + Math.random() * 720); s.className = 'te-bit';
+      Object.assign(s.style, { left: x + 'px', width: w + 'px', height: w * (Math.random() < .3 ? 1 : 1.6) + 'px', background: ['#ffc94d', '#e0457b', '#4a9be0', '#5fae7a', '#8a6bc9', '#f39a3d', '#3fb5a8'][i % 7] }); box.appendChild(s);
+      s.animate([{ transform: 'translate(0, -30px)' }, { transform: `translate(${Math.random() * 160 - 80}px, ${innerHeight + 40}px) rotate(${turn}deg)` }], { duration: 2400 + Math.random() * 1800, delay: Math.random() * 900, easing: 'cubic-bezier(.3, .2, .7, 1)', fill: 'both' }).onfinish = () => s.remove();
+    }
   }
   let now = null, was = null, same = 0;
   const tm = setInterval(() => {   // which step it is comes from what is on the screen, so nothing can get out of step

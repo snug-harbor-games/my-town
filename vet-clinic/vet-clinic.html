@@ -1909,7 +1909,7 @@
     b.classList.add('ft-lit'); ftAim(); if (hand) tbGuide(() => ftTap === b ? { k: 'first', from: b } : null);
   }
   addEventListener('resize', ftAim);
-  function ftClear() { ftTs.forEach(clearTimeout); ftTs = []; cancelAnimationFrame(ftRoll); $('tbFirst').classList.remove('open'); $('tbFirst').setAttribute('aria-hidden', 'true'); $('tbFtTipBox').classList.remove('on'); document.querySelectorAll('.ft-on').forEach(e => e.classList.remove('ft-on')); ftTap = null; ftLight(null); }
+  function ftClear() { ftTs.forEach(clearTimeout); ftTs = []; cancelAnimationFrame(ftRoll); $('tbFirst').classList.remove('open'); $('tbFirst').setAttribute('aria-hidden', 'true'); $('tbFtTipBox').classList.remove('on', 'up', 'nob'); $('tbFtTipBox').style.left = $('tbFtTipBox').style.bottom = $('tbFtTipBox').style.maxWidth = ''; document.querySelectorAll('.ft-on').forEach(e => e.classList.remove('ft-on')); ftTap = null; ftLight(null); }
   function ftBtn(b, last, then) { b.className = 'ft-ok' + (last ? '' : ' next'); b.innerHTML = last ? 'OK' : FT_NEXT; b.setAttribute('aria-label', last ? 'OK' : 'Next');
     b.onclick = e => { e.stopPropagation(); beep(last ? [[659, 0, .1], [784, .09, .1], [1047, .18, .25]] : [[440, 0, .1], [660, .07, .15]]); then(); }; }
   function ftTip(words, last, then) {   // the bubble just above the toolbar
@@ -1930,17 +1930,23 @@
       ftLater(() => put(to), 1300); ftLater(() => tbSparkle(im, 10), 2150); ftLater(loop, 5600);
     })();
   }
+  // the words say why, with no button: the lit toolbar button is the thing to tap (Mac, Dec 29, 2026)
+  function ftWhy(words) { ftTip(words, false, () => {}); $('tbFtTipBox').classList.add('nob'); ftPlace(); setTimeout(ftPlace, 420); }
   const ftBring = (box, card) => { box.scrollTop = Math.max(0, card.offsetTop - 24); };
   function ftDone(kind) { ftClear(); data[kind === 'job' ? 'careerTut' : 'troTut'] = 'done'; tbSave(); ftKind = null; ftNow[kind] = false; ftQuiet = 0; document.documentElement.classList.remove('tb-first'); openJobs(false); openTro(false); }
   function ftStart(kind) {
     const id = data[kind === 'job' ? 'careerTut' : 'troTut'], j = CAREERS.find(c => c.id === id), t = TROPHIES.find(x => x.id === id);
+    if (data.firstJob && !data.payTut) {   // the first pay: why there is more money now, before anything else (Mac, Dec 29, 2026)
+      closePanels(); tbTour({ words: 'You earned money by helping! You can use it to buy things.', lit: $('tbCard'), next: 'next', then: () => { tbTour(); data.payTut = true; tbSave(); ftStart(kind); } }); return;
+    }
     ftKind = kind; if (!(kind === 'job' ? j : t)) { ftDone(kind); return; }
     closePanels(); document.documentElement.classList.add('tb-first');
     ftTap = $(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn'); ftLight(ftTap, true);
+    ftWhy(kind === 'job' ? 'You finished a career! Tap here to see it.' : 'You won a trophy! Tap here to see it.');
   }
   function ftOutfit() {   // the last card: the outfit goes into the closet. After the first job there is no OK: the hand taps the lit My Closet button, the only way on
     const u = UNIFORMS[CAREERS.find(c => c.id === data.careerTut).room]; ftClear(); openJobs(false);
-    ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1237`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, true, () => ftDone('job'));
+    ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1237`, [50, 50, 88], [68.5, 35, 34], `You earned the ${u[0]}! It is in your closet now.${closetDue() ? " Let's go see!" : ''}`, true, () => ftDone('job'));
     ftTap = $('tbMe'); if (closetDue()) { $('tbFtOk').style.display = 'none'; ftLater(() => ftLight($('tbMe'), true), 3200); }
   }
   $('tbMe').addEventListener('click', () => { if (ftKind === 'job' && ftTap === $('tbMe')) ftDone('job'); }, true);
@@ -1987,13 +1993,13 @@
   // The words' one place: the middle, just above the toolbar. Beside the backpack when it is open (over it on a phone), and a little left of the arrow (higher on a phone).
   // --tipH: how tall the words are, so the store's pop-ups can end above them.
   function ftPlace() {
-    const b = $('tbFtTipBox'), H = document.documentElement; b.style.left = b.style.bottom = b.style.maxWidth = ''; if (!tour || !b.classList.contains('on')) { H.style.setProperty('--tipH', '0px'); return; }
+    const b = $('tbFtTipBox'), H = document.documentElement; b.style.left = b.style.bottom = b.style.maxWidth = ''; const lit = tour ? tour.lit : ftTap && ftLitB; if ((!tour && !lit) || !b.classList.contains('on')) { H.style.setProperty('--tipH', '0px'); return; }
     b.classList.remove('up'); const p = $('tbPanel').classList.contains('open') && $('tbPanel').getBoundingClientRect(), r = b.getBoundingClientRect();
     if (p && r.right > p.left - 16) {
       if (p.left > 340) { const w = Math.min(r.width, p.left - 28); b.style.maxWidth = w + 'px'; b.style.left = p.left - 16 - w / 2 + 'px'; }
       else b.style.bottom = innerHeight - p.top + 14 + 'px';
     }
-    if (tour.lit) { const l = tour.lit.getBoundingClientRect(), m = l.left + l.width / 2, q = b.getBoundingClientRect(); hit = m > q.left - 48 && m < q.right + 48, x = m - 48 - q.width; if (hit && m > innerWidth / 2 && x >= 12) b.style.left = x + q.width / 2 + 'px'; else b.classList.toggle('up', hit); }   // a little to the left of the arrow; higher only when there is no room
+    if (lit) { const l = lit.getBoundingClientRect(), m = l.left + l.width / 2, q = b.getBoundingClientRect(); hit = m > q.left - 48 && m < q.right + 48, x = m - 48 - q.width; if (hit && m > innerWidth / 2 && x >= 12) b.style.left = x + q.width / 2 + 'px'; else b.classList.toggle('up', hit); }   // a little to the left of the arrow; higher only when there is no room
     H.style.setProperty('--tipH', b.offsetHeight + 44 + 'px');
   }
   addEventListener('resize', ftPlace);
@@ -2018,7 +2024,7 @@
     const up = [...document.querySelectorAll('[aria-hidden="false"]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > innerWidth * .4 && r.height > innerHeight * .4 && getComputedStyle(e).pointerEvents !== 'none'; });
     const mine = up.some(e => /^tb/.test(e.id)), ok = !document.hidden && !(window.tbBusy && tbBusy()) && !ftDown && hlStep < 0 && !document.documentElement.classList.contains('tutoring') && !mine && ftSeen($('tbMe')) && (kind === 'health' || ftSeen($(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn')))
       && ((kind === 'health' ? hlNow : ftNow[kind]) || closetDue() || (!ROOT && !up.length));   // just earned: over the thanks card or the end card; later: only in the town, with nothing open
-    ftQuiet = ok ? ftQuiet + 1 : 0; if (ftQuiet >= 4) { ftQuiet = 0; if (kind === 'health') { data.healthOn = true; tbSave(); healthIntro(); } else if (kind === 'closet') { ftKind = 'job'; document.documentElement.classList.add('tb-first'); ftTap = $('tbMe'); ftLight(ftTap, true); } else ftStart(kind); }
+    ftQuiet = ok ? ftQuiet + 1 : 0; if (ftQuiet >= 4) { ftQuiet = 0; if (kind === 'health') { data.healthOn = true; tbSave(); healthIntro(); } else if (kind === 'closet') { ftKind = 'job'; document.documentElement.classList.add('tb-first'); ftTap = $('tbMe'); ftLight(ftTap, true); ftWhy("Your new outfit is in your closet. Let's go see!"); } else ftStart(kind); }
   }, 350);
 
   // ---- Back to town lives at the far left of the toolbar (Mac, Dec 3, 2026). Games call tbTakeBack(button); it also finds it by itself ----
