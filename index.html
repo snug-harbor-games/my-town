@@ -486,6 +486,8 @@
   #tut.open .tu-card { transform: scale(1); }
   .tu-map { width: 100%; height: 100%; background: center / contain no-repeat; position: relative; }
   .tu-map svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #map .bld.tour-lit { filter: drop-shadow(0 0 5px #ffe970) drop-shadow(0 0 9px #ffc94d); }   /* the building to tap in the guided tutorial */
+  #tb #tbPanel .tour-new { box-shadow: 0 0 0 4px #ffe970, 0 0 0 8px rgba(255, 201, 77, .6) !important; }
   #tuPtr { position: fixed; z-index: 118; width: 111px; height: 123px; pointer-events: none; opacity: 0; transition: opacity .3s; }
   #tuPtr.on { opacity: 1; animation: tuBob 1s ease-in-out infinite; }
   #tuPtr svg { width: 100%; height: 100%; overflow: visible; }
@@ -1256,6 +1258,9 @@
   @media (prefers-reduced-motion: reduce) { #tb .ft-lit, #tbFtPtr.on, #tbJobs .tj-check.ft-pop { animation: none; } #tbFirst .ft-thing { transition: none; } }
   /* Trash (Mac, Dec 15, 2026): drag a thing onto it */
   #tb .tb-trash .tb-plain { padding: 3px; box-sizing: border-box; width: 100%; height: 100%; display: block; object-fit: contain; filter: drop-shadow(0 2px 1px rgba(43, 35, 64, .28)); pointer-events: none; -webkit-user-drag: none; transition: transform .21s; }
+  html.tour #tbTrash, html.tour:not(.tour-back) :is(#backMap, .backtown, #tb .cl-back) { display: none !important; }   /* the end of the opening tutorial: Back to town only when it is time to tap it (Mac, Dec 29, 2026) */
+  #tbFtTipBox.up { bottom: calc(var(--ftB, 100px) + 112px); }   /* room for the arrow under it */
+  #tbFtTipBox.top { bottom: auto; top: 10px; z-index: 140; width: max-content; max-width: min(560px, calc(100% - 24px)); } #tbFtTipBox.nob .ft-ok { display: none; } #tbFtTipBox.nob .ft-say { margin-bottom: 4px; }
   html.first-job :is(#backMap, .backtown) { display: none !important; }   /* no going back to town until the first job is done (Mac, Dec 28, 2026) */
   html.tutoring #tbTrash { display: none; }   /* the trash appears once the opening tutorial is done (Mac, Dec 18, 2026) */
   #tb .tb-trash.over { transform: scale(1.18); filter: brightness(1.15); }
@@ -1906,6 +1911,7 @@
   const RD_FIT = [77, 60, 34, -110, 321, 359], RD_LITTLE = new Set('a an the to of and in on at it is you your for so or as i they their them with from that this are can be by its he she we our was if'.split(' '));
   const rdBeats = s => { if (/\d/.test(s)) return 1.6 * s.replace(/\D/g, '').length; s = s.replace(/[^a-z]/g, ''); let n = (s.match(/[aeiouy]+/g) || []).length; if (/[^aeiouyl]e$|[^tdaeiouy]ed$|[^aeiouyszxc]es$/.test(s)) n--; return Math.max(1, n); };
   const rdWordMs = (s, gap) => Math.max(60, RD_FIT[0] + RD_FIT[1] * rdBeats(s) + RD_FIT[2] * s.length + (RD_LITTLE.has(s) ? RD_FIT[3] : 0) + (/[.!?]/.test(gap) ? RD_FIT[5] : /[,;:]/.test(gap) ? RD_FIT[4] : 0));
+  window.tbReadTimes = b => { const e = b && (b._of || b.parentElement); if (!e) return []; const s = rdText(e), w = [...s.matchAll(RD_WORD)]; let t = 0; return w.map((m, i) => { const at = t; t += rdWordMs(m[0].toLowerCase(), s.slice(m.index + m[0].length, w[i + 1] ? w[i + 1].index : s.length)); return at; }).concat(t); };   // when each word beside a button starts at a reading speed, then the end
   window.tbCanRead = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
   window.tbReadStop = () => { if (!tbCanRead) return; rd = null; speechSynthesis.cancel(); rdMark(); rdPaint(); };
   // the most natural voice on this device (Mac, Dec 28, 2026): the downloaded Premium and Enhanced ones on a Mac or iPad, Natural ones in Edge, then the best of the rest
@@ -1921,7 +1927,7 @@
     // Each word lights up right when it starts (Mac, Dec 29, 2026: it was too slow or too fast at times). A voice that says which word it is on is followed word by word, with no guessing.
     // For a voice that never says (Google's), each word's time comes from RD_FIT, measured on a real voice (Zoe) over 70 lines of the game, one sentence at a time, and rdPace learns how fast this voice is and remembers it.
     const vn = u.voice ? u.voice.name : '', ws = r.said.map((w, k) => ({ ...w, k })).filter(w => w.i === r.i && w.z > from); let last = -1, lastAt = 0, t0 = 0, tm = 0, sum = 0; rdPace = rdPaces[vn] || 1;
-    const light = n => { r.at = ws[n].a; rdLight(r, ws[n].k); };
+    let lit = -1; const light = n => { if (n <= lit) return; lit = n; r.at = ws[n].a; rdLight(r, ws[n].k); };   // never back to an earlier word: it waits for the voice (Mac, Dec 29, 2026)
     const long = n => { const w = ws[n], nx = ws[n + 1]; return rdWordMs(w.s, nx ? r.parts[r.i].slice(w.z, nx.a) : ''); };
     const learn = (real, guess, much) => { rdPace = rdPaces[vn] = Math.min(1.8, Math.max(.6, rdPace + much * (real / guess - rdPace))); try { localStorage.setItem('myTown.readPace', JSON.stringify(rdPaces)); } catch (e) {} };
     const guess = (n, at) => { clearTimeout(tm); if (!ws[n + 1]) return; const then = at + long(n) * rdPace; tm = setTimeout(() => { if (!mine()) return; light(n + 1); guess(n + 1, then); }, Math.max(0, then - performance.now())); };
@@ -1933,7 +1939,7 @@
     speechSynthesis.speak(u);
   }
   window.tbReadToggle = (key, words, b) => {
-    if (!tbCanRead) return;
+    if (!tbCanRead) return; dispatchEvent(new Event('tbread'));   // the opening screen's demo stops, so only the voice moves the highlight
     if (rd && rd.key === key && !rd.paused) { rd.paused = true; rd.u = null; speechSynthesis.cancel(); rdMark(); return rdPaint(); }   // the browser's own pause gets stuck on phones, so it stops and remembers the word
     if (rd && rd.key === key) { rd.paused = false; rdPaint(); return rdSay(); }
     speechSynthesis.cancel(); const w = typeof words === 'function' ? words() : words; rdMark(); const v = rdVoice(); rd = { key, b, parts: rdParts(w, v && !v.localService ? 0 : 180), i: 0, at: 0 };   // a voice from the internet reads one sentence at a time, so its words never drift
@@ -2059,10 +2065,14 @@
   // finished there is no Back to town, and My Closet and the trophies' Go to wait, so the player always finishes one job first.
   // Then the only way on is My Closet (closetDue), so everyone learns where it is; opening it opens up the town (Mac, Dec 28, 2026).
   const closetDue = () => !!data.firstJob && CAREERS.some(helped);
-  if (closetDue() && /dress-up\/dress-up/.test(location.pathname) && !/[?&]mode=/.test(location.search)) { delete data.firstJob; tbSave(); }
+  if (closetDue() && /dress-up\/dress-up/.test(location.pathname) && !/[?&]mode=/.test(location.search)) { delete data.firstJob; data.tour = 'closet'; tbSave(); }
+  // the rest of the opening tutorial (Mac, Dec 29, 2026; activity-rules.md 14): data.tour is 'closet' (the shelf, the wardrobe, Back to town; dress-up.html), then 'store' (buy a toy),
+  // 'bag' (it is in the backpack), and 'end' (find the careers, earn the trophies; index.html), then it is gone. Leaving in the middle comes back to it.
+  if (data.tour && ROOT && !(data.tour === 'closet' && /dress-up\/dress-up/.test(location.pathname) && !/[?&]mode=/.test(location.search))) location.replace(ROOT + 'index.html#town');
+  document.documentElement.classList.toggle('tour', !!data.tour);
   document.documentElement.classList.toggle('first-job', !!data.firstJob);
   if (data.firstJob && ROOT && !(data.firstJob === 'vet' && /vet-clinic/.test(location.pathname)) && !/[?&]mode=tutorial\b/.test(location.search)) location.replace(ROOT + 'index.html#' + data.firstJob);
-  const jobFirst = () => { if (!data.firstJob) return false; beep([[330, 0, .15], [262, .12, .2]], 'sine'); tbToast(closetDue() ? 'Go to My Closet first!' : 'Finish your first job, then you can go there!'); return true; };
+  const jobFirst = () => { if (!data.firstJob && !data.tour) return false; beep([[330, 0, .15], [262, .12, .2]], 'sine'); tbToast(data.tour ? 'Finish this first!' : closetDue() ? 'Go to My Closet first!' : 'Finish your first job, then you can go there!'); return true; };
   const CHECK_ON = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="25" r="20" fill="#468a5e"/><circle cx="23" cy="22" r="20" fill="#5fae7a"/><path d="M13 22 L20 29 L33 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
@@ -2257,7 +2267,7 @@
     { id: 'tn3', name: 'Tennis Master', game: 'Tennis', pic: 1, thing: 'act-tennis', at: REC, room: 'recCourts', how: 'Win a game of tennis 5 to 0.', did: 'You won a game of tennis 5 to 0.' },
     { id: 'ah1', name: 'Hockey Champ', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Win a game of air hockey.', did: 'You won a game of air hockey.' },
     { id: 'ah2', name: 'Hockey Master', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Win a game of air hockey 3 to 0.', did: 'You won a game of air hockey 3 to 0.' },
-    { id: 'vt1', name: 'Dog Helper', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help a dog at the Vet Clinic.', did: 'You helped a dog at the Vet Clinic.' },
+    { id: 'vt1', name: 'Animal Helper', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help an animal at the Vet Clinic.', did: 'You helped an animal at the Vet Clinic.' },   // any animal, so the first career always wins a trophy (Mac, Dec 29, 2026)
     { id: 'vt2', name: 'Pet Hero', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help 10 animals at the Vet Clinic.', did: 'You helped 10 animals at the Vet Clinic.' },
     { id: 'wr1', name: 'Recycling Star', game: 'Recycling', pic: 1, thing: 'act-recycle', at: WASTE, room: 'waste', how: 'Recycle at the Waste and Recycling Center.', did: 'You recycled at the Waste and Recycling Center.' },   // Mac's trophies, Dec 28, 2026
     { id: 'wr2', name: 'Compost Star', game: 'Compost', pic: 1, thing: 'act-compost', at: WASTE, room: 'waste', how: 'Make compost at the Waste and Recycling Center.', did: 'You made compost at the Waste and Recycling Center.' },
@@ -2421,7 +2431,7 @@
   function ftJobs() {   // Careers is open: the check pops onto the career you finished
     ftClear(); const box = $('tbJobs').querySelector('.tj-box'), n = CAREERS.findIndex(c => c.id === data.careerTut), card = $('tbJobsGrid').children[n];
     card.querySelector('.tj-check').outerHTML = CHECK_OFF; card.classList.add('ft-on'); ftBring(box, card);
-    ftLater(() => { card.querySelector('.tj-check').outerHTML = CHECK_ON; const c = card.querySelector('.tj-check'); c.classList.add('ft-pop'); beep([[659, 0, .1], [880, .1, .1], [1175, .2, .3]]); tbSparkle(c, 18); }, 900);
+    ftLater(() => { card.querySelector('.tj-check').outerHTML = CHECK_ON; const c = card.querySelector('.tj-check'); c.classList.add('ft-pop'); beep(0, 'good'); tbSparkle(c, 18); }, 900);   // the check has its own sound (Mac, Dec 29, 2026)
     ftLater(() => ftTip('You finished this career, so it gets a check!', false, () => {
       ftClear(); ftTip('Find all of the careers around town!', false, ftOutfit);
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) { box.scrollTop = 0; return; }
@@ -2453,9 +2463,25 @@
     const go = ftTap || [...document.querySelectorAll('.ft-ok')].find(b => b.closest('#tbFirst.open, #tbFtTipBox.on')); if (ev === 'pointerdown' && go) tbSparkle(go, 8);   // the sparkles say: this one
   }, { capture: true, passive: false }));
   ['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, () => { ftDown = false; }, true));
+  // One guided step at the end of the opening tutorial (Mac, Dec 29, 2026): a line of words, the hand on the one thing to tap, and nothing else works.
+  // tbTour({ words, on, hand, lit, top, next, then }): on() gives what can be tapped; hand() what the hand presses; lit: a toolbar button with the glow and arrow;
+  // top: the words sit at the top; next: 'next' or 'ok' shows that button, and then() runs when it is tapped. tbTour() ends it.
+  let tour = null, tourTm = 0;
+  const tourHand = () => { const o = tour; if (o && o.hand && o.hand()) tbGuide(() => tour === o ? { k: 'tour', from: o.hand() } : null); };
+  window.tbTour = o => {
+    clearTimeout(tourTm); ftClear(); tour = o || null; $('tbFtTipBox').classList.toggle('top', !!(o && o.top)); $('tbFtTipBox').classList.toggle('up', !!(o && o.lit)); $('tbFtTipBox').classList.toggle('nob', !!(o && !o.next)); if (!o) return;
+    if (o.words) ftTip(o.words, o.next === 'ok', () => { if (tour === o && o.then) o.then(); }); if (o.lit) ftLight(o.lit);
+    tourTm = setTimeout(tourHand, 350);
+  };
+  ['pointerdown', 'mousedown', 'touchstart', 'click', 'dblclick', 'keydown'].forEach(ev => addEventListener(ev, e => {
+    if (!tour) return; const at = e.target.closest ? e.target : document.body;
+    if (at.closest('.ft-ok, .tb-read, #tbSetBtn, #tbSet') || (tour.on ? tour.on() : []).some(b => b && b.contains(at)) || (ev === 'keydown' && (e.ctrlKey || e.metaKey || e.key === 'Tab'))) return;
+    e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault();
+    if (ev === 'pointerdown') { clearTimeout(tourTm); tourTm = setTimeout(tourHand, 500); }   // a tap somewhere else: the hand shows it again
+  }, { capture: true, passive: false }));
   addEventListener('click', e => { if (hlNow && !(e.target.closest && e.target.closest('.ft-ok, .tb-read, #tb, #tbWon, #tbJobs, #tbTro'))) hlNow = false; }, true);   // moved on (Play again, another job): health waits for the town, never the middle of a game
   setInterval(() => {
-    if (ftKind) return;
+    if (ftKind || tour || data.tour) return;
     const hlDue = !data.healthOn && !hlIntroDue && data.health.acts.length >= 3;   // 3 activities before any food: the health button's first time (Mac, Dec 28, 2026)
     const due = k => { const v = data[k === 'job' ? 'careerTut' : 'troTut']; return v && v !== 'done'; };
     const kind = due('tro') ? 'tro' : due('job') ? 'job' : closetDue() ? 'closet' : hlDue ? 'health' : null; if (!kind) return;   // a first trophy or career goes before health
@@ -4854,6 +4880,7 @@ document.getElementById('radNext').addEventListener('click', () => {
 
 
 function showRoom(id, fromMap, noCard) {
+  if (tbData.tour) noCard = true;   // the opening tutorial says what to do
   roomId = id; roomLeaving = false; document.body.classList.toggle('in-dept', id === 'department'); document.documentElement.classList.remove('room-first');
   if (id === 'hospitalExam') hospReset();   // a new checkup each time you come in
   if (id === 'hospitalOR') orReset();       // a new patient in the operating room each time
@@ -4977,6 +5004,7 @@ function fromHash() {
   { const f = tbData.firstJob; if (f && !(f === 'vet' ? id === 'vet' : /^hospital/.test(id))) {
     if (document.documentElement.classList.contains('opening')) { addEventListener('townopen', fromHash, { once: true }); showMap(); return; }
     id = f; history.replaceState(null, '', '#' + f); } }   // the first job isn't finished: back to it (Mac, Dec 28, 2026)
+  if (tbData.tour && id !== 'department') { id = ''; history.replaceState(null, '', '#town'); }   // the opening tutorial goes on in the town
   if (id === 'cafePack') { id = 'cafe'; history.replaceState(null, '', '#cafe'); }   // the old Food Share room (gone Nov 26, 2026)
   if (id === 'cafeBarista') {   // the Barista card in Careers: the cafe's front room with her card (Mac, Dec 4, 2026)
     history.replaceState(null, '', '#cafe'); showRoom('cafe', false, true); setTimeout(() => showCareer('cafeBarista'), 300); return;
@@ -5158,6 +5186,7 @@ function buyItem(card) {
   if (it.play) { tbAddGame(it.id); closeShop(); tbAskPlay(it.id, true); return; }
   if (it.kind === 'food') { tbAskEat(it.id, img => { flyToBag(img); setTimeout(shRefresh, 300); }); return; }   // eat it now or put it in the backpack (Mac, Dec 22, 2026)
   tbAddItem(it.id); setTimeout(shRefresh, 300); flyToBag(card.querySelector('img'));
+  if (tbData.tour === 'store') { tbData.tour = 'bag'; tbData.tourToy = it.id; tbSave(); }
 }
 function flyToBag(img) {
   // the item flies from the shelf (or its pop-up) into the backpack
@@ -5403,9 +5432,9 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     // the card slides toward its button: left buttons sit left of the middle, right ones toward the corner
     CARDS.forEach(c => { if (c.pre) c.near = -1; else if (c.tb) { const i = btns.findIndex(b => b.id === c.tb[0]); c.near = Math.max(.1, Math.min(1, i / Math.max(1, btns.length - 1))); } });
   }
-  // the last card (Mac, Dec 3, 2026; the Chef goes to the Restaurant's kitchen, Dec 17, 2026): pick a job to start in; tapping one goes to its building.
-  // Only Doctor and Veterinarian (the Chef's building also lets you just eat), and there is no going back to town until a job is finished (data.firstJob in tools/toolbar.html; Mac, Dec 28, 2026)
-  const DONE = { say: 'Pick a job to start in!', end: true, jobs: true, pic: () => `<div class="tu-jobs">${['doctor', 'vet'].map(id => (window.tbCareers || []).find(j => j.id === id)).filter(Boolean).map(j => `<button class="tu-job" data-room="${j.room}" style="--c:${j.c};--e:${j.e}" aria-label="${j.name}"><img src="items/career-${j.id}.webp?v=1239" alt=""><span>${j.name}</span></button>`).join('')}</div>` };
+  // the last card (Mac, Dec 29, 2026): no choosing; everyone's first career is the Veterinarian, so everyone wins the Animal Helper trophy and sees how trophies work.
+  // There is no going back to town until a job is finished (data.firstJob in tools/toolbar.html; Mac, Dec 28, 2026)
+  const DONE = { say: "Let's help with our first career!", end: true, store: 'vet', pic: () => `<div class="tu-jobs">${['vet'].map(id => (window.tbCareers || []).find(j => j.id === id)).filter(Boolean).map(j => `<button class="tu-job" data-room="${j.room}" style="--c:${j.c};--e:${j.e}" aria-label="${j.name}"><img src="items/career-${j.id}.webp?v=1239" alt=""><span>${j.name}</span></button>`).join('')}</div>` };
   let k = 0, list = d.tutorial === 'dressed' ? [DONE] : CARDS;
   function show() {
     const c = list[k]; stopDemo(); $('backMap').hidden = !c.pre;   // Back to town shows in the toolbar only for its own card
@@ -5413,9 +5442,8 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     $('tuDots').innerHTML = list.length > 1 ? list.map((_, i) => `<button class="${i === k ? 'on' : ''}" data-k="${i}" aria-label="Card ${i + 1}"><i></i></button>`).join('') : '';
     const b = $('tuNext');
     b.className = 'tu-btn ' + (c.go || c.end ? 'tu-go' : 'tu-next');
-    b.innerHTML = c.go ? "Let's go" + NEXT : c.end ? 'Play' : NEXT;
-    b.setAttribute('aria-label', c.go ? "Let's go" : c.end ? 'Play' : 'Next');
-    b.hidden = !!c.jobs;   // the job cards are the buttons
+    b.innerHTML = c.go || c.end ? "Let's go" + NEXT : NEXT;
+    b.setAttribute('aria-label', c.go || c.end ? "Let's go" : 'Next');
     place(c);
     if (c.run && !reduce) requestAnimationFrame(() => { if (list[k] === c) c.run($('tuPic').firstElementChild); });   // a fast tap on another dot: only the card on screen runs its demo
   }
@@ -5487,20 +5515,56 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
       location.href = 'dress-up/dress-up.html?mode=tutorial&back=' + encodeURIComponent(location.href.split('#')[0] + '#town');
       return;
     }
-    if (c.end) { beep([[659, 0, .1], [880, .08, .1], [1175, .16, .25]]); tbSparkle(document.getElementById('tbMe'), 18); finish(); return; }
+    if (c.end) { firstJob('vet'); return; }
     beep([[440, 0, .1], [660, .07, .15]]); k++; show();
   };
   $('tuPic').addEventListener('click', e => {   // a job card: off to its building
-    const j = e.target.closest('.tu-job'); if (!j) return;
-    beep([[659, 0, .1], [880, .08, .1], [1175, .16, .25]]);
-    const room = d.firstJob = j.dataset.room; document.documentElement.classList.add('first-job'); finish(); if (location.hash === '#' + room) location.reload(); else location.hash = room;
+    const j = e.target.closest('.tu-job'); if (j) firstJob(j.dataset.room);
   });
+  function firstJob(room) {
+    beep([[659, 0, .1], [880, .08, .1], [1175, .16, .25]]); try { sessionStorage.setItem('myTown.stay', Date.now()); } catch (x) {}
+    d.firstJob = room; document.documentElement.classList.add('first-job'); finish(); if (location.hash === '#' + room) location.reload(); else location.hash = room;
+  }
   $('tuDots').onclick = e => { const b = e.target.closest('button'); if (!b) return; beep([[440, 0, .1], [660, .07, .15]]); k = +b.dataset.k; show(); };   // tap a dot to go back or ahead
   const start = () => { show(); setTimeout(() => { el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); }, 350); };
   if (document.documentElement.classList.contains('opening')) addEventListener('townopen', start, { once: true }); else start();   // after Play on the opening screen
 })();
 
 // ---------- Opening screen (Mac, Dec 28, 2026) ----------
+// ---------- The end of the opening tutorial (Mac, Dec 29, 2026; activity-rules.md 14) ----------
+// Back from My Closet: tap the Department Store, tap the Toys sign, pick a toy, buy it, see it in the backpack; then back to town by itself,
+// to hear about finding every career and earning every trophy. Saved as tbData.tour ('store', 'bag', 'end'); tbTour (the toolbar) shows each step.
+(function () {
+  const d = window.tbData; if (!d || !d.tour) return;
+  const $ = id => document.getElementById(id), isOpen = id => $(id).classList.contains('open'), H = document.documentElement;
+  if (d.tour === 'closet') { d.tour = 'store'; tbSave(); }
+  const toys = tbItems.filter(i => i.kind === 'toy' && i.price && !i.at);
+  if (d.tour === 'store' && (tbBagFull() || !toys.some(i => !tbOwns(i.id) && i.price <= tbMoney()))) d.tour = 'end';   // no room or money for a toy: skip buying
+  const store = () => [...document.querySelectorAll('#map .bld[data-id="department"], #map .sign[data-id="department"]')], sign = () => roomSvg.querySelector('.spot[data-spot="toys"]');
+  const canBuy = () => [...document.querySelectorAll('#shGrid .sh-card:not(.owned)')].find(c => (tbItems.find(i => i.id === c.dataset.id) || {}).price <= tbMoney());
+  const guide = ROOMS.department.guide; if (d.tour === 'store') ROOMS.department.guide = { spots: ['toys'], text: 'Tap the Toys sign.', x: 113, y: 243 };   // only the Toys sign glows, with the arrow over it
+  const STEPS = {
+    town: () => tbTour({ words: 'Now tap the Department Store!', on: store, hand: () => store()[0] }),
+    sign: () => tbTour({ on: () => [sign()], hand: () => tbAt(roomSvg, ...ROOMS.department.spots.find(s => s.id === 'toys').sign) }),   // the room's own line says Tap the Toys sign.
+    pick: () => tbTour({ words: 'Pick a toy you like!', top: true, on: () => [...document.querySelectorAll('#shGrid .sh-card:not(.owned)'), $('shPrev'), $('shNext')], hand: canBuy }),
+    buy: () => tbTour({ words: 'Tap Buy to get it!', top: true, on: () => [$('byGo'), $('byClose')], hand: () => $('byGo') }),
+    bag: () => { closeShop(); if (roomId === 'department') { ROOMS.department.guide = null; drawRoom(roomId); } ROOMS.department.guide = guide;   // the room is quiet while the backpack shows
+      tbOpenBag(); const s = $('tbPanel').children[(d.backpack || []).indexOf(d.tourToy)]; if (s) { s.classList.add('tour-new'); tbSparkle(s, 14); }
+      tbTour({ words: 'Your new toy is in your backpack!', top: true, next: 'next', then: () => { if (s) s.classList.remove('tour-new'); $('tbPanel').classList.remove('open');
+        tbTour({ words: 'Come back to the Department Store to buy more things!', next: 'next', then: () => { d.tour = 'end'; delete d.tourToy; tbSave(); history.replaceState(null, '', '#town'); showMap(); } }); } }); },
+    end: () => tbTour({ words: 'Find all of the careers around town!', lit: $('tbJobsBtn'), next: 'next', then: () =>
+      tbTour({ words: 'Earn all of the trophies, too!', lit: $('tbTroBtn'), next: 'ok', then: () => { delete d.tour; tbSave(); clearInterval(tm); tbTour(); H.classList.remove('tour'); if (window.tbSound) tbSound('tada'); tbSparkle($('tbJobsBtn'), 16); tbSparkle($('tbTroBtn'), 16); } }) }),
+  };
+  let now = null, was = null, same = 0;
+  const tm = setInterval(() => {   // which step it is comes from what is on the screen, so nothing can get out of step
+    if (H.classList.contains('opening') || H.classList.contains('tutoring') || document.hidden) return;
+    const k = d.tour === 'bag' ? 'bag' : d.tour === 'end' ? (roomId ? null : 'end') : isOpen('buy') ? 'buy' : isOpen('shop') ? 'pick' : roomId === 'department' ? 'sign' : roomId ? null : leaving ? null : 'town';
+    same = k === was ? same + 1 : 0; was = k; store().forEach(g => g.classList.toggle('tour-lit', k === 'town'));
+    if (k === now || same < (k === 'bag' ? 5 : 1)) return;   // the toy lands in the backpack first
+    now = k; if (k) STEPS[k](); else tbTour();
+  }, 220);
+})();
+
 // Everything is ready: Play takes the place of the dots. Play fades to the town map (or the tutorial, the first time).
 (function () {
   const H = document.documentElement, $ = id => document.getElementById(id); if (!H.classList.contains('opening')) return;
@@ -5686,17 +5750,17 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   $('ogX').onclick = () => grown.close(); grown.onclick = e => { if (e.target === grown) grown.close(); };
   lists.forEach(l => { const tabs = [...l.querySelectorAll('[role="tab"]')];
     tabs.forEach(b => b.onclick = () => { tabs.forEach(o => { o.setAttribute('aria-selected', o === b); $(o.getAttribute('aria-controls')).hidden = o !== b; }); $(b.getAttribute('aria-controls')).closest('.og-page').scrollTop = 0; if (/^ogG/.test(b.getAttribute('aria-controls'))) $('ogFlags').hidden = b.getAttribute('aria-controls') === 'ogG0'; }); });
-  // the hand taps the Read to me button, sound waves come out and the words light up; twice, then again a little later, until the player touches anything
+  // the hand taps the Read to me button, sound waves come out and the words light up; twice, until the player touches anything
   const say = $('opAbout'); let shows = [];
   const stopShow = () => { shows.forEach(clearTimeout); shows = []; tbGuideOff(); tbReadMark(); const b = say.querySelector('.tb-read'); if (b) b.classList.remove('wave'); };
   const after = (f, ms) => shows.push(setTimeout(f, ms));
   const show = n => {
     const b = say.querySelector('.tb-read'); if (gone || grown.open || dlg.open || !b) return;
     tbGuide(() => ({ k: 'opSay', from: b }), { times: 1 });
-    after(() => b.classList.add('wave'), 300); const many = tbReadMark(b, -1); for (let i = 0; i <= many; i++) after(() => tbReadMark(b, i), 500 + i * 260);   // the same highlight as when it really reads; the last one clears it
-    after(() => b.classList.remove('wave'), 600 + many * 260); if (n > 1) after(() => show(n - 1), n % 2 ? 9000 : 3600);
+    const ts = tbReadTimes(b), end = 500 + ts[ts.length - 1]; after(() => b.classList.add('wave'), 300); ts.forEach((t, i) => after(() => tbReadMark(b, i), 500 + t));   // the same highlight at the same speed as when it really reads (Mac, Dec 29, 2026); the last one clears it
+    after(() => b.classList.remove('wave'), end); if (n > 1) after(() => show(n - 1), end + 9000);
   };
-  if (tbCanRead) after(() => show(6), 1800);
+  if (tbCanRead) after(() => show(2), 1800); addEventListener('tbread', stopShow);   // pressing the speaker stops the demo, so its highlight never runs into the real one (Mac, Dec 29, 2026)
   addEventListener('pointerdown', stopShow, true);
   addEventListener('keydown', e => { if (e.key === 'Enter' && !gone && !grown.open && !dlg.open && play.isConnected && document.activeElement === document.body) play.click(); });
   // music on this screen only (Mac, Dec 28, 2026): it starts by itself when the browser allows it, else with the first tap; it fades out when the game opens
