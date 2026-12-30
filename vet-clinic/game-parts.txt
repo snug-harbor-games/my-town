@@ -332,6 +332,9 @@
   #allDone.paid .ad-money svg { animation: none; }
   .ad-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
   #allDone.paid .ad-btns { visibility: visible; opacity: 1; transform: none; transition: opacity .35s .5s, transform .35s .5s; }
+  /* the first job, in the opening tutorial: no buttons to choose from, just the thanks and the pay (Mac, Dec 29, 2026) */
+  html.first-job #allDone :is(#adAgain, .ad-btns) { display: none; }
+  html.first-job #allDone.paid .ad-money { opacity: 1; transform: none; }
   .ok.ad-town { background: var(--shine), #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a; }
   .ok.ad-town:hover { background: var(--shine), #c93d6e; }
   .ok.ad-town:active { box-shadow: var(--b3d), 0 1px 0 #b8336a; }

@@ -603,10 +603,10 @@
   #tbFirst .ft-shut { opacity: 0; transition: opacity .35s; } #tbFirst .ft-shut.on { opacity: 1; }
   #tbFirst .ft-thing { transform: translate(-50%, -50%); transition: left .8s cubic-bezier(.5, -.1, .4, 1), top .8s cubic-bezier(.5, -.1, .4, 1), height .8s ease, opacity .25s; filter: drop-shadow(0 3px 3px rgba(74, 59, 92, .3)); }
   .ft-say { margin: 0 0 16px; font-size: 21px; font-weight: bold; line-height: 1.35; color: #4a3b5c; }
-  #tbFtTipBox { position: fixed; z-index: 128; left: 50%; bottom: calc(var(--ftB, 100px) + 22px); transform: translateX(-50%); width: min(560px, calc(100% - 24px)); box-sizing: border-box; padding: 14px 18px 18px; background: #fff; border-radius: 22px; text-align: center; font-family: Verdana, Geneva, sans-serif;
+  #tbFtTipBox { position: fixed; z-index: 128; left: 50%; bottom: calc(var(--ftB, 100px) + 22px); transform: translateX(-50%); width: max-content; max-width: min(640px, calc(100% - 24px)); box-sizing: border-box; padding: 20px 28px; background: #fff; border-radius: 22px; text-align: center; font-family: Verdana, Geneva, sans-serif;
     box-shadow: 0 0 0 4px #ffc94d, 0 10px 28px rgba(74, 59, 92, .35); display: none; }
-  #tbFtTipBox.on { display: block; }
-  #tbFtTipBox .ft-say { margin-bottom: 12px; font-size: 19px; }
+  #tbFtTipBox.on { display: flex; flex-direction: column; align-items: center; gap: 14px; }   /* the same space above and below the words (Mac, Dec 29, 2026) */
+  #tbFtTipBox .ft-say { margin: 0; font-size: 24px; line-height: 1.3; text-wrap: balance; }
   .ft-ok { border: none; border-radius: var(--br); background: var(--shine), #5fae7a; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; padding: 12px 36px; box-shadow: var(--b3d), 0 5px 0 #468a5e; cursor: pointer; }
   .ft-ok:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #468a5e; }
   .ft-ok.next { background: var(--shine), #ffc94d; box-shadow: var(--b3d), 0 5px 0 #d9a531; padding: 10px 30px; line-height: 0; }
@@ -614,13 +614,13 @@
   .ft-ok.next svg { width: 26px; height: 26px; }
   html.tb-first .ft-on { box-shadow: 0 0 0 6px #ffe970, 0 0 0 12px rgba(255, 201, 77, .6) !important; }
   #tbJobs .tj-check.ft-pop { animation: trPop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
-  @media (max-height: 500px) { #tbFirst { padding: 6px 12px 84px; } #tbFirst .ft-box { padding: 10px 14px 12px; } #tbFirst .ft-room { width: 200px; min-width: 0; margin-bottom: 6px; } .ft-say, #tbFtTipBox .ft-say { font-size: 16px; margin-bottom: 8px; } #tbFtTipBox { padding: 8px 12px 10px; } .ft-ok { padding: 7px 28px; font-size: 17px; } .ft-ok.next { padding: 6px 24px; } }
+  @media (max-height: 500px) { #tbFirst { padding: 6px 12px 84px; } #tbFirst .ft-box { padding: 10px 14px 12px; } #tbFirst .ft-room { width: 200px; min-width: 0; margin-bottom: 6px; } .ft-say { font-size: 16px; margin-bottom: 8px; } #tbFtTipBox .ft-say { font-size: 18px; } #tbFtTipBox { padding: 10px 16px; } #tbFtTipBox.on { gap: 8px; } .ft-ok { padding: 7px 28px; font-size: 17px; } .ft-ok.next { padding: 6px 24px; } }
   @media (prefers-reduced-motion: reduce) { #tb .ft-lit, #tbFtPtr.on, #tbJobs .tj-check.ft-pop { animation: none; } #tbFirst .ft-thing { transition: none; } }
   /* Trash (Mac, Dec 15, 2026): drag a thing onto it */
   #tb .tb-trash .tb-plain { padding: 3px; box-sizing: border-box; width: 100%; height: 100%; display: block; object-fit: contain; filter: drop-shadow(0 2px 1px rgba(43, 35, 64, .28)); pointer-events: none; -webkit-user-drag: none; transition: transform .21s; }
   html.tour #tbTrash, html.tour:not(.tour-back) :is(#backMap, .backtown, #tb .cl-back) { display: none !important; }   /* the end of the opening tutorial: Back to town only when it is time to tap it (Mac, Dec 29, 2026) */
   #tbFtTipBox.up { bottom: calc(var(--ftB, 100px) + 112px); }   /* room for the arrow under it */
-  #tbFtTipBox.top { bottom: auto; top: 10px; z-index: 140; width: max-content; max-width: min(560px, calc(100% - 24px)); } #tbFtTipBox.nob .ft-ok { display: none; } #tbFtTipBox.nob .ft-say { margin-bottom: 4px; }
+  #tbFtTipBox.nob .ft-ok { display: none; }
   html.first-job :is(#backMap, .backtown) { display: none !important; }   /* no going back to town until the first job is done (Mac, Dec 28, 2026) */
   html.tutoring #tbTrash { display: none; }   /* the trash appears once the opening tutorial is done (Mac, Dec 18, 2026) */
   #tb .tb-trash.over { transform: scale(1.18); filter: brightness(1.15); }
@@ -1824,13 +1824,26 @@
   }, { capture: true, passive: false }));
   ['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, () => { ftDown = false; }, true));
   // One guided step at the end of the opening tutorial (Mac, Dec 29, 2026): a line of words, the hand on the one thing to tap, and nothing else works.
-  // tbTour({ words, on, hand, lit, top, next, then }): on() gives what can be tapped; hand() what the hand presses; lit: a toolbar button with the glow and arrow;
-  // top: the words sit at the top; next: 'next' or 'ok' shows that button, and then() runs when it is tapped. tbTour() ends it.
+  // tbTour({ words, on, hand, lit, next, then }): on() gives what can be tapped; hand() what the hand presses; lit: a toolbar button with the glow and arrow;
+  // the words are always in one place, just above the toolbar (Mac, Dec 29, 2026; ftPlace); next: 'next' or 'ok' shows that button, and then() runs when it is tapped. tbTour() ends it.
   let tour = null, tourTm = 0;
   const tourHand = () => { const o = tour; if (o && o.hand && o.hand()) tbGuide(() => tour === o ? { k: 'tour', from: o.hand() } : null); };
+  // The words' one place: the middle, just above the toolbar. Beside the backpack when it is open (over it on a phone), and a little left of the arrow (higher on a phone).
+  // --tipH: how tall the words are, so the store's pop-ups can end above them.
+  function ftPlace() {
+    const b = $('tbFtTipBox'), H = document.documentElement; b.style.left = b.style.bottom = b.style.maxWidth = ''; if (!tour || !b.classList.contains('on')) { H.style.setProperty('--tipH', '0px'); return; }
+    b.classList.remove('up'); const p = $('tbPanel').classList.contains('open') && $('tbPanel').getBoundingClientRect(), r = b.getBoundingClientRect();
+    if (p && r.right > p.left - 16) {
+      if (p.left > 340) { const w = Math.min(r.width, p.left - 28); b.style.maxWidth = w + 'px'; b.style.left = p.left - 16 - w / 2 + 'px'; }
+      else b.style.bottom = innerHeight - p.top + 14 + 'px';
+    }
+    if (tour.lit) { const l = tour.lit.getBoundingClientRect(), m = l.left + l.width / 2, q = b.getBoundingClientRect(); hit = m > q.left - 48 && m < q.right + 48, x = m - 48 - q.width; if (hit && m > innerWidth / 2 && x >= 12) b.style.left = x + q.width / 2 + 'px'; else b.classList.toggle('up', hit); }   // a little to the left of the arrow; higher only when there is no room
+    H.style.setProperty('--tipH', b.offsetHeight + 44 + 'px');
+  }
+  addEventListener('resize', ftPlace);
   window.tbTour = o => {
-    clearTimeout(tourTm); ftClear(); tour = o || null; $('tbFtTipBox').classList.toggle('top', !!(o && o.top)); $('tbFtTipBox').classList.toggle('up', !!(o && o.lit)); $('tbFtTipBox').classList.toggle('nob', !!(o && !o.next)); if (!o) return;
-    if (o.words) ftTip(o.words, o.next === 'ok', () => { if (tour === o && o.then) o.then(); }); if (o.lit) ftLight(o.lit);
+    clearTimeout(tourTm); ftClear(); tour = o || null; ftPlace(); $('tbFtTipBox').classList.toggle('up', !!(o && o.lit)); $('tbFtTipBox').classList.toggle('nob', !!(o && !o.next)); if (!o) return;
+    if (o.words) ftTip(o.words, o.next === 'ok', () => { if (tour === o && o.then) o.then(); }); if (o.lit) ftLight(o.lit); ftPlace(); setTimeout(ftPlace, 420);   // again once the backpack has finished opening
     tourTm = setTimeout(tourHand, 350);
   };
   ['pointerdown', 'mousedown', 'touchstart', 'click', 'dblclick', 'keydown'].forEach(ev => addEventListener(ev, e => {
