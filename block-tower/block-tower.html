@@ -1407,7 +1407,7 @@
   const ACTS = {
     soccer: { name: 'Soccer', fit: 1 }, basketball: { name: 'Basketball', fit: 1 }, pingpong: { name: 'Ping pong', fit: 1 }, tennis: { name: 'Tennis', fit: 1 }, pickleball: { name: 'Pickleball', fit: 1 }, airhockey: { name: 'Air hockey', fit: 1 },
     gokart: { name: 'Go-karts', fit: 1, pic: 'vehicle-kart' }, pack: { name: 'Packing food', fit: 1, w: /^Packed food/ },
-    cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'logo-restaurant', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ }, scan: { name: 'Hospital scan' },
+    cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'logo-restaurant', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ }, scan: { name: 'Hospital scan', w: /^Read scans at the Hospital/ },
     vet: { name: 'Vet Clinic', pic: 'logo-vet-clinic', w: /^Helped .+ at the Vet Clinic/ }, recycle: { name: 'Recycling', w: /^Recycled at/ }, trash: { name: 'Sorting trash', w: /^Sorted trash/ }, compost: { name: 'Compost', w: /^Made compost/ }, engineer: { name: 'Engineering', w: /Engineering Lab at the School/ }, robots: { name: 'Robotics', w: /Robot Course at the School/ }, science: { name: 'Science lab', w: /Science Lab at the School/ }, piano: { name: 'Playing piano', pic: 'trophy-thing-piano', w: /piano at the School/ }, guitar: { name: 'Playing guitar', pic: 'trophy-thing-guitar', w: /guitar at the School/ }, drums: { name: 'Playing drums', w: /drums at the School/ }, art: { name: 'Painting', w: /Art Room at the School/ },
     lostfound: { name: 'Lost and Found', pic: 'junk-umbrella', w: /Lost and Found at the Police Station/ }, findway: { name: 'Find the Way', pic: 'logo-police', w: /find the way home at the Police Station/ },
     teacher: { name: 'Teaching', pic: 'first-teacher', w: /Homeroom at the School/ }, crane: { name: 'Crane game', pic: 'logo-play-center', w: /crane game/ }, arcade: { name: 'Arcade games', w: /^Played an arcade game/ }, four: { name: '4 in a Row', pic: 'game-four-in-a-row' }, checkers: { name: 'Checkers', pic: 'game-checkers' }, blocks: { name: 'Block Tower', pic: 'game-block-tower' }, candy: { name: 'Candy Puzzle', pic: 'puzzle-candy' }, park: { name: 'Park Puzzle', pic: 'puzzle-park' },
@@ -1521,7 +1521,8 @@
     setTimeout(() => b.classList.remove('tb-new'), 1500);
   }
   window.tbHealthIntro = healthIntro;
-  if (data.healthOn && data.healthTut !== 'done') setTimeout(() => { hlStep = 0; hlLight(true); }, 1500);   // left before tapping it: the arrow comes back
+  const hlBack = () => { if (window.tbBusy && tbBusy()) return setTimeout(hlBack, 1000); hlStep = 0; hlLight(true); };   // never in the middle of a job
+  if (data.healthOn && data.healthTut !== 'done') setTimeout(hlBack, 1500);   // left before tapping it: the arrow comes back
   const HL_LEFT = '<svg class="hl-ar" viewBox="-46 -40 92 80"><path d="M40 -14 H-4 V-34 L-40 0 L-4 34 V14 H40 Z" transform="translate(0 6)" fill="#d9a531" stroke="#d9a531" stroke-width="10" stroke-linejoin="round"/><path d="M40 -14 H-4 V-34 L-40 0 L-4 34 V14 H40 Z" fill="#ffc94d" stroke="#ffc94d" stroke-width="10" stroke-linejoin="round"/></svg>';
   const HL_NEXT = '<button class="hl-next" aria-label="Next"><svg viewBox="0 0 26 26"><path d="M9 5 L17 13 L9 21" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
   const HL_STEPS = [
@@ -1804,13 +1805,14 @@
     if (ev === 'pointerdown') { clearTimeout(tourTm); tourTm = setTimeout(tourHand, 500); }   // a tap somewhere else: the hand shows it again
   }, { capture: true, passive: false }));
   addEventListener('click', e => { if (hlNow && !(e.target.closest && e.target.closest('.ft-ok, .tb-read, #tb, #tbWon, #tbJobs, #tbTro'))) hlNow = false; }, true);   // moved on (Play again, another job): health waits for the town, never the middle of a game
+  // tbBusy: a room says a job is under way (the Hospital's rooms), so nothing starts until its thanks card or the town (Mac, Dec 29, 2026: My health came up in the middle of a CT scan)
   setInterval(() => {
     if (ftKind || tour || data.tour) return;
     const hlDue = !data.healthOn && !hlIntroDue && data.health.acts.length >= 3;   // 3 activities before any food: the health button's first time (Mac, Dec 28, 2026)
     const due = k => { const v = data[k === 'job' ? 'careerTut' : 'troTut']; return v && v !== 'done'; };
     const kind = due('tro') ? 'tro' : due('job') ? 'job' : closetDue() ? 'closet' : hlDue ? 'health' : null; if (!kind) return;   // a first trophy or career goes before health
     const up = [...document.querySelectorAll('[aria-hidden="false"]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > innerWidth * .4 && r.height > innerHeight * .4 && getComputedStyle(e).pointerEvents !== 'none'; });
-    const mine = up.some(e => /^tb/.test(e.id)), ok = !document.hidden && !ftDown && hlStep < 0 && !document.documentElement.classList.contains('tutoring') && !mine && ftSeen($('tbMe')) && (kind === 'health' || ftSeen($(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn')))
+    const mine = up.some(e => /^tb/.test(e.id)), ok = !document.hidden && !(window.tbBusy && tbBusy()) && !ftDown && hlStep < 0 && !document.documentElement.classList.contains('tutoring') && !mine && ftSeen($('tbMe')) && (kind === 'health' || ftSeen($(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn')))
       && ((kind === 'health' ? hlNow : ftNow[kind]) || closetDue() || (!ROOT && !up.length));   // just earned: over the thanks card or the end card; later: only in the town, with nothing open
     ftQuiet = ok ? ftQuiet + 1 : 0; if (ftQuiet >= 4) { ftQuiet = 0; if (kind === 'health') { data.healthOn = true; tbSave(); healthIntro(); } else if (kind === 'closet') { ftKind = 'job'; document.documentElement.classList.add('tb-first'); ftTap = $('tbMe'); ftLight(ftTap, true); } else ftStart(kind); }
   }, 350);

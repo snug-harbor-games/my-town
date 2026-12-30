@@ -124,7 +124,7 @@
   .otool.done { cursor: default; } .otool.held { cursor: grabbing; }
   .otool.back { transition: transform .35s cubic-bezier(.3,1.3,.5,1); }
   #room.hthanks .otags { opacity: 0; }
-  /* radiology's pop-up: the machine with its parts named, the scan screen, then what it shows */
+  /* radiology's pop-up: scan, find the body parts, then find what is hurt */
   #rad { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(74, 59, 92, .35); padding: 16px; }
   #rad[hidden] { display: none; }
   #orPop { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(74, 59, 92, .35); padding: 16px; }
@@ -132,13 +132,13 @@
   #orPop .xr-card { width: min(980px, 100%); }
   #orpStage { width: 100%; max-height: calc(100vh - 220px); display: block; border-radius: 18px; touch-action: none; background: #fffaf5; }
   #orPop .xr-say { text-align: center; }
-  #orpSteps { flex: 1; display: flex; gap: 8px; align-items: center; margin: 0 16px; }
-  #orpSteps .task { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px 0 6px; border-radius: 16px; background: #f3edf8; font-size: 16px; font-weight: bold; color: #6b5a80; }   /* the pop-up's steps look like the Vet Clinic's bath steps (Mac, Dec 6, 2026) */
-  #orpSteps .task svg { width: 30px; height: 30px; flex: 0 0 auto; background: #fff; border-radius: 50%; padding: 3px; box-sizing: border-box; }
-  #orpSteps .task.cur { height: 58px; padding: 0 20px 0 7px; background: var(--shinepill), #ffc94d; color: #4a3b5c; font-size: 20px; box-shadow: 0 4px 0 #d9a531; }
-  #orpSteps .task.cur svg { width: 40px; height: 40px; }
-  #orpSteps .task.done { background: #fff; color: #9b90a8; box-shadow: 0 0 0 3px #f3edf8 inset; }
-  #orpSteps .task.done svg { background: none; padding: 0; }
+  #orpSteps, #radSteps { flex: 1; display: flex; gap: 8px; align-items: center; margin: 0 16px; }
+  #orpSteps .task, #radSteps .task { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px 0 6px; border-radius: 16px; background: #f3edf8; font-size: 16px; font-weight: bold; color: #6b5a80; }   /* the pop-up's steps look like the Vet Clinic's bath steps (Mac, Dec 6, 2026) */
+  #orpSteps .task svg, #radSteps .task svg { width: 30px; height: 30px; flex: 0 0 auto; background: #fff; border-radius: 50%; padding: 3px; box-sizing: border-box; }
+  #orpSteps .task.cur, #radSteps .task.cur { height: 58px; padding: 0 20px 0 7px; background: var(--shinepill), #ffc94d; color: #4a3b5c; font-size: 20px; box-shadow: 0 4px 0 #d9a531; }
+  #orpSteps .task.cur svg, #radSteps .task.cur svg { width: 40px; height: 40px; }
+  #orpSteps .task.done, #radSteps .task.done { background: #fff; color: #9b90a8; box-shadow: 0 0 0 3px #f3edf8 inset; }
+  #orpSteps .task.done svg, #radSteps .task.done svg { background: none; padding: 0; }
   .op-beat { stroke-dasharray: 180; animation: opBeat 1.2s linear infinite; }
   @keyframes opBeat { from { stroke-dashoffset: 360; } to { stroke-dashoffset: 0; } }
   .or-beat { animation: opHeart 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
@@ -173,6 +173,9 @@
   .rad-lab { opacity: 0; animation: radIn .4s ease-out forwards; }
   @keyframes radIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .rad-lab { animation: none; opacity: 1; } }
+  /* phones: the pop-up's steps fit on one line; only the step you are on shows its name */
+  @media (max-width: 700px), (max-height: 500px) { #orpSteps, #radSteps { margin: 0; gap: 6px; } #orpSteps .task:not(.cur) span, #radSteps .task:not(.cur) span { display: none; } #orpSteps .task:not(.cur), #radSteps .task:not(.cur) { padding: 0 8px; }
+    #orpSteps .task, #radSteps .task { height: 36px; } #orpSteps .task.cur, #radSteps .task.cur { height: 42px; font-size: 16px; padding: 0 14px 0 6px; } #orpSteps .task svg, #radSteps .task svg { width: 26px; height: 26px; } #orpSteps .task.cur svg, #radSteps .task.cur svg { width: 32px; height: 32px; } }
   /* the Hospital's task bar steps, the same as the Vet Clinic's */
   #rbTasks { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; }
   #rbTasks[hidden] { display: none; }
@@ -2116,7 +2119,7 @@
   const ACTS = {
     soccer: { name: 'Soccer', fit: 1 }, basketball: { name: 'Basketball', fit: 1 }, pingpong: { name: 'Ping pong', fit: 1 }, tennis: { name: 'Tennis', fit: 1 }, pickleball: { name: 'Pickleball', fit: 1 }, airhockey: { name: 'Air hockey', fit: 1 },
     gokart: { name: 'Go-karts', fit: 1, pic: 'vehicle-kart' }, pack: { name: 'Packing food', fit: 1, w: /^Packed food/ },
-    cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'logo-restaurant', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ }, scan: { name: 'Hospital scan' },
+    cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'logo-restaurant', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ }, scan: { name: 'Hospital scan', w: /^Read scans at the Hospital/ },
     vet: { name: 'Vet Clinic', pic: 'logo-vet-clinic', w: /^Helped .+ at the Vet Clinic/ }, recycle: { name: 'Recycling', w: /^Recycled at/ }, trash: { name: 'Sorting trash', w: /^Sorted trash/ }, compost: { name: 'Compost', w: /^Made compost/ }, engineer: { name: 'Engineering', w: /Engineering Lab at the School/ }, robots: { name: 'Robotics', w: /Robot Course at the School/ }, science: { name: 'Science lab', w: /Science Lab at the School/ }, piano: { name: 'Playing piano', pic: 'trophy-thing-piano', w: /piano at the School/ }, guitar: { name: 'Playing guitar', pic: 'trophy-thing-guitar', w: /guitar at the School/ }, drums: { name: 'Playing drums', w: /drums at the School/ }, art: { name: 'Painting', w: /Art Room at the School/ },
     lostfound: { name: 'Lost and Found', pic: 'junk-umbrella', w: /Lost and Found at the Police Station/ }, findway: { name: 'Find the Way', pic: 'logo-police', w: /find the way home at the Police Station/ },
     teacher: { name: 'Teaching', pic: 'first-teacher', w: /Homeroom at the School/ }, crane: { name: 'Crane game', pic: 'logo-play-center', w: /crane game/ }, arcade: { name: 'Arcade games', w: /^Played an arcade game/ }, four: { name: '4 in a Row', pic: 'game-four-in-a-row' }, checkers: { name: 'Checkers', pic: 'game-checkers' }, blocks: { name: 'Block Tower', pic: 'game-block-tower' }, candy: { name: 'Candy Puzzle', pic: 'puzzle-candy' }, park: { name: 'Park Puzzle', pic: 'puzzle-park' },
@@ -2230,7 +2233,8 @@
     setTimeout(() => b.classList.remove('tb-new'), 1500);
   }
   window.tbHealthIntro = healthIntro;
-  if (data.healthOn && data.healthTut !== 'done') setTimeout(() => { hlStep = 0; hlLight(true); }, 1500);   // left before tapping it: the arrow comes back
+  const hlBack = () => { if (window.tbBusy && tbBusy()) return setTimeout(hlBack, 1000); hlStep = 0; hlLight(true); };   // never in the middle of a job
+  if (data.healthOn && data.healthTut !== 'done') setTimeout(hlBack, 1500);   // left before tapping it: the arrow comes back
   const HL_LEFT = '<svg class="hl-ar" viewBox="-46 -40 92 80"><path d="M40 -14 H-4 V-34 L-40 0 L-4 34 V14 H40 Z" transform="translate(0 6)" fill="#d9a531" stroke="#d9a531" stroke-width="10" stroke-linejoin="round"/><path d="M40 -14 H-4 V-34 L-40 0 L-4 34 V14 H40 Z" fill="#ffc94d" stroke="#ffc94d" stroke-width="10" stroke-linejoin="round"/></svg>';
   const HL_NEXT = '<button class="hl-next" aria-label="Next"><svg viewBox="0 0 26 26"><path d="M9 5 L17 13 L9 21" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
   const HL_STEPS = [
@@ -2513,13 +2517,14 @@
     if (ev === 'pointerdown') { clearTimeout(tourTm); tourTm = setTimeout(tourHand, 500); }   // a tap somewhere else: the hand shows it again
   }, { capture: true, passive: false }));
   addEventListener('click', e => { if (hlNow && !(e.target.closest && e.target.closest('.ft-ok, .tb-read, #tb, #tbWon, #tbJobs, #tbTro'))) hlNow = false; }, true);   // moved on (Play again, another job): health waits for the town, never the middle of a game
+  // tbBusy: a room says a job is under way (the Hospital's rooms), so nothing starts until its thanks card or the town (Mac, Dec 29, 2026: My health came up in the middle of a CT scan)
   setInterval(() => {
     if (ftKind || tour || data.tour) return;
     const hlDue = !data.healthOn && !hlIntroDue && data.health.acts.length >= 3;   // 3 activities before any food: the health button's first time (Mac, Dec 28, 2026)
     const due = k => { const v = data[k === 'job' ? 'careerTut' : 'troTut']; return v && v !== 'done'; };
     const kind = due('tro') ? 'tro' : due('job') ? 'job' : closetDue() ? 'closet' : hlDue ? 'health' : null; if (!kind) return;   // a first trophy or career goes before health
     const up = [...document.querySelectorAll('[aria-hidden="false"]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > innerWidth * .4 && r.height > innerHeight * .4 && getComputedStyle(e).pointerEvents !== 'none'; });
-    const mine = up.some(e => /^tb/.test(e.id)), ok = !document.hidden && !ftDown && hlStep < 0 && !document.documentElement.classList.contains('tutoring') && !mine && ftSeen($('tbMe')) && (kind === 'health' || ftSeen($(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn')))
+    const mine = up.some(e => /^tb/.test(e.id)), ok = !document.hidden && !(window.tbBusy && tbBusy()) && !ftDown && hlStep < 0 && !document.documentElement.classList.contains('tutoring') && !mine && ftSeen($('tbMe')) && (kind === 'health' || ftSeen($(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn')))
       && ((kind === 'health' ? hlNow : ftNow[kind]) || closetDue() || (!ROOT && !up.length));   // just earned: over the thanks card or the end card; later: only in the town, with nothing open
     ftQuiet = ok ? ftQuiet + 1 : 0; if (ftQuiet >= 4) { ftQuiet = 0; if (kind === 'health') { data.healthOn = true; tbSave(); healthIntro(); } else if (kind === 'closet') { ftKind = 'job'; document.documentElement.classList.add('tb-first'); ftTap = $('tbMe'); ftLight(ftTap, true); } else ftStart(kind); }
   }, 350);
@@ -3192,7 +3197,7 @@ document.addEventListener('click', function (e) {
     <div id="roomFade"></div>
     <div id="xray" hidden role="dialog" aria-label="X-ray"><div class="xr-card"><div class="xr-top"><h3>X-ray</h3></div>
       <svg id="xrStage" viewBox="-220 0 1020 430" xmlns="http://www.w3.org/2000/svg"></svg><p class="xr-say"></p></div></div>
-    <div id="rad" hidden role="dialog" aria-label="Radiology"><div class="xr-card"><div class="xr-top"><h3 id="radTitle">MRI</h3></div>
+    <div id="rad" hidden role="dialog" aria-label="Radiology"><div class="xr-card"><div class="xr-top"><h3 id="radTitle">MRI</h3><div id="radSteps"></div></div>
       <svg id="radStage" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg><div class="rad-bottom"><p class="xr-say" id="radSay"></p><button class="rad-next" id="radNext">Next</button></div></div></div>
     <div id="orPop" hidden role="dialog" aria-label="Operating room"><div class="xr-card"><div class="xr-top"><h3 id="orpTitle">Get ready</h3><div id="orpSteps"></div></div>
       <svg id="orpStage" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg><div class="rad-bottom"><p class="xr-say" id="orpSay"></p></div></div></div>
@@ -3550,14 +3555,12 @@ const ROOMS = {
     bar: { logo: HOSP_LOGO, bg: 'linear-gradient(160deg, #fdf8f2 0%, #f9e9da 55%, #f1d6c0 100%)' },
     guide: null, spots: [],
   },
-  // radiology: tap the MRI or the CT scanner to learn about it (no patient)
+  // radiology (Mac, Dec 29, 2026): two tasks in the task bar, the MRI and then the CT scan (radGuide sets the words and what glows)
   hospitalRad: {
     home: 'hospital',
     name: 'Hospital', view: [2000, 1116], img: HOSP_RAD,
     bar: { logo: HOSP_LOGO, bg: 'linear-gradient(160deg, #fdf8f2 0%, #f9e9da 55%, #f1d6c0 100%)' },
-    guide: { spots: ['mri', 'ct', 'hall'], text: 'Tap a machine to learn about it.', x: 0, y: 0, noArrow: true },
-    spots: [radSpot('mri', 'MRI', HOSP_MRI, [470, 338]), radSpot('ct', 'CT scan', HOSP_CT, [1585, 402]),
-      { id: 'hall', name: 'Hallway', x: HOSP_RAD_DOOR.box[0], y: HOSP_RAD_DOOR.box[1], w: HOSP_RAD_DOOR.box[2], h: HOSP_RAD_DOOR.box[3], shape: HOSP_RAD_DOOR.glow, room: 'hospitalHall', label: [805, 330] }],   // the door goes back to the hallway (Mac, Dec 17, 2026)
+    guide: null, spots: [],
   },
   // the exam room: Mac's picture without the tools; the tools (cut from her tool picture) sit where they were and you drag them to the patient
   hospitalExam: {
@@ -4118,8 +4121,12 @@ function hospSetGuide() {   // the words sit at the bottom center (every room); 
   const g = hospTags()[s.tool];   // the arrow's tip sits just above the tool's name tag
   r.guide = { spots: [], text: s.say, x: g.x + g.w / 2, y: g.y - 104 };
 }
+const HOSP_JOBS = ['hospitalExam', 'hospitalOR', 'hospitalRad'];
+// a Hospital job is under way until its thanks card is up: no tutorial (My health, a first trophy) may start then (Mac, Dec 29, 2026)
+window.tbBusy = () => HOSP_JOBS.includes(roomId) && !document.getElementById('hDone').classList.contains('open');
 function hospTasks(pop) {
-  const el = document.getElementById('rbTasks'); el.hidden = roomId !== 'hospitalExam' && roomId !== 'hospitalOR'; if (el.hidden) return;
+  const el = document.getElementById('rbTasks'); el.hidden = !HOSP_JOBS.includes(roomId); if (el.hidden) return;
+  if (roomId === 'hospitalRad') { el.innerHTML = radTasksHtml(pop); return; }
   if (roomId === 'hospitalOR') { el.innerHTML = orTasksHtml(pop); return; }
   el.innerHTML = HOSP_STEPS.map((s, i) => { const done = i < hosp.step, cur = i === hosp.step;
     return (i ? `<i class="trail${done || cur ? ' done' : ''}"></i>` : '') + `<div class="task${cur ? ' cur' : ''}${done ? ' done' : ''}${cur && pop ? ' pop' : ''}">${hospIcon(done ? 'check' : s.id)}<span>${s.name}</span></div>`; }).join('');
@@ -4344,7 +4351,7 @@ const H_BILL = '<svg viewBox="0 0 64 36"><rect x="1" y="3" width="62" height="32
   '<circle cx="12" cy="17" r="3" fill="#5fae7a"/><circle cx="52" cy="17" r="3" fill="#5fae7a"/>' +
   '<text x="32" y="23.5" text-anchor="middle" font-family="Verdana, Geneva, sans-serif" font-size="17" font-weight="bold" fill="#3e6e4b">$</text></svg>';
 function hospPay(amount, note = 'Gave a patient a checkup at the Hospital') {
-  document.getElementById('hAgain').textContent = roomId === 'hospitalOR' ? 'Help another patient' : 'See another patient';
+  document.getElementById('hAgain').textContent = { hospitalOR: 'Help another patient', hospitalRad: 'Scan another patient' }[roomId] || 'See another patient';
   const ad = document.getElementById('hDone'), m = document.getElementById('hMoney');
   const surg = roomId === 'hospitalOR';   // the surgeon thanks and pays you in the operating room (Mac, Dec 4, 2026)
   document.getElementById('hDoneDoll').src = surg ? HOSP_SURGEON : HOSP_DOCTOR;
@@ -4370,6 +4377,7 @@ function hospCloseDone() { roomSvg.classList.remove('hthanks'); const ad = docum
 document.getElementById('hAgain').addEventListener('click', () => {   // a new checkup from the start
   hospCloseDone();
   if (roomId === 'hospitalOR') { orReset(); drawRoom('hospitalOR'); hospTasks(true); return; }
+  if (roomId === 'hospitalRad') { radReset(); drawRoom('hospitalRad'); hospTasks(true); return; }
   hospReset(); drawRoom('hospitalExam'); hospTasks(true);
 });
 document.getElementById('hTown').addEventListener('click', () => { hospCloseDone(); document.getElementById('backMap').click(); });
@@ -4450,7 +4458,7 @@ function hospDoors() {
 }
 function schoolSpot(id, name, more) { const g = SCHOOL_GLOW[id], [x, y, w, h] = g.box; return Object.assign({ id, name, x, y, w, h, shape: g.shape }, more); }
 function hallDoor(id, name, room, label) { const d = HOSP_HALL_DOORS[id]; return { id, name, x: d.box[0], y: d.box[1], w: d.box[2], h: d.box[3], shape: d.glow, room, label }; }
-function radSpot(id, name, M, label) { return { id, name, x: M.box[0], y: M.box[1], w: M.box[2], h: M.box[3], shape: M.glow, act: () => radOpen(id), label }; }
+function radSpot(id, name, M, label) { return { id, name, x: M.box[0], y: M.box[1], w: M.box[2], h: M.box[3], shape: M.glow, act: radOpen, label }; }
 // a label on a thing in a room: white pill, dark edge, dark bold word (activity-rules.md 10)
 const roomLabel = (t, x, y) => { const w = hospMeasure(t, 28) + 44; return `<g class="rlabel" pointer-events="none"><rect x="${x - w / 2}" y="${y - 28}" width="${w}" height="56" rx="28" fill="#fff" stroke="#4a3b5c" stroke-width="4"/><text x="${x}" y="${y + 10}" text-anchor="middle" font-size="28" font-weight="bold" fill="#4a3b5c">${t}</text></g>`; };
 
@@ -4537,7 +4545,7 @@ function orTasksHtml(pop) {
   return OR_STEPS.map((s, i) => { const done = i < orS.step, cur = i === orS.step;
     return (i ? `<i class="trail${done || cur ? ' done' : ''}"></i>` : '') + `<div class="task${cur ? ' cur' : ''}${done ? ' done' : ''}${cur && pop ? ' pop' : ''}" data-or="${i}">${orIcon(done ? 'check' : s.icon)}<span>${s.name}</span></div>`; }).join('');
 }
-document.getElementById('rbTasks').addEventListener('click', e => { if (roomId === 'hospitalOR' && e.target.closest('.task.cur')) orOpen(); });   // the yellow step opens it too
+document.getElementById('rbTasks').addEventListener('click', e => { if (!e.target.closest('.task.cur')) return; if (roomId === 'hospitalOR') orOpen(); if (roomId === 'hospitalRad') radOpen(); });   // the yellow step opens it too
 
 // ---- the pop-up: a sharp close-up picture on the left (Mac's Gemini close-ups, Dec 5, 2026), this step's tools on the right ----
 const OR_BOX = [20, 20, 700, 480];
@@ -4794,121 +4802,170 @@ function orAllDone() {   // the mask and clip come off, one burst of stars over 
 }
 
 // ---------- Radiology ----------
-// No patient here: tap the MRI or the CT scanner. A pop-up shows the machine with its parts named one at a time (like the
-// Vet Clinic's measuring cup), then you slide the scanner over the body on the screen and the picture builds up, then
-// the picture's parts are named and a short card says what the machine is.
-const RAD = {
-  mri: { title: 'MRI', long: 'Magnetic Resonance Imaging', M: HOSP_MRI, part: 'head',
-    intro: 'This is an MRI. It uses a giant magnet to take pictures inside the body.',
-    labels: [{ t: 'Big magnet', a: [330, 560], l: [400, 420] }, { t: 'Tunnel', a: [525, 660], l: [700, 470] }, { t: 'Bed', a: [800, 790], l: [900, 690] }],
-    scanSay: 'Slide the scanner over the head.', doneSay: 'An MRI shows soft parts, like the brain.',
-    facts: ['It shows soft parts, like the brain.', 'It is very loud, so patients wear earmuffs.', 'You lie very still for a clear picture.'] },
-  ct: { title: 'CT scan', long: 'Computed Tomography', M: HOSP_CT, part: 'chest',
-    intro: 'This is a CT scanner. An x-ray camera spins around inside the ring.',
-    labels: [{ t: 'X-ray ring', a: [1700, 560], l: [1700, 470] }, { t: 'Tunnel', a: [1530, 665], l: [1360, 560] }, { t: 'Bed', a: [1330, 770], l: [1250, 670] }],
-    scanSay: 'Slide the scanner over the chest.', doneSay: 'A CT scan shows bones and organs in slices.',
-    facts: ['It takes lots of x-rays in a circle.', 'They stack up like slices of bread.', 'It is fast and shows bones and organs.'] },
+// A guided job (Mac, Dec 29, 2026: it was only reading before). Two tasks in the task bar, the MRI and then the CT scan. Each opens a
+// pop-up with three steps, like the operating room: Scan (slide the scanner until the whole picture shows), Body parts (tap the
+// brain, the heart...), and Find it (a healthy scan beside the patient's: tap what is different). Then the thanks card and pay.
+const RAD_STEPS = [
+  { id: 'mri', name: 'MRI', M: HOSP_MRI, label: [470, 338], arrow: [470, 214], part: 'head', open: 'The patient bumped their head. Tap the MRI.',
+    scanSay: 'Slide the scanner over the head.', keep: 'Keep sliding until you see the whole head.',
+    asks: [{ id: 'nose', say: 'Tap the nose.' }, { id: 'brain', say: 'Tap the brain.' }, { id: 'spine', say: 'Tap the spine in the neck.' }],
+    findSay: 'Look at both brains. Tap the sore spot.', doneSay: 'An MRI shows the brain. Rest will help it heal.' },
+  { id: 'ct', name: 'CT scan', M: HOSP_CT, label: [1585, 402], arrow: [1585, 278], part: 'chest', open: 'The patient hurt a rib. Tap the CT scanner.',
+    scanSay: 'Slide the scanner over the chest.', keep: 'Keep sliding until you see the whole chest.',
+    asks: [{ id: 'heart', say: 'Tap the heart.' }, { id: 'lungs', say: 'Tap a lung.' }, { id: 'ribs', say: 'Tap a rib.' }],
+    findSay: 'Look at both scans. Tap the cracked rib.', doneSay: 'A CT scan shows bones. Rest will help the rib heal.' },
+];
+const RAD_SUBS = [{ id: 'scan', name: 'Scan' }, { id: 'parts', name: 'Body parts' }, { id: 'find', name: 'Find it' }];
+// Mac's Gemini scan pictures (Dec 4, 2026), 720 x 720. body: the rows with something in them. parts: where each part is (a list of
+// outlines, or spots with a size), zoom: the close-up on the Find it step, at: where its name points, tag: where its name sits, off to the side
+const RAD_PIC = {
+  head: { img: HOSP_SCANS.head, body: [60, 680], zoom: [270, 90], parts: {
+    nose: { name: 'Nose', polys: ['590 300 610 330 645 390 640 430 600 445 565 400 560 330'], at: [625, 392], tag: [800, 392] },
+    brain: { name: 'Brain', polys: ['122 270 150 180 210 105 330 80 450 95 540 160 562 230 530 290 455 300 440 350 330 362 310 420 220 428 172 370 130 345'], at: [330, 200], tag: [-110, 160] },
+    spine: { name: 'Spine', polys: ['285 375 365 365 340 470 312 670 210 670 215 590 225 455 290 440'], at: [262, 560], tag: [-110, 560] } },
+    spots: [[250, 215], [395, 150], [470, 235], [345, 290], [185, 290]] },
+  chest: { img: HOSP_SCANS.chest, body: [100, 620], zoom: [260, 380], parts: {
+    heart: { name: 'Heart', polys: ['300 250 340 222 400 225 460 290 490 370 460 412 390 408 330 375 297 320'], at: [390, 320], tag: [840, 200] },
+    lungs: { name: 'Lungs', polys: ['130 230 200 175 300 165 345 195 300 290 310 370 350 410 315 480 280 530 200 525 130 430 108 350', '375 190 440 165 540 185 600 270 612 370 590 460 520 530 440 520 410 470 415 415 490 385 490 330 440 240'], at: [200, 350], tag: [-120, 250] },
+    ribs: { name: 'Ribs', dots: [[233, 158], [487, 158], [143, 225], [577, 225], [101, 310], [619, 310], [92, 408], [628, 408], [124, 492], [596, 492], [198, 547], [522, 547]], r: 24, at: [596, 492], tag: [840, 540] } },
+    spots: [[143, 225, -52], [577, 225, 52], [101, 310, -78], [619, 310, 78], [92, 408, 86], [628, 408, -86], [124, 492, 54], [596, 492, -54]] },   // x, y, and how each rib is turned
 };
-// the scan pictures on a dark screen 360 x 400 (MRI: the head from the side; CT: one slice across the chest)
-const RAD_PIC = {   // Mac's Gemini scan pictures (Dec 4, 2026), square, shown 360 x 360 in the middle of the screen
-  head: { body: [[50, 380]], marks: [{ t: 'Brain', a: [150, 104], l: [70, 36] }, { t: 'Spine', a: [150, 301], l: [290, 366] }],
-    svg: `<image href="${HOSP_SCANS.head}" x="0" y="20" width="360" height="360"/>` },
-  chest: { body: [[72, 318]], marks: [{ t: 'Lungs', a: [112, 188], l: [62, 40] }, { t: 'Heart', a: [197, 179], l: [296, 40] }, { t: 'Spine', a: [181, 263], l: [296, 370] }, { t: 'Ribs', a: [54, 262], l: [62, 370] }],
-    svg: `<image href="${HOSP_SCANS.chest}" x="0" y="20" width="360" height="360"/>` },
-};
-let rad = null;
-const RAD_SCREEN = [610, 60, 360, 400];   // where the scan screen sits in the pop-up
-function radOpen(id) {
-  rad = { id, step: 0, rows: {}, time: 0, held: false, last: 0, y: 60, done: false };
-  beep([[523, 0, .12], [659, .08, .16]]);
-  document.getElementById('rad').hidden = false; document.getElementById('radTitle').textContent = RAD[id].title;
-  radStep();
+let radS = { step: 0, spot: {} }, rad = null;
+const radR = () => RAD_STEPS[radS.step], radP = () => RAD_PIC[radR().part];
+function radReset() {   // a new patient: the sore spot and the cracked rib are somewhere else than last time
+  radClose(); const old = radS.spot, spot = {};
+  RAD_STEPS.forEach(s => { const n = RAD_PIC[s.part].spots.length; do spot[s.id] = Math.floor(Math.random() * n); while (spot[s.id] === old[s.id]); });
+  radS = { step: 0, spot }; radGuide();
 }
-// Read to me: the device's own voice reads the words on the pop-up, a little slowly, the same as the Engineering Lab (Mac, Dec 22, 2026)
-const radHush = () => tbReadStop();
-function radWords() {
-  const R = RAD[rad.id], line = document.getElementById('radSay').textContent;
-  return rad.step === 0 ? [line, 'Its parts are: ' + R.labels.map(L => L.t.toLowerCase().replace('x-ray', 'X-ray')).join(', ') + '.']
-    : rad.step === 2 ? [`${rad.id === 'mri' ? 'MRI' : 'CT'} means ${R.long}.`, ...R.facts, 'In this picture you can see: ' + RAD_PIC[R.part].marks.map(L => L.t.toLowerCase()).join(', ') + '.', line] : [line];
+function radGuide() {   // only the machine to use now glows, and the door back to the hallway (Mac, Dec 17, 2026)
+  const r = ROOMS.hospitalRad, s = radR(), D = HOSP_RAD_DOOR;
+  const hall = { id: 'hall', name: 'Hallway', x: D.box[0], y: D.box[1], w: D.box[2], h: D.box[3], shape: D.glow, room: 'hospitalHall', label: [805, 330] };
+  r.spots = s ? [radSpot(s.id, s.name, s.M, s.label), hall] : [];
+  r.guide = s ? { spots: [s.id], text: s.open, x: s.arrow[0], y: s.arrow[1] } : { spots: [], text: 'All done!', x: 0, y: 0, noArrow: true };
 }
-// the first line's speaker also reads the machine's parts, which are names on the picture (every other line reads itself)
-const radLine = () => { const say = document.getElementById('radSay'), old = say.querySelector('.tb-read'); if (old) old.remove(); say.prepend(tbReadBtn('rad', radWords)); };
-function radClose() { radHush(); rad = null; document.getElementById('rad').hidden = true; }
-function radMap(M) {   // the machine picture fits the left side of the pop-up; room point -> pop-up point
-  const [bx, by, bw, bh] = M.box, vx = bx - 20, vy = by - 20, vw = bw + 40, vh = bh + 40, s = Math.min(560 / vw, 480 / vh), ox = 20 + (560 - vw * s) / 2, oy = 20 + (480 - vh * s) / 2;
-  return { vb: [vx, vy, vw, vh], s, ox, oy, at: (x, y) => [ox + (x - vx) * s, oy + (y - vy) * s] };
+// the step pictures are the scans themselves
+const radIcon = (k, P) => k === 'check' ? `<svg viewBox="-24 -24 48 48">${HOSP_ICONS.check}</svg>` : k === 'scan' ? '<svg viewBox="0 0 48 48"><image href="items/act-scan.webp?v=2" x="3" y="3" width="42" height="42"/></svg>'
+  : `<svg viewBox="${k === 'find' ? [P.zoom[0], P.zoom[1], 260, 260].join(' ') : '0 0 720 720'}"><image href="${P.img}" width="720" height="720"/></svg>`;
+function radTasksHtml(pop) {
+  return RAD_STEPS.map((s, i) => { const done = i < radS.step, cur = i === radS.step;
+    return (i ? `<i class="trail${done || cur ? ' done' : ''}"></i>` : '') + `<div class="task${cur ? ' cur' : ''}${done ? ' done' : ''}${cur && pop ? ' pop' : ''}">${radIcon(done ? 'check' : 'pic', RAD_PIC[s.part])}<span>${s.name}</span></div>`; }).join('');
 }
-const radPill = (t, x, y, c = '#4a3b5c', fill = '#fff', fs = 24) => { const w = hospMeasure(t, fs) + 36; return `<rect x="${x - w / 2}" y="${y - 22}" width="${w}" height="44" rx="22" fill="${fill}" stroke="${c}" stroke-width="3.5"/><text x="${x}" y="${y + 8}" text-anchor="middle" font-size="${fs}" font-weight="bold" fill="${c}">${t}</text>`; };
-function radStep() {
-  radHush();
-  const R = RAD[rad.id], P = RAD_PIC[R.part], st = document.getElementById('radStage'), say = document.getElementById('radSay'), next = document.getElementById('radNext');
-  const m = radMap(R.M), [sx, sy, sw, sh] = RAD_SCREEN;
-  const machine = `<rect x="20" y="20" width="560" height="480" rx="22" fill="#fdf1e6"/><svg x="${m.ox}" y="${m.oy}" width="${m.vb[2] * m.s}" height="${m.vb[3] * m.s}" viewBox="${m.vb.join(' ')}"><image href="${HOSP_RAD}" x="0" y="0" width="2000" height="1116" preserveAspectRatio="none"/></svg>`;
-  if (rad.step === 0) {   // the machine, its parts named one at a time
-    st.innerHTML = machine + R.labels.map((L, i) => { const [ax, ay] = m.at(...L.a), [lx, ly] = m.at(...L.l);
-      return `<g class="rad-lab" style="animation-delay:${.3 + i * .45}s"><path d="M${ax} ${ay} L${lx} ${ly}" stroke="#4a3b5c" stroke-width="3.5"/><circle cx="${ax}" cy="${ay}" r="7" fill="#2f8f86" stroke="#fff" stroke-width="3"/>${radPill(L.t, lx, ly)}</g>`; }).join('');
-    say.textContent = R.intro; radLine(); next.hidden = false; next.textContent = 'Next';
-  } else if (rad.step === 1) {   // the scan: slide the scanner over the body; what it passes shows on the screen
-    st.innerHTML = machine + `<g id="radScreen"><rect x="${sx - 10}" y="${sy - 10}" width="${sw + 20}" height="${sh + 20}" rx="22" fill="#3f474f"/><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="14" fill="#0b0f14"/>
+function radOpen() {
+  if (rad || !radR() || roomId !== 'hospitalRad') return;
+  rad = { sub: 0, ask: 0, rows: {}, held: false, y: 60, done: false };
+  roomSvg.querySelectorAll('.guide-arrow').forEach(a => a.remove());
+  document.getElementById('rad').hidden = false; document.getElementById('radTitle').textContent = radR().name; radDraw();
+}
+function radClose() { tbReadStop(); rad = null; document.getElementById('rad').hidden = true; }
+function radSay(t, nudge) { const el = document.getElementById('radSay'); if (el.textContent !== t) { tbReadStop(); el.textContent = t; } if (nudge) { el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); } }
+const RAD_SCREEN = [610, 60, 360, 400];   // the scan step's screen; the picture is 360 wide, 20 down
+const RAD_BIG = [260, 20, 480], RAD_PAIR = [[28, 62, 446], [526, 62, 446]];   // the body parts step's picture; the healthy scan and the patient's
+const radFrame = (x, y, w, h) => `<rect x="${x - 8}" y="${y - 8}" width="${w + 16}" height="${h + 16}" rx="22" fill="#3f474f"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#000"/>`;
+const radPill = (t, x, y, c = '#2f8f86', fs = 24) => { const w = tbWide(t, fs, 20); return `<rect x="${x - w / 2}" y="${y - 22}" width="${w}" height="44" rx="22" fill="#fff" stroke="${c}" stroke-width="3.5"/><text x="${x}" y="${y + 8}" text-anchor="middle" font-size="${fs}" font-weight="bold" fill="${c}">${t}</text>`; };
+// what is hurt, in the picture's own units: a soft gray sore spot on the brain, or a crack across one rib. No blood
+const radHurt = (id, s) => id === 'mri' ? `<ellipse cx="${s[0]}" cy="${s[1]}" rx="46" ry="38" fill="url(#radSore)"/>`
+  : `<g transform="translate(${s[0]} ${s[1]}) rotate(${s[2]})"><clipPath id="radRib"><ellipse rx="30" ry="14.5"/></clipPath><path clip-path="url(#radRib)" d="M-3 -18 L4 -5 L-4 4 L3 18" fill="none" stroke="#25272e" stroke-width="7" stroke-linejoin="miter"/></g>`;
+function radMachine(R) {   // the machine picture on the left side of the pop-up
+  const [bx, by, bw, bh] = R.M.box, vw = bw + 40, vh = bh + 40, s = Math.min(560 / vw, 480 / vh);
+  return `<rect x="20" y="20" width="560" height="480" rx="22" fill="#fdf1e6"/><svg x="${20 + (560 - vw * s) / 2}" y="${20 + (480 - vh * s) / 2}" width="${vw * s}" height="${vh * s}" viewBox="${bx - 20} ${by - 20} ${vw} ${vh}"><image href="${HOSP_RAD}" x="0" y="0" width="2000" height="1116" preserveAspectRatio="none"/></svg>`;
+}
+function radDraw() {
+  const R = radR(), P = radP(), st = document.getElementById('radStage'), next = document.getElementById('radNext'), [sx, sy, sw, sh] = RAD_SCREEN, spot = P.spots[radS.spot[R.id]];
+  document.getElementById('radSteps').innerHTML = RAD_SUBS.map((u, i) => { const done = i < rad.sub || rad.found, cur = !done && i === rad.sub;
+    return `<div class="task${cur ? ' cur' : ''}${done ? ' done' : ''}">${radIcon(done ? 'check' : u.id, P)}<span>${u.name}</span></div>`; }).join('');
+  next.hidden = true;
+  if (rad.sub === 0) {   // slide the scanner over the body; what it passes shows on the screen
+    const pic = `<image href="${P.img}" x="${sx}" y="${sy + 20}" width="360" height="360"/>`;
+    st.innerHTML = radMachine(R) + `<g id="radScreen">${radFrame(sx, sy, sw, sh)}
       <mask id="radRows" maskUnits="userSpaceOnUse" x="${sx}" y="${sy}" width="${sw}" height="${sh}"></mask><clipPath id="radScrClip"><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="14"/></clipPath>
-      <g clip-path="url(#radScrClip)"><g transform="translate(${sx} ${sy})" opacity=".16">${P.svg}</g><g id="radPic" mask="url(#radRows)"><g transform="translate(${sx} ${sy})">${P.svg}</g></g>
+      <g clip-path="url(#radScrClip)"><g opacity=".16">${pic}</g><g id="radPic" mask="url(#radRows)">${pic}</g>
       <g id="radBar" style="cursor:grab;touch-action:none"><rect x="${sx - 10}" y="-30" width="${sw + 20}" height="60" fill="rgba(0,0,0,0)"/><rect id="radGlow" x="${sx + 4}" y="-12" width="${sw - 8}" height="24" rx="12" fill="rgba(255,233,112,.18)" stroke="#ffe970" stroke-width="13.2"/>
         <rect x="${sx}" y="-4" width="${sw}" height="8" rx="4" fill="#7fe0d2"/><rect x="${sx}" y="-14" width="${sw}" height="28" fill="#7fe0d2" opacity=".18"/></g></g></g>`;
-    radBarAt(sy + 30); say.textContent = R.scanSay; next.hidden = true;
-  } else {   // the picture, its parts named, and what the machine is
-    st.innerHTML = `<rect x="${sx - 10}" y="${sy - 10}" width="${sw + 20}" height="${sh + 20}" rx="22" fill="#3f474f"/><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="14" fill="#0b0f14"/>
-      <g transform="translate(${sx} ${sy})">${P.svg}</g>` +
-      P.marks.map((L, i) => { const ax = sx + L.a[0], ay = sy + L.a[1], lx = sx + L.l[0], ly = sy + L.l[1];
-        return `<g class="rad-lab" style="animation-delay:${.2 + i * .4}s"><path d="M${ax} ${ay} L${lx} ${ly}" stroke="#ffffff" stroke-width="3"/><circle cx="${ax}" cy="${ay}" r="6" fill="#ffffff"/>${radPill(L.t, lx, ly, '#2f8f86', '#fff', 22)}</g>`; }).join('') +
-      `<g class="rad-lab" style="animation-delay:.2s"><rect x="36" y="40" width="528" height="440" rx="26" fill="#fff" stroke="#2f8f86" stroke-width="5"/>
-        <text x="300" y="104" text-anchor="middle" font-size="44" font-weight="bold" fill="#2f8f86">${R.title}</text>
-        <text x="300" y="146" text-anchor="middle" font-size="22" fill="#6b5a80">${rad.id === 'mri' ? 'MRI' : 'CT'} means ${R.long}.</text>
-        ${R.facts.map((f, i) => `<g data-say="${f}">` + hospWrap(f, 26, 395).map((l, j) => `${j ? '' : `<circle cx="78" cy="${214 + i * 96}" r="9" fill="#2f8f86"/>`}<text x="100" y="${223 + i * 96 + j * 34}" font-size="26" font-weight="bold" fill="#4a3b5c">${l}</text>`).join('') + '</g>').join('')}</g>`;
-    say.textContent = R.doneSay; next.hidden = false; next.textContent = 'Done';
+    radBarAt(sy + 30); radSay(R.scanSay);
+  } else if (rad.sub === 1) {   // tap each body part; its name pops up beside it
+    const [x, y, w] = RAD_BIG, k = w / 720;
+    st.innerHTML = radFrame(x, y, w, w) + `<g id="radParts" style="cursor:pointer" transform="translate(${x} ${y}) scale(${k})"><image href="${P.img}" width="720" height="720"/>${R.asks.map(a => { const p = P.parts[a.id];
+      return `<g data-part="${a.id}" fill="rgba(0,0,0,0)" stroke="rgba(0,0,0,0)" stroke-width="22">${(p.polys || []).map(q => `<polygon points="${q}"/>`).join('')}${(p.dots || []).map(d => `<circle cx="${d[0]}" cy="${d[1]}" r="${p.r}"/>`).join('')}</g>`; }).join('')}</g><g id="radNames"></g>`;
+    radSay(R.asks[0].say);
+  } else {   // a healthy scan beside the patient's: tap what is different
+    st.innerHTML = '<defs><radialGradient id="radSore"><stop offset="0" stop-color="#5d606b"/><stop offset=".55" stop-color="#5d606b" stop-opacity=".85"/><stop offset="1" stop-color="#5d606b" stop-opacity="0"/></radialGradient></defs>'
+      + RAD_PAIR.map(([x, y, w], i) => radFrame(x, y, w, w) + `<svg id="${i ? 'radPatient' : 'radHealthy'}" x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 720 720"${i ? ' style="cursor:pointer"' : ''}><image href="${P.img}" width="720" height="720"/>${i ? radHurt(R.id, spot) + '<g id="radRing"></g>' : ''}</svg>` + radPill(i ? 'Patient' : 'Healthy', x + w / 2, 25, i ? '#4a3b5c' : '#468a5e')).join('');
+    radSay(R.findSay);
   }
 }
-function radBarAt(y) { const [sx, sy, sw, sh] = RAD_SCREEN; rad.y = Math.max(sy + 8, Math.min(sy + sh - 8, y)); document.getElementById('radBar').setAttribute('transform', `translate(0 ${rad.y})`); }
-function radPt(e) { const s = document.getElementById('radStage'), p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(s.getScreenCTM().inverse()); }
-const RAD_ROW = 10;
-function radRowsTotal() { const [, , , sh] = RAD_SCREEN, b = RAD_PIC[RAD[rad.id].part].body[0]; return Math.ceil((b[1] - b[0]) / RAD_ROW); }
+function radNextSub() { rad.sub++; rad.busy = false; radDraw(); }
+function radBarAt(y) { const [, sy, , sh] = RAD_SCREEN; rad.y = Math.max(sy + 8, Math.min(sy + sh - 8, y)); document.getElementById('radBar').setAttribute('transform', `translate(0 ${rad.y})`); }
+function radPt(e, el = document.getElementById('radStage')) { const p = document.getElementById('radStage').createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(el.getScreenCTM().inverse()); }
+const RAD_ROW = 10, radRowsBox = () => radP().body.map(v => 20 + v / 2);   // the rows with something in them, in screen units
 document.getElementById('radStage').addEventListener('pointerdown', e => {
-  if (!rad || rad.step !== 1 || rad.done || !e.target.closest('#radScreen')) return;   // grab the scanner anywhere on the screen (Mac, Dec 6, 2026)
+  if (!rad || rad.busy) return;
+  if (rad.sub === 1) { radTapPart(e); return; } if (rad.sub === 2) { radTapSpot(e); return; }
+  if (rad.done || !e.target.closest('#radScreen')) return;   // grab the scanner anywhere on the screen (Mac, Dec 6, 2026)
   e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
-  rad.held = true; rad.last = performance.now(); rad.dy = e.target.closest('#radBar') ? radPt(e).y - rad.y : 0; rad.prevY = null; document.getElementById('radGlow').style.opacity = 0; radMove(e);
+  rad.held = true; rad.dy = e.target.closest('#radBar') ? radPt(e).y - rad.y : 0; rad.prevY = null; document.getElementById('radGlow').style.opacity = 0; radMove(e);
 });
 function radMove(e) {   // the scanner only moves up and down; the rows it passes show
   if (!rad || !rad.held) return;
-  const [sx, sy] = RAD_SCREEN, now = performance.now(), b = RAD_PIC[RAD[rad.id].part].body[0];
+  const [sx, sy] = RAD_SCREEN, b = radRowsBox();
   const y0 = rad.prevY == null ? null : rad.prevY - sy; radBarAt(radPt(e).y - rad.dy); rad.prevY = rad.y;
-  const y1 = rad.y - sy; let hit = false; if (y0 == null) { rad.last = now; return; }
+  const y1 = rad.y - sy; if (y0 == null) return;
   // each slide over a row shows it a little more (about a third), so it takes a few slides up and down to see the whole picture
   const n = Math.max(1, Math.ceil(Math.abs(y1 - y0) / 3)), step = Math.abs(y1 - y0) / n, mk = document.getElementById('radRows');
   for (let j = 1; j <= n; j++) { const c = y0 + (y1 - y0) * j / n;
     for (let r = Math.floor((c - 14) / RAD_ROW); r <= Math.floor((c + 14) / RAD_ROW); r++) { const ry = r * RAD_ROW;
-      if (ry + RAD_ROW <= b[0] || ry >= b[1]) continue; hit = true;
+      if (ry + RAD_ROW <= b[0] || ry >= b[1]) continue;
       const v = Math.min(1, (rad.rows[r] || 0) + step * .009); if (v === rad.rows[r]) continue; rad.rows[r] = v;
       let el = document.getElementById('rr' + r); if (!el) { mk.insertAdjacentHTML('beforeend', `<rect id="rr${r}" x="${sx}" y="${sy + ry}" width="360" height="${RAD_ROW + .5}" fill="#fff"/>`); el = mk.lastElementChild; }
       el.setAttribute('fill-opacity', v.toFixed(3)); } }
-  if (hit) rad.time += Math.min(250, now - rad.last); rad.last = now;
 }
 document.getElementById('radStage').addEventListener('pointermove', radMove);
 function radUp() {
   if (!rad || !rad.held) return; rad.held = false; document.getElementById('radGlow').style.opacity = '';
-  const full = Object.values(rad.rows).filter(v => v >= 1).length;
-  if (full < radRowsTotal() * .9) {   // not done until you can see the whole picture (no extra time needed once it all shows, Mac Dec 6, 2026): the words say to keep going, and bounce
-    radHush(); const say = document.getElementById('radSay'); say.textContent = 'Keep sliding until you see the whole ' + RAD[rad.id].part + '.';
-    say.classList.remove('nudge'); void say.offsetWidth; say.classList.add('nudge'); return;
-  }
-  rad.done = true; if (window.tbActivity) tbActivity('scan'); beep([[523, 0, .15], [659, .1, .15], [784, .2, .25]], 'good');
-  const pic = document.getElementById('radPic'); pic.removeAttribute('mask'); pic.style.transition = 'opacity .5s';
-  setTimeout(() => { if (rad && rad.done) { rad.step = 2; radStep(); } }, 900);
+  const b = radRowsBox(), full = Object.values(rad.rows).filter(v => v >= 1).length;
+  if (full < Math.ceil((b[1] - b[0]) / RAD_ROW) * .9) { radSay(radR().keep, true); return; }   // not done until you can see the whole picture (Mac, Dec 6, 2026)
+  rad.done = rad.busy = true; beep([[523, 0, .15], [659, .1, .15], [784, .2, .25]], 'good');
+  document.getElementById('radPic').removeAttribute('mask'); const me = rad;
+  setTimeout(() => { if (rad === me) radNextSub(); }, 900);
 }
 document.getElementById('radStage').addEventListener('pointerup', radUp);
 document.getElementById('radStage').addEventListener('pointercancel', radUp);
+function radTapPart(e) {
+  const R = radR(), P = radP(), a = R.asks[rad.ask], g = document.querySelector(`#radParts [data-part="${a.id}"]`), q = radPt(e, g);
+  if (![...g.children].some(s => s.isPointInFill(q) || s.isPointInStroke(q))) { radSay(a.say, true); return; }
+  const p = P.parts[a.id], [bx, by, bw] = RAD_BIG, k = bw / 720, at = ([x, y]) => [bx + x * k, by + y * k], [ax, ay] = at(p.at), [lx, ly] = at(p.tag);
+  document.getElementById('radNames').insertAdjacentHTML('beforeend', `<g class="rad-lab"><path d="M${ax} ${ay} L${lx} ${ly}" stroke="#2f8f86" stroke-width="4"/><circle cx="${ax}" cy="${ay}" r="8" fill="#2f8f86" stroke="#fff" stroke-width="3"/>${radPill(p.name, lx, ly)}</g>`);
+  beep([[523, 0, .15], [659, .1, .15]], 'good'); rad.ask++; const me = rad;
+  if (rad.ask < R.asks.length) { radSay(R.asks[rad.ask].say); return; }
+  rad.busy = true; setTimeout(() => { if (rad === me) radNextSub(); }, 1600);
+}
+function radTapSpot(e) {
+  const R = radR(), s = radP().spots[radS.spot[R.id]], el = document.getElementById('radPatient'), q = radPt(e, el);
+  if (rad.found) return;
+  if (!e.target.closest('#radPatient') || Math.hypot(q.x - s[0], q.y - s[1]) > 62) { radSay(R.findSay, true); return; }
+  rad.found = true; radDrawSteps(); beep([[523, 0, .15], [659, .1, .15], [784, .2, .25]], 'good');
+  document.getElementById('radRing').innerHTML = `<circle cx="${s[0]}" cy="${s[1]}" r="58" fill="none" stroke="#ffe970" stroke-width="9"/>`;
+  // both pictures move in close on the same place, so you can see what is different
+  const z = 300, to = [Math.max(0, Math.min(720 - z, s[0] - z / 2)), Math.max(0, Math.min(720 - z, s[1] - z / 2)), z], t0 = performance.now(), me = rad, ms = reduce ? 1 : 700;
+  (function zoom(n) { if (rad !== me) return; const c = Math.max(0, Math.min(1, (n - t0) / ms)), k = 1 - Math.pow(1 - c, 3), v = [to[0] * k, to[1] * k, 720 + (z - 720) * k];
+    ['radHealthy', 'radPatient'].forEach(i => document.getElementById(i).setAttribute('viewBox', `${v[0]} ${v[1]} ${v[2]} ${v[2]}`)); if (c < 1) requestAnimationFrame(zoom); })(t0);
+  radSay(R.doneSay); const next = document.getElementById('radNext'); next.hidden = false; next.textContent = radS.step < RAD_STEPS.length - 1 ? 'Next' : 'Done';
+}
+function radDrawSteps() { document.querySelectorAll('#radSteps .task').forEach(d => { d.className = 'task done'; d.querySelector('svg').outerHTML = radIcon('check'); }); }
+function radHint() {   // the guided hand, after 2 taps that get nowhere
+  const st = document.getElementById('radStage'), R = radR(), P = radP(), [sx, sy, sw, sh] = RAD_SCREEN; if (!R || rad.busy || rad.found) return null;
+  if (rad.sub === 0) return { k: 'rad-scan' + radS.step, from: tbAt(st, sx + sw / 2, sy + 40), to: tbAt(st, sx + sw / 2, sy + sh - 40) };
+  if (rad.sub === 1) { const a = R.asks[rad.ask], [x, y, w] = RAD_BIG, p = P.parts[a.id].at; return { k: 'rad-' + a.id, from: tbAt(st, x + p[0] * w / 720, y + p[1] * w / 720) }; }
+  const [x, y, w] = RAD_PAIR[1], s = P.spots[radS.spot[R.id]]; return { k: 'rad-find' + radS.step, from: tbAt(st, x + s[0] * w / 720, y + s[1] * w / 720) };
+}
 document.getElementById('radNext').addEventListener('click', () => {
-  if (!rad) return;
-  if (rad.step === 2) { beep([[659, 0, .12], [784, .08, .16]]); radClose(); return; }
-  rad.step++; beep([[659, 0, .1], [880, .08, .14]]); radStep();
+  if (!rad || !rad.found) return;
+  radClose(); radS.step++; radGuide(); drawRoom('hospitalRad'); hospTasks(true);
+  if (radR()) return;
+  const st = document.createElementNS('http://www.w3.org/2000/svg', 'g');   // both scans read: one burst of 8 yellow stars, then the thanks card
+  st.innerHTML = [...Array(8)].map((_, i) => { const a = i * Math.PI / 4;
+    return `<polygon class="hpop" points="${starPts(1000 + Math.cos(a) * 200, 560 + Math.sin(a) * 180, 34, 15)}" fill="#ffd34d" stroke="#f2c14e" stroke-width="4" stroke-linejoin="round"/>`; }).join('');
+  roomSvg.appendChild(st); setTimeout(() => st.remove(), 1700);
+  const me = radS; setTimeout(() => { if (roomId === 'hospitalRad' && radS === me) hospPay(10, 'Read scans at the Hospital'); }, 1600);
 });
 
 
@@ -4917,6 +4974,7 @@ function showRoom(id, fromMap, noCard) {
   roomId = id; roomLeaving = false; document.body.classList.toggle('in-dept', id === 'department'); document.documentElement.classList.remove('room-first');
   if (id === 'hospitalExam') hospReset();   // a new checkup each time you come in
   if (id === 'hospitalOR') orReset();       // a new patient in the operating room each time
+  if (id === 'hospitalRad') radReset();     // and in radiology
   radClose(); if (id !== 'hospitalOR') orPopClose();   // a task pop-up never stays up in another room
   hospCloseDone();
   const r = ROOMS[id];
@@ -5197,7 +5255,8 @@ addEventListener('load', () => tbUnsure('#roomWrap', () => {
     const to = u.kind === 'dots' ? orDot(dot) : u.kind === 'pump' ? [OR_HX + orP.dx + OR_PALMS[palm][0], OR_HY + OR_PALMS[palm][1] - OR_SQUIRT] : orTarget(u.at || 'hands');
     return { k: k + (u.kind === 'dots' ? dot : u.kind === 'pump' ? palm : ''), from: st.querySelector('.opt.cur .opimg'), to: at(...to) };
   }
-  if (['xray', 'rad'].some(i => !document.getElementById(i).hidden)) return null;
+  if (rad) return radHint();
+  if (!document.getElementById('xray').hidden) return null;
   if (roomId === 'hospitalExam') {
     const s = HOSP_STEPS[hosp.step]; if (hospRead || hospHeld) return null;
     if (s && s.tool) return { k: 'exam-' + s.id, from: roomSvg.querySelector(`.htool[data-tool="${s.tool}"] .toolimg`), to: tbAt(roomSvg, ...s.at) };
@@ -5659,7 +5718,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     engineering: ['Engineering', '#d3832f', it('act-engineer'), 0, ['Ask, plan, create, and test to solve a problem', 'Learn how trash can pollute water and build a way to stop it', 'Put the steps of a plan in the right order', 'Compare what changed before and after']],
     coding: ['Coding', '#6b7a8c', it('act-robots'), '68%', ['Guide a robot through a course with arrows', 'Plan a path and write the code for it', 'Run the code to see if it works', 'Find the mistake in code and fix it']],
     earth: ['Caring for Earth', '#46805f', WASTE_LOGO, 'logo', ['Sort recycling and keep it out of the trash', 'Learn what things are made of, such as paper, metal, and plastic', 'See how recycling is made into new things', 'Turn food scraps and leaves into soil that helps plants grow', 'Find out where trash goes']],
-    health: ['Health and the body', '#2f9e63', it('og-health'), '78%', ['Learn what happens at a checkup', 'Check a heartbeat, temperature, and ears', 'Learn what X-rays, CT scans, and MRIs show', 'Learn why doctors scrub their hands for 20 seconds', 'See how a surgeon helps a patient, with no blood']],
+    health: ['Health and the body', '#2f9e63', it('og-health'), '78%', ['Learn what happens at a checkup', 'Check a heartbeat, temperature, and ears', 'Learn what X-rays, CT scans, and MRIs show', 'Compare a healthy scan with a patient\'s scan', 'Learn why doctors scrub their hands for 20 seconds', 'See how a surgeon helps a patient, with no blood']],
     food: ['Food and health', '#d6343a', it('food-apple'), 0, ['Follow a recipe: measure, mix, and bake', 'Choose from different meals, fruits, vegetables, and treats', 'See how eating well and being active work together']],
     animals: ['Caring for animals', '#5fae7a', it('og-animals'), '100%', ['Give cats and dogs food, water, and playtime', 'Weigh a pet and measure its food', 'Brush fur, bathe dogs, and trim cats\u2019 nails']],
     careers: ['Careers and community', '#d3832f', document.querySelector('#tbJobsBtn img').src, '128%;--y:-14%', ['Try jobs like vet, baker, surgeon, and engineer', 'Learn the tools and steps each job uses', 'See how each worker helps other people', 'Read about more careers, like astronaut, pilot, and botanist, with the toy dolls', 'Pack food for families who need it']],
