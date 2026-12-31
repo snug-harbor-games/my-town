@@ -4264,7 +4264,7 @@ roomSvg.addEventListener('pointerdown', e => {
   if (g.classList.contains('done')) { hospNudge(); return; }   // not this tool yet: the words bounce
   e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch (_) {}
   const t = HOSP_TOOLS.find(t => t.id === g.dataset.tool);
-  hospHeld = { g, t, s: HOSP_STEPS[hosp.step] };
+  hospHeld = { g, t, s: HOSP_STEPS[hosp.step] }; hospArrow(false);
   g.classList.remove('back'); g.classList.add('held', 'grow'); g.parentNode.appendChild(g);   // carried on top
   clearTimeout(g.growT); g.growT = setTimeout(() => g.classList.remove('grow'), 180);
   void g.getBoundingClientRect(); hospMove(e);
@@ -4298,10 +4298,11 @@ function hospMove(e) {   // you carry the tool by its tip; over the patient it g
   g.setAttribute('transform', hospPose(t, p.x, p.y));
 }
 roomSvg.addEventListener('pointermove', hospMove);
+function hospArrow(on) { const a = roomSvg.querySelector('.guide-arrow'); if (a) a.style.opacity = on ? '' : 0; }   // no arrow at the shelf once its tool is in your hand; the next step draws its own (Mac, Dec 31, 2026)
 function hospDrop() {   // let go before reaching the patient (or before finding the heart): it goes straight back to its place
   const R = hospRead;
   if (R && R.mode === 'look' && R.down && !R.done) { R.down = false; hospSayNow('Hold it still to look in the ear.'); hospNudge(); return; }   // let go too soon: press and hold again
-  const h = hospHeld; if (!h) return; hospHeld = null;
+  const h = hospHeld; if (!h) return; hospHeld = null; hospArrow(true);
   h.g.classList.remove('held', 'snapped'); h.g.classList.add('back'); h.g.removeAttribute('transform'); document.getElementById('hFind').innerHTML = '';
   if (h.chest) { hospSetGuide(); hospSayNow(h.s.say); }
 }
@@ -4417,9 +4418,9 @@ document.getElementById('hTown').addEventListener('click', () => { hospCloseDone
 // The x-ray pop-up (Mac's pictures, Nov 29, 2026): the patient's arm lies on the table under an x-ray tube that hangs from a track.
 // Slide the tube back and forth along the track; the part of the arm under its light fan shows x-rayed (Mac's x-ray picture, lined up).
 // Done at 70% of the arm and at least 3 s, when you let go: the whole arm shows as an x-ray, then the pop-up closes.
-const XR = { seen: new Set(), time: 0, held: false, last: 0, done: false, tx: 1440, home: 1440, dx: 0 };
-const XR_TOP = -350, XR_TUBE_H = 360, XR_FAN_Y = XR_TOP + XR_TUBE_H - 8, XR_FAN_BOTTOM = 720;
-const xrHalf = y => 64 + (y - XR_FAN_Y) / (XR_FAN_BOTTOM - XR_FAN_Y) * 150;   // the fan's half width at height y
+const XR = { seen: new Set(), time: 0, held: false, last: 0, done: false, tx: 1390, home: 1390, dx: 0 };
+const XR_TOP = -350, XR_TUBE_H = 440, XR_FAN_Y = XR_TOP + XR_TUBE_H - 8, XR_FAN_BOTTOM = 720;
+const xrHalf = y => 78 + (y - XR_FAN_Y) / (XR_FAN_BOTTOM - XR_FAN_Y) * 150;   // the fan's half width at height y
 function xrFan(x) { const a = xrHalf(XR_FAN_Y), b = xrHalf(XR_FAN_BOTTOM); return `${x - a},${XR_FAN_Y} ${x + a},${XR_FAN_Y} ${x + b},${XR_FAN_BOTTOM} ${x - b},${XR_FAN_BOTTOM}`; }
 function hospOpenXray() {
   Object.assign(XR, { seen: new Set(), time: 0, held: false, done: false, tx: XR.home });
@@ -4437,7 +4438,7 @@ function hospOpenXray() {
       <rect id="xrGlow" x="${-tw / 2 - 26}" y="${XR_TOP - 10}" width="${tw + 52}" height="${XR_TUBE_H + 30}" rx="40" fill="rgba(255,233,112,.18)" stroke="#ffe970" stroke-width="15.4"/>
       <polygon id="xrFan" points="${xrFan(0)}" fill="rgba(226,233,241,.42)" opacity="0"/>
       <image href="${T.img}" x="${-tw / 2}" y="${XR_TOP}" width="${tw}" height="${XR_TUBE_H}"/>
-      <g pointer-events="none"><rect x="${tw / 2 - 30}" y="${XR_TOP + 70}" width="120" height="44" rx="22" fill="#2f8f86"/><text x="${tw / 2 + 30}" y="${XR_TOP + 100}" text-anchor="middle" font-size="26" font-weight="bold" fill="#fff">X-ray</text></g></g>`;
+      <g pointer-events="none"><rect x="${tw / 2 - 128}" y="${XR_TOP + 70}" width="120" height="44" rx="22" fill="#2f8f86"/><text x="${tw / 2 - 68}" y="${XR_TOP + 100}" text-anchor="middle" font-size="26" font-weight="bold" fill="#fff">X-ray</text></g></g>`;
   xrPlace(XR.home);
 }
 function xrPlace(x) {
