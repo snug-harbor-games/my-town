@@ -1179,9 +1179,9 @@ function lightNextFood(first) {
   if (!first) return;
   const k = Object.keys(NEED)[0], c = [...room.querySelectorAll(`.thing[data-food="${k}"]`)].pop(); if (c) c.classList.add('on');
 }
-// the sign on the packing room wall says what the job is for (Mac, Nov 26): Mac's wooden Food Share sign, "free food for families", hanging from its nail
+// the sign on the packing room wall says what the job is for (Mac, Nov 26): Mac's cream Food Share sign, "free food for families", hanging from its nail; new Dec 31, 2026, tools/cut_sign.py
 function foodShareSign() {
-  const W = 400, [w0, h0] = SIZE['sign-foodshare'], H = W * h0 / w0, cx = 1240, y = 26;
+  const W = 364, [w0, h0] = SIZE['sign-foodshare'], H = W * h0 / w0, cx = 1240, y = 44;
   document.getElementById('foodSign').innerHTML = `<image href="${ART['sign-foodshare']}" x="${cx - W / 2}" y="${y}" width="${W}" height="${H}"/>`;
 }
 function drawList() {
