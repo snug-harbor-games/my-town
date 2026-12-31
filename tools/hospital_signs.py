@@ -1,4 +1,5 @@
-"""The Hospital hallway's three door signs redrawn facing you, for My health's activities (Mac, Dec 17, 2026): the green exam room
+"""REPLACED Dec 31, 2026 by tools/hospital_logos.py (Mac's own logos). Do not run this one.
+The Hospital hallway's three door signs redrawn facing you, for My health's activities (Mac, Dec 17, 2026): the green exam room
 sign, the red operating room sign and the blue radiology sign. Copied from hospital-art/new/hallway.jpg.
 Writes items/act-checkup.webp, items/act-surgery.webp, items/act-scan.webp.   python3 tools/hospital_signs.py"""
 from PIL import Image, ImageDraw

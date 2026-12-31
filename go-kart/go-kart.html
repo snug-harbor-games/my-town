@@ -1373,6 +1373,10 @@
   const CAREERS = [
     { id: 'doctor', name: 'Doctor', c: '#2f8f86', e: '#22706a', room: 'hospital', done: /checkup at the Hospital/i, text: 'Doctors help people who are sick or hurt get better.' },
     { id: 'surgeon', name: 'Surgeon', c: '#2f8f86', e: '#22706a', room: 'hospitalOR', done: /operation at the Hospital/i, text: 'Surgeons fix hurt parts of the body in the operating room.' },
+    // the nurse has no job: tap the nurse in the Hospital's hallway. The radiologist's job is the scans (Mac, Dec 31, 2026)
+    { id: 'nurse', name: 'Nurse', meet: 1, c: '#2f8f86', e: '#22706a', room: 'hospitalNurse', done: /^$a/, text: 'Nurses care for people who are sick or hurt. They check on patients and help them feel better.' },
+    { id: 'radiologist', name: 'Radiologist', c: '#2f8f86', e: '#22706a', room: 'hospitalRad', done: /^Read scans at the Hospital/i, text: 'Radiologists are doctors who look at pictures of the inside of the body to find what is hurt.' },
+    { id: 'pt', name: 'Physical Therapist', c: '#3a64b8', e: '#284b91', room: 'recPT', done: /^$a/, text: 'Physical therapists help people move and get strong again after they are hurt.' },   // its job is not built yet, so it can't be checked off (Mac, Dec 31, 2026)
     { id: 'vet', name: 'Veterinarian', c: '#5fae7a', e: '#468a5e', room: 'vet', done: /Vet Clinic/i, text: 'A vet is a doctor for animals. Vets help pets stay healthy and happy.' },
     { id: 'baker', name: 'Baker', c: '#d38161', e: '#ad5f42', room: 'cafeKitchen', done: /^Baked .*at the Community Cafe/i, text: 'Bakers make bread, muffins, and treats. Our cafe gives food to families who need it.' },   // the baker works at the cafe, the chef at the restaurant (Mac, Dec 17, 2026)
     { id: 'chef', name: 'Chef', c: '#d6343a', e: '#a6262b', room: 'restaurantKitchen', done: /at the Restaurant/i, text: 'Chefs cook meals for people to enjoy at the restaurant.' },
@@ -1398,6 +1402,8 @@
   // Only the outfit: never its shoes (Mac, Dec 28, 2026), a hat, mask or gloves (a game rule). The shoes stay in this list so the store knows a career wears them. Every new career gets a line here.
   const UNIFORMS = {
     hospital: ['Doctor Lab Coat', 'set_labcoat', ['outfit_labcoat', 'shoe_blue_skyblue']], hospitalOR: ['Surgeon Scrubs', 'set_surgeon', ['outfit_surgeon', 'shoe_blue_green']],
+    hospitalNurse: ['Nurse Scrubs', 'set_nurse', ['outfit_nurse', 'shoe_blue_green']], hospitalRad: ['Radiologist Uniform', 'set_radiologist', ['outfit_radiologist', 'shoe_blue_gray']],
+    recPT: ['Physical Therapist Outfit', 'set_pt', ['outfit_pt', 'shoe_blue']],   // (Mac, Dec 31, 2026)
     vet: ['Veterinarian Uniform', 'set_vet', ['outfit_vet', 'shoe_blue_teal']], cafeKitchen: ['Baker Outfit', 'set_baker', ['outfit_baker', 'shoe_dress_tanbrown']], restaurantKitchen: ['Chef Outfit', 'set_chef', ['outfit_chef', 'shoe_oxford_black']],
     waste: ['Sanitation Worker Uniform', 'set_sanitation', ['outfit_sanitation', 'shoe_rain_orangenavy']], cafeBarista: ['Barista Outfit', 'set_barista', ['outfit_barista', 'shoe_oxford_darkbrown']],
     restaurantHost: ['Host Outfit', 'set_host', ['outfit_host', 'shoe_dress_black']], restaurantWaitress: ['Waitress Outfit', 'set_waitress', ['outfit_waitress', 'shoe_dress_black']],
@@ -1515,7 +1521,7 @@
     const h = health(), C = { red: ['#e0564f', '#c9423b'], yellow: ['#ffc94d', '#c98a0c'], green: ['#5fae7a', '#468a5e'] }[h.zone], box = $('tbHealth');
     const row = (ids, pic, name) => Array.from({ length: 5 }, (_, i) => { const id = ids[ids.length - 1 - i]; return id ? `<div class="hl-slot" title="${name(id)}"><img src="${pic(id)}" alt="${name(id)}"></div>` : '<div class="hl-slot none"></div>'; }).join('');   // newest first
     $('tbHealthFoods').innerHTML = row(data.health.foods, tbItemPic, id => item(id).name);
-    $('tbHealthActs').innerHTML = row(data.health.acts, id => ROOT + 'items/' + ((ACTS[id] || {}).pic || 'act-' + id) + '.webp?v=2', id => (ACTS[id] || {}).name || '');
+    $('tbHealthActs').innerHTML = row(data.health.acts, id => ROOT + 'items/' + ((ACTS[id] || {}).pic || 'act-' + id) + '.webp?v=3', id => (ACTS[id] || {}).name || '');
     box.style.setProperty('--hw', C[1]);
     $('tbHealthWord').textContent = h.word; $('tbHealthBadge').innerHTML = `<img src="${ROOT}items/health-${h.n}.webp" alt="">`;
     $('tbHealthTip').textContent = h.tip; $('tbHealthTip').hidden = !h.tip; $('tbHealthGo').hidden = !/compost/.test(h.tip);
