@@ -1110,7 +1110,7 @@
     // the nurse has no job: tap the nurse in the Hospital's hallway. The radiologist's job is the scans (Mac, Dec 31, 2026)
     { id: 'nurse', name: 'Nurse', meet: 1, c: '#2f8f86', e: '#22706a', room: 'hospitalNurse', done: /^$a/, text: 'Nurses care for people who are sick or hurt. They check on patients and help them feel better.' },
     { id: 'radiologist', name: 'Radiologist', c: '#2f8f86', e: '#22706a', room: 'hospitalRad', done: /^Read scans at the Hospital/i, text: 'Radiologists are doctors who look at pictures of the inside of the body to find what is hurt.' },
-    { id: 'pt', name: 'Physical Therapist', c: '#3a64b8', e: '#284b91', room: 'recPT', done: /^$a/, text: 'Physical therapists help people move and get strong again after they are hurt.' },   // its job is not built yet, so it can't be checked off (Mac, Dec 31, 2026)
+    { id: 'pt', name: 'Physical Therapist', c: '#3a64b8', e: '#284b91', room: 'recPT', done: /^Helped patients move at the Rec Center/i, text: 'Physical therapists help people move and get strong again after they are hurt.' },   // earned with its job (Mac, Dec 31, 2026)
     { id: 'vet', name: 'Veterinarian', c: '#5fae7a', e: '#468a5e', room: 'vet', done: /Vet Clinic/i, text: 'A vet is a doctor for animals. Vets help pets stay healthy and happy.' },
     { id: 'baker', name: 'Baker', c: '#d38161', e: '#ad5f42', room: 'cafeKitchen', done: /^Baked .*at the Community Cafe/i, text: 'Bakers make bread, muffins, and treats. Our cafe gives food to families who need it.' },   // the baker works at the cafe, the chef at the restaurant (Mac, Dec 17, 2026)
     { id: 'chef', name: 'Chef', c: '#d6343a', e: '#a6262b', room: 'restaurantKitchen', done: /at the Restaurant/i, text: 'Chefs cook meals for people to enjoy at the restaurant.' },
@@ -1136,7 +1136,7 @@
   // Only the outfit: never its shoes (Mac, Dec 28, 2026), a hat, mask or gloves (a game rule). The shoes stay in this list so the store knows a career wears them. Every new career gets a line here.
   const UNIFORMS = {
     hospital: ['Doctor Lab Coat', 'set_labcoat', ['outfit_labcoat', 'shoe_blue_skyblue']], hospitalOR: ['Surgeon Scrubs', 'set_surgeon', ['outfit_surgeon', 'shoe_blue_green']],
-    hospitalNurse: ['Nurse Scrubs', 'set_nurse', ['outfit_nurse', 'shoe_blue_green']], hospitalRad: ['Radiologist Uniform', 'set_radiologist', ['outfit_radiologist', 'shoe_blue_gray']],
+    hospitalNurse: ['Nurse Scrubs', 'set_nurse', ['outfit_nurse', 'shoe_blue_nurse']], hospitalRad: ['Radiologist Uniform', 'set_radiologist', ['outfit_radiologist', 'shoe_blue_navy']],
     recPT: ['Physical Therapist Outfit', 'set_pt', ['outfit_pt', 'shoe_blue']],   // (Mac, Dec 31, 2026)
     vet: ['Veterinarian Uniform', 'set_vet', ['outfit_vet', 'shoe_blue_teal']], cafeKitchen: ['Baker Outfit', 'set_baker', ['outfit_baker', 'shoe_dress_tanbrown']], restaurantKitchen: ['Chef Outfit', 'set_chef', ['outfit_chef', 'shoe_oxford_black']],
     waste: ['Sanitation Worker Uniform', 'set_sanitation', ['outfit_sanitation', 'shoe_rain_orangenavy']], cafeBarista: ['Barista Outfit', 'set_barista', ['outfit_barista', 'shoe_oxford_darkbrown']],
@@ -1177,7 +1177,7 @@
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
     $('tbJobsGrid').innerHTML = CAREERS.map(j => `<div class="tj-card" role="group" style="--c:${j.c};--e:${j.e}" aria-label="${j.both || j.name}${helped(j) ? ', helped' : ''}">
-      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1239" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
+      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1240" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
   }
   function openJobs(open) {
     const el = $('tbJobs'); if (open) renderJobs();
@@ -1196,7 +1196,7 @@
   const ACTS = {
     soccer: { name: 'Soccer', fit: 1 }, basketball: { name: 'Basketball', fit: 1 }, pingpong: { name: 'Ping pong', fit: 1 }, tennis: { name: 'Tennis', fit: 1 }, pickleball: { name: 'Pickleball', fit: 1 }, airhockey: { name: 'Air hockey', fit: 1 },
     gokart: { name: 'Go-karts', fit: 1, pic: 'vehicle-kart' }, pack: { name: 'Packing food', fit: 1, w: /^Packed food/ },
-    cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'logo-restaurant', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ }, scan: { name: 'Hospital scan', w: /^Read scans at the Hospital/ },
+    cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'logo-restaurant', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ }, scan: { name: 'Hospital scan', w: /^Read scans at the Hospital/ }, pt: { name: 'Physical therapy', pic: 'first-pt', w: /^Helped patients move at the Rec Center/ },
     vet: { name: 'Vet Clinic', pic: 'logo-vet-clinic', w: /^Helped .+ at the Vet Clinic/ }, recycle: { name: 'Recycling', w: /^Recycled at/ }, trash: { name: 'Sorting trash', w: /^Sorted trash/ }, compost: { name: 'Compost', w: /^Made compost/ }, engineer: { name: 'Engineering', w: /Engineering Lab at the School/ }, robots: { name: 'Robotics', w: /Robot Course at the School/ }, science: { name: 'Science lab', w: /Science Lab at the School/ }, piano: { name: 'Playing piano', pic: 'trophy-thing-piano', w: /piano at the School/ }, guitar: { name: 'Playing guitar', pic: 'trophy-thing-guitar', w: /guitar at the School/ }, drums: { name: 'Playing drums', w: /drums at the School/ }, art: { name: 'Painting', w: /Art Room at the School/ },
     lostfound: { name: 'Lost and Found', pic: 'junk-umbrella', w: /Lost and Found at the Police Station/ }, findway: { name: 'Find the Way', pic: 'logo-police', w: /find the way home at the Police Station/ },
     teacher: { name: 'Teaching', pic: 'first-teacher', w: /Homeroom at the School/ }, crane: { name: 'Crane game', pic: 'logo-play-center', w: /crane game/ }, arcade: { name: 'Arcade games', w: /^Played an arcade game/ }, four: { name: '4 in a Row', pic: 'game-four-in-a-row' }, checkers: { name: 'Checkers', pic: 'game-checkers' }, blocks: { name: 'Block Tower', pic: 'game-block-tower' }, candy: { name: 'Candy Puzzle', pic: 'puzzle-candy' }, park: { name: 'Park Puzzle', pic: 'puzzle-park' },

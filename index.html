@@ -125,20 +125,20 @@
   .otool.back { transition: transform .35s cubic-bezier(.3,1.3,.5,1); }
   #room.hthanks .otags { opacity: 0; }
   /* radiology's pop-up: scan, find the body parts, then find what is hurt */
-  #rad { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(74, 59, 92, .35); padding: 16px; }
-  #rad[hidden] { display: none; }
+  :is(#rad, #ptp) { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(74, 59, 92, .35); padding: 16px; }
+  :is(#rad, #ptp)[hidden] { display: none; }
   #orPop { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(74, 59, 92, .35); padding: 16px; }
   #orPop[hidden] { display: none; }
   #orPop .xr-card { width: min(980px, 100%); }
   #orpStage { width: 100%; max-height: calc(100vh - 220px); display: block; border-radius: 18px; touch-action: none; background: #fffaf5; }
   #orPop .xr-say { text-align: center; }
-  #orpSteps, #radSteps { flex: 1; display: flex; gap: 8px; align-items: center; margin: 0 16px; }
-  #orpSteps .task, #radSteps .task { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px 0 6px; border-radius: 16px; background: #f3edf8; font-size: 16px; font-weight: bold; color: #6b5a80; }   /* the pop-up's steps look like the Vet Clinic's bath steps (Mac, Dec 6, 2026) */
-  #orpSteps .task svg, #radSteps .task svg { width: 30px; height: 30px; flex: 0 0 auto; background: #fff; border-radius: 50%; padding: 3px; box-sizing: border-box; }
-  #orpSteps .task.cur, #radSteps .task.cur { height: 58px; padding: 0 20px 0 7px; background: var(--shinepill), #ffc94d; color: #4a3b5c; font-size: 20px; box-shadow: 0 4px 0 #d9a531; }
-  #orpSteps .task.cur svg, #radSteps .task.cur svg { width: 40px; height: 40px; }
-  #orpSteps .task.done, #radSteps .task.done { background: #fff; color: #9b90a8; box-shadow: 0 0 0 3px #f3edf8 inset; }
-  #orpSteps .task.done svg, #radSteps .task.done svg { background: none; padding: 0; }
+  #orpSteps, :is(#radSteps, #ptSteps) { flex: 1; display: flex; gap: 8px; align-items: center; margin: 0 16px; }
+  #orpSteps .task, :is(#radSteps, #ptSteps) .task { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px 0 6px; border-radius: 16px; background: #f3edf8; font-size: 16px; font-weight: bold; color: #6b5a80; }   /* the pop-up's steps look like the Vet Clinic's bath steps (Mac, Dec 6, 2026) */
+  #orpSteps .task svg, :is(#radSteps, #ptSteps) .task svg { width: 30px; height: 30px; flex: 0 0 auto; background: #fff; border-radius: 50%; padding: 3px; box-sizing: border-box; }
+  #orpSteps .task.cur, :is(#radSteps, #ptSteps) .task.cur { height: 58px; padding: 0 20px 0 7px; background: var(--shinepill), #ffc94d; color: #4a3b5c; font-size: 20px; box-shadow: 0 4px 0 #d9a531; }
+  #orpSteps .task.cur svg, :is(#radSteps, #ptSteps) .task.cur svg { width: 40px; height: 40px; }
+  #orpSteps .task.done, :is(#radSteps, #ptSteps) .task.done { background: #fff; color: #9b90a8; box-shadow: 0 0 0 3px #f3edf8 inset; }
+  #orpSteps .task.done svg, :is(#radSteps, #ptSteps) .task.done svg { background: none; padding: 0; }
   .op-beat { stroke-dasharray: 180; animation: opBeat 1.2s linear infinite; }
   @keyframes opBeat { from { stroke-dashoffset: 360; } to { stroke-dashoffset: 0; } }
   .or-beat { animation: opHeart 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
@@ -158,24 +158,28 @@
   .osplash { animation: osplash .45s ease-out forwards; transform-box: fill-box; transform-origin: center; pointer-events: none; }
   @keyframes osplash { to { opacity: 0; transform: translate(var(--dx, 0px), -18px) scale(.5); } }
   @media (prefers-reduced-motion: reduce) { .op-beat, .op-heart, .op-z, .or-beat, .ofoam, .oblob, .obub, .owater, .osplash { animation: none; } }
-  #rad .xr-card { width: min(980px, 100%); }
-  #radStage { width: 100%; max-height: calc(100vh - 220px); display: block; border-radius: 18px; touch-action: none; background: #fffaf5; }
+  :is(#rad, #ptp) .xr-card { width: min(980px, 100%); }
+  :is(#radStage, #ptStage) { width: 100%; max-height: calc(100vh - 220px); display: block; border-radius: 18px; touch-action: none; background: #fffaf5; }
   .rad-x { width: 52px; height: 52px; flex: 0 0 auto; border: none; border-radius: var(--br); background: var(--shine), #5f5a6b; box-shadow: var(--b3d), 0 4px 0 #46424f; color: #fff; font: bold 28px/1 Verdana, Geneva, sans-serif; cursor: pointer; }
   .rad-x:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
   .rad-bottom { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
   .rad-bottom .xr-say { flex: 1; margin: 0; }
   .rad-next { flex: 0 0 auto; height: 54px; padding: 0 30px; border: none; border-radius: var(--br); background: var(--shine), #2f8f86; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; box-shadow: var(--b3d), 0 4px 0 #22706a; cursor: pointer; }
   .rad-next[hidden] { display: none; }
-  #rad .xr-top { justify-content: flex-start; gap: 14px; } #rad .xr-card { position: relative; }
-  @media (max-width: 700px), (max-height: 500px) { #rad .rad-bottom { gap: 8px; } #rad .rad-next { height: 44px; padding: 0 12px; font-size: 14px; } }
-  @media (max-height: 500px) { #rad .rad-bottom { padding-right: 74px; } }   /* phones: Next stays clear of the doll button */
+  :is(#rad, #ptp) .xr-top { justify-content: flex-start; gap: 14px; } :is(#rad, #ptp) .xr-card { position: relative; }
+  @media (max-width: 700px), (max-height: 500px) { :is(#rad, #ptp) .rad-bottom { gap: 8px; } :is(#rad, #ptp) .rad-next { height: 44px; padding: 0 12px; font-size: 14px; } }
+  @media (max-height: 500px) { :is(#rad, #ptp) .rad-bottom { padding-right: 74px; } }   /* phones: Next stays clear of the doll button */
   .rad-next:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #22706a; }
   .rad-lab { opacity: 0; animation: radIn .4s ease-out forwards; }
   @keyframes radIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  #ptp #ptTitle { color: #3a64b8; } #ptp .rad-next { background: var(--shine), #3a64b8; box-shadow: var(--b3d), 0 4px 0 #284b91; } #ptp .rad-next:active { box-shadow: var(--b3d), 0 1px 0 #284b91; }
+  #hDone.pt .ad-career { background: #e4ebf8; color: #284b91; } #hDone.pt #hAgain { background: var(--shine), #3a64b8; box-shadow: var(--b3d), 0 4px 0 #284b91; } #hDone.pt #hAgain:active { box-shadow: var(--b3d), 0 1px 0 #284b91; }
+  #ptDoll { cursor: grab; } .pt-goal { animation: opHeart 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } .pt-pop { animation: ofoamIn .3s ease-out; transform-box: fill-box; transform-origin: center; }
+  @media (prefers-reduced-motion: reduce) { .pt-goal, .pt-pop { animation: none; } }
   @media (prefers-reduced-motion: reduce) { .rad-lab { animation: none; opacity: 1; } }
   /* phones: the pop-up's steps fit on one line; only the step you are on shows its name */
-  @media (max-width: 700px), (max-height: 500px) { #orpSteps, #radSteps { margin: 0; gap: 6px; } #orpSteps .task:not(.cur) span, #radSteps .task:not(.cur) span { display: none; } #orpSteps .task:not(.cur), #radSteps .task:not(.cur) { padding: 0 8px; }
-    #orpSteps .task, #radSteps .task { height: 36px; } #orpSteps .task.cur, #radSteps .task.cur { height: 42px; font-size: 16px; padding: 0 14px 0 6px; } #orpSteps .task svg, #radSteps .task svg { width: 26px; height: 26px; } #orpSteps .task.cur svg, #radSteps .task.cur svg { width: 32px; height: 32px; } }
+  @media (max-width: 700px), (max-height: 500px) { #orpSteps, :is(#radSteps, #ptSteps) { margin: 0; gap: 6px; } #orpSteps .task:not(.cur) span, :is(#radSteps, #ptSteps) .task:not(.cur) span { display: none; } #orpSteps .task:not(.cur), :is(#radSteps, #ptSteps) .task:not(.cur) { padding: 0 8px; }
+    #orpSteps .task, :is(#radSteps, #ptSteps) .task { height: 36px; } #orpSteps .task.cur, :is(#radSteps, #ptSteps) .task.cur { height: 42px; font-size: 16px; padding: 0 14px 0 6px; } #orpSteps .task svg, :is(#radSteps, #ptSteps) .task svg { width: 26px; height: 26px; } #orpSteps .task.cur svg, :is(#radSteps, #ptSteps) .task.cur svg { width: 32px; height: 32px; } }
   /* the Hospital's task bar steps, the same as the Vet Clinic's */
   #rbTasks { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; }
   #rbTasks[hidden] { display: none; }
@@ -212,16 +216,16 @@
   .xr-top h3 { margin: 0; font-size: 26px; color: #2f8f86; }
   #xrStage { width: 100%; max-height: calc(100vh - 190px); display: block; border-radius: 18px; touch-action: none; }
   /* job pop-ups fit between the task bar and the toolbar, so the building button never covers them (Mac, Dec 16, 2026) */
-  #rad, #orPop, #xray { padding: var(--tbTop, 14px) 16px calc(var(--tbH, 0px) + 10px); box-sizing: border-box; }
-  #radStage, #orpStage { max-height: calc(100vh - var(--tbTop, 14px) - var(--tbH, 0px) - 195px); }
+  #rad, #ptp, #orPop, #xray { padding: var(--tbTop, 14px) 16px calc(var(--tbH, 0px) + 10px); box-sizing: border-box; }
+  #radStage, #ptStage, #orpStage { max-height: calc(100vh - var(--tbTop, 14px) - var(--tbH, 0px) - 195px); }
   #xrStage { max-height: calc(100vh - var(--tbTop, 14px) - var(--tbH, 0px) - 165px); }
   @media (max-height: 500px) {
-    #rad, #orPop, #xray { padding-bottom: calc(var(--tbH, 0px) + 4px); }
-    #xray .xr-top, #orpTitle, #radTitle { display: none; } #rad .xr-top { position: absolute; left: 8px; top: 8px; margin: 0; z-index: 2; } #orPop .xr-top { margin-bottom: 4px; }
+    #rad, #ptp, #orPop, #xray { padding-bottom: calc(var(--tbH, 0px) + 4px); }
+    #xray .xr-top, #orpTitle, #radTitle, #ptTitle { display: none; } #rad .xr-top, #ptp .xr-top { position: absolute; left: 8px; top: 8px; margin: 0; z-index: 2; } #orPop .xr-top { margin-bottom: 4px; }
     .xr-card { padding: 6px 12px; border-radius: 18px; } .xr-say { margin-top: 4px !important; padding: 4px 8px; font-size: 14px; } .rad-bottom { margin-top: 4px; }
     #orpSteps .task, #orpSteps .task.cur { height: 36px; font-size: 14px; } #orpSteps .task svg, #orpSteps .task.cur svg { width: 26px; height: 26px; }
     #orpStage { max-height: calc(100vh - var(--tbTop, 14px) - var(--tbH, 0px) - 102px); }
-    #radStage { max-height: calc(100vh - var(--tbTop, 14px) - var(--tbH, 0px) - 84px); }
+    #radStage, #ptStage { max-height: calc(100vh - var(--tbTop, 14px) - var(--tbH, 0px) - 84px); }
     #xrStage { max-height: calc(100vh - var(--tbTop, 14px) - var(--tbH, 0px) - 54px); }
   }
   .xr-say.nudge { animation: xrNudge .5s ease; }
@@ -2053,7 +2057,7 @@
     // the nurse has no job: tap the nurse in the Hospital's hallway. The radiologist's job is the scans (Mac, Dec 31, 2026)
     { id: 'nurse', name: 'Nurse', meet: 1, c: '#2f8f86', e: '#22706a', room: 'hospitalNurse', done: /^$a/, text: 'Nurses care for people who are sick or hurt. They check on patients and help them feel better.' },
     { id: 'radiologist', name: 'Radiologist', c: '#2f8f86', e: '#22706a', room: 'hospitalRad', done: /^Read scans at the Hospital/i, text: 'Radiologists are doctors who look at pictures of the inside of the body to find what is hurt.' },
-    { id: 'pt', name: 'Physical Therapist', c: '#3a64b8', e: '#284b91', room: 'recPT', done: /^$a/, text: 'Physical therapists help people move and get strong again after they are hurt.' },   // its job is not built yet, so it can't be checked off (Mac, Dec 31, 2026)
+    { id: 'pt', name: 'Physical Therapist', c: '#3a64b8', e: '#284b91', room: 'recPT', done: /^Helped patients move at the Rec Center/i, text: 'Physical therapists help people move and get strong again after they are hurt.' },   // earned with its job (Mac, Dec 31, 2026)
     { id: 'vet', name: 'Veterinarian', c: '#5fae7a', e: '#468a5e', room: 'vet', done: /Vet Clinic/i, text: 'A vet is a doctor for animals. Vets help pets stay healthy and happy.' },
     { id: 'baker', name: 'Baker', c: '#d38161', e: '#ad5f42', room: 'cafeKitchen', done: /^Baked .*at the Community Cafe/i, text: 'Bakers make bread, muffins, and treats. Our cafe gives food to families who need it.' },   // the baker works at the cafe, the chef at the restaurant (Mac, Dec 17, 2026)
     { id: 'chef', name: 'Chef', c: '#d6343a', e: '#a6262b', room: 'restaurantKitchen', done: /at the Restaurant/i, text: 'Chefs cook meals for people to enjoy at the restaurant.' },
@@ -2079,7 +2083,7 @@
   // Only the outfit: never its shoes (Mac, Dec 28, 2026), a hat, mask or gloves (a game rule). The shoes stay in this list so the store knows a career wears them. Every new career gets a line here.
   const UNIFORMS = {
     hospital: ['Doctor Lab Coat', 'set_labcoat', ['outfit_labcoat', 'shoe_blue_skyblue']], hospitalOR: ['Surgeon Scrubs', 'set_surgeon', ['outfit_surgeon', 'shoe_blue_green']],
-    hospitalNurse: ['Nurse Scrubs', 'set_nurse', ['outfit_nurse', 'shoe_blue_green']], hospitalRad: ['Radiologist Uniform', 'set_radiologist', ['outfit_radiologist', 'shoe_blue_gray']],
+    hospitalNurse: ['Nurse Scrubs', 'set_nurse', ['outfit_nurse', 'shoe_blue_nurse']], hospitalRad: ['Radiologist Uniform', 'set_radiologist', ['outfit_radiologist', 'shoe_blue_navy']],
     recPT: ['Physical Therapist Outfit', 'set_pt', ['outfit_pt', 'shoe_blue']],   // (Mac, Dec 31, 2026)
     vet: ['Veterinarian Uniform', 'set_vet', ['outfit_vet', 'shoe_blue_teal']], cafeKitchen: ['Baker Outfit', 'set_baker', ['outfit_baker', 'shoe_dress_tanbrown']], restaurantKitchen: ['Chef Outfit', 'set_chef', ['outfit_chef', 'shoe_oxford_black']],
     waste: ['Sanitation Worker Uniform', 'set_sanitation', ['outfit_sanitation', 'shoe_rain_orangenavy']], cafeBarista: ['Barista Outfit', 'set_barista', ['outfit_barista', 'shoe_oxford_darkbrown']],
@@ -2120,7 +2124,7 @@
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
     $('tbJobsGrid').innerHTML = CAREERS.map(j => `<div class="tj-card" role="group" style="--c:${j.c};--e:${j.e}" aria-label="${j.both || j.name}${helped(j) ? ', helped' : ''}">
-      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1239" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
+      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1240" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
   }
   function openJobs(open) {
     const el = $('tbJobs'); if (open) renderJobs();
@@ -2139,7 +2143,7 @@
   const ACTS = {
     soccer: { name: 'Soccer', fit: 1 }, basketball: { name: 'Basketball', fit: 1 }, pingpong: { name: 'Ping pong', fit: 1 }, tennis: { name: 'Tennis', fit: 1 }, pickleball: { name: 'Pickleball', fit: 1 }, airhockey: { name: 'Air hockey', fit: 1 },
     gokart: { name: 'Go-karts', fit: 1, pic: 'vehicle-kart' }, pack: { name: 'Packing food', fit: 1, w: /^Packed food/ },
-    cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'logo-restaurant', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ }, scan: { name: 'Hospital scan', w: /^Read scans at the Hospital/ },
+    cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'logo-restaurant', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ }, scan: { name: 'Hospital scan', w: /^Read scans at the Hospital/ }, pt: { name: 'Physical therapy', pic: 'first-pt', w: /^Helped patients move at the Rec Center/ },
     vet: { name: 'Vet Clinic', pic: 'logo-vet-clinic', w: /^Helped .+ at the Vet Clinic/ }, recycle: { name: 'Recycling', w: /^Recycled at/ }, trash: { name: 'Sorting trash', w: /^Sorted trash/ }, compost: { name: 'Compost', w: /^Made compost/ }, engineer: { name: 'Engineering', w: /Engineering Lab at the School/ }, robots: { name: 'Robotics', w: /Robot Course at the School/ }, science: { name: 'Science lab', w: /Science Lab at the School/ }, piano: { name: 'Playing piano', pic: 'trophy-thing-piano', w: /piano at the School/ }, guitar: { name: 'Playing guitar', pic: 'trophy-thing-guitar', w: /guitar at the School/ }, drums: { name: 'Playing drums', w: /drums at the School/ }, art: { name: 'Painting', w: /Art Room at the School/ },
     lostfound: { name: 'Lost and Found', pic: 'junk-umbrella', w: /Lost and Found at the Police Station/ }, findway: { name: 'Find the Way', pic: 'logo-police', w: /find the way home at the Police Station/ },
     teacher: { name: 'Teaching', pic: 'first-teacher', w: /Homeroom at the School/ }, crane: { name: 'Crane game', pic: 'logo-play-center', w: /crane game/ }, arcade: { name: 'Arcade games', w: /^Played an arcade game/ }, four: { name: '4 in a Row', pic: 'game-four-in-a-row' }, checkers: { name: 'Checkers', pic: 'game-checkers' }, blocks: { name: 'Block Tower', pic: 'game-block-tower' }, candy: { name: 'Candy Puzzle', pic: 'puzzle-candy' }, park: { name: 'Park Puzzle', pic: 'puzzle-park' },
@@ -3225,6 +3229,8 @@ document.addEventListener('click', function (e) {
       <svg id="xrStage" viewBox="-220 0 1020 430" xmlns="http://www.w3.org/2000/svg"></svg><p class="xr-say"></p></div></div>
     <div id="rad" hidden role="dialog" aria-label="Radiology"><div class="xr-card"><div class="xr-top"><h3 id="radTitle">MRI</h3><div id="radSteps"></div></div>
       <svg id="radStage" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg><div class="rad-bottom"><p class="xr-say" id="radSay"></p><button class="rad-next" id="radNext">Next</button></div></div></div>
+    <div id="ptp" hidden role="dialog" aria-label="Physical therapy"><div class="xr-card"><div class="xr-top"><h3 id="ptTitle">Arm</h3><div id="ptSteps"></div></div>
+      <svg id="ptStage" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg><div class="rad-bottom"><p class="xr-say" id="ptSay"></p><button class="rad-next" id="ptNext">Next</button></div></div></div>
     <div id="orPop" hidden role="dialog" aria-label="Operating room"><div class="xr-card"><div class="xr-top"><h3 id="orpTitle">Get ready</h3><div id="orpSteps"></div></div>
       <svg id="orpStage" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg><div class="rad-bottom"><p class="xr-say" id="orpSay"></p></div></div></div>
   </div>
@@ -3652,10 +3658,11 @@ const ROOMS = {
       { id: 'pt', name: 'Physical therapy', x: 190, y: 278, w: 640, h: 530, shape: REC_GLOW.pt, room: 'recPT', card: true },   // the physical therapist's card meets you (Mac, Dec 31, 2026)
     ],
   },
-  recPT: {   // Mac's physical therapy room, through the gym's glass wall (Dec 31, 2026); its job comes later
+  recPT: {   // Mac's physical therapy room, through the gym's glass wall (Dec 31, 2026). Its job: Physical therapy, further down
     home: 'rec',
     name: 'Rec Center', view: [2000, 1116], img: REC_PT,
     bar: { logo: REC_LOGO, bg: 'linear-gradient(160deg, #f6f8fd 0%, #e4ebf8 55%, #d2ddf2 100%)' },
+    pt: true,
     spots: [
       { id: 'gymDoor', name: 'Gym', x: 1354, y: 307, w: 122, h: 558, shape: REC_PT_DOOR, room: 'recGym' },   // the glass door back out to the gym
     ],
@@ -3914,6 +3921,7 @@ function drawRoom(id) {
   roomSvg.setAttribute('aria-label', `Inside the ${r.name}`);
   let s = `<image href="${r.img}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>`;
   if (r.crates) s += crateSvg(r);
+  if (r.pt) s += ptRoomSvg();
   r.spots.forEach(sp => {
     const { x, y, w, h } = sp, st = (cx, cy, R) => `<polygon class="sparkle" style="animation-delay:${((cx + cy) % 5) * .25}s" points="${starPts(cx, cy, R, R * .42)}" fill="#fff6b0" stroke="#f2c14e" stroke-width="5" stroke-linejoin="round"/>`;
     if (sp.sign && sp.glow === false) {   // a shop that isn't open yet: no glow, it just shakes when tapped
@@ -4007,10 +4015,10 @@ const CAREERS = {
   hospital: { title: 'Doctor', kicker: 'MEET A', color: '#2f8f86', shadow: '#22706a', go: "Let's help!", img: HOSP_DOCTOR,
          text: 'Doctors help people who are sick or hurt get better. Come help at the hospital!' },
   // the nurse in the hallway, the radiologist in radiology, and the physical therapist upstairs at the Rec Center (Mac, Dec 31, 2026)
-  hospitalNurse: { title: 'Nurse', kicker: 'MEET A', color: '#2f8f86', shadow: '#22706a', go: 'OK!', img: 'items/career-nurse.webp?v=1', text: 'Nurses care for people who are sick or hurt. They check on patients and help them feel better.' },
-  hospitalRad: { title: 'Radiologist', kicker: 'MEET A', color: '#2f8f86', shadow: '#22706a', go: "Let's help!", img: 'items/career-radiologist.webp?v=1',
+  hospitalNurse: { title: 'Nurse', kicker: 'MEET A', color: '#2f8f86', shadow: '#22706a', go: 'OK!', img: 'items/career-nurse.webp?v=2', text: 'Nurses care for people who are sick or hurt. They check on patients and help them feel better.' },
+  hospitalRad: { title: 'Radiologist', kicker: 'MEET A', color: '#2f8f86', shadow: '#22706a', go: "Let's help!", img: 'items/career-radiologist.webp?v=2',
          text: 'Radiologists are doctors who look at pictures of the inside of the body to find what is hurt. Help read the scans!' },
-  recPT: { title: 'Physical Therapist', kicker: 'MEET A', color: '#3a64b8', shadow: '#284b91', go: 'OK!', img: 'items/career-pt.webp?v=1', text: 'Physical therapists help people move and get strong again after they are hurt.' },
+  recPT: { title: 'Physical Therapist', kicker: 'MEET A', color: '#3a64b8', shadow: '#284b91', go: "Let's help!", img: 'items/career-pt.webp?v=1', text: 'Physical therapists help people move and get strong again after they are hurt.' },
   // the surgeon (Mac's Gemini surgeon in scrubs, cap and mask) meets you in the operating room (Mac, Dec 4, 2026)
   hospitalOR: { title: 'Surgeon', kicker: 'MEET A', color: '#2f8f86', shadow: '#22706a', go: "Let's help!", img: HOSP_SURGEON,
          text: 'Surgeons fix hurt parts of the body in the operating room. Help the surgeon fix a tiny hole in this heart!' },
@@ -4166,11 +4174,12 @@ function hospSetGuide() {   // the words sit at the bottom center (every room); 
   const g = hospTags()[s.tool];   // the arrow's tip sits just above the tool's name tag
   r.guide = { spots: [], text: s.say, x: g.x + g.w / 2, y: g.y - 104 };
 }
-const HOSP_JOBS = ['hospitalExam', 'hospitalOR', 'hospitalRad'];
+const HOSP_JOBS = ['hospitalExam', 'hospitalOR', 'hospitalRad', 'recPT'];   // and the physical therapist's
 // a Hospital job is under way until its thanks card is up: no tutorial (My health, a first trophy) may start then (Mac, Dec 29, 2026)
 window.tbBusy = () => HOSP_JOBS.includes(roomId) && !document.getElementById('hDone').classList.contains('open');
 function hospTasks(pop) {
   const el = document.getElementById('rbTasks'); el.hidden = !HOSP_JOBS.includes(roomId); if (el.hidden) return;
+  if (roomId === 'recPT') { el.innerHTML = ptTasksHtml(pop); return; }
   if (roomId === 'hospitalRad') { el.innerHTML = radTasksHtml(pop); return; }
   if (roomId === 'hospitalOR') { el.innerHTML = orTasksHtml(pop); return; }
   el.innerHTML = HOSP_STEPS.map((s, i) => { const done = i < hosp.step, cur = i === hosp.step;
@@ -4397,13 +4406,14 @@ const H_BILL = '<svg viewBox="0 0 64 36"><rect x="1" y="3" width="62" height="32
   '<circle cx="12" cy="17" r="3" fill="#5fae7a"/><circle cx="52" cy="17" r="3" fill="#5fae7a"/>' +
   '<text x="32" y="23.5" text-anchor="middle" font-family="Verdana, Geneva, sans-serif" font-size="17" font-weight="bold" fill="#3e6e4b">$</text></svg>';
 function hospPay(amount, note = 'Gave a patient a checkup at the Hospital') {
-  document.getElementById('hAgain').textContent = { hospitalOR: 'Help another patient', hospitalRad: 'Scan another patient' }[roomId] || 'See another patient';
+  document.getElementById('hAgain').textContent = { hospitalOR: 'Help another patient', hospitalRad: 'Scan another patient', recPT: 'Help another patient' }[roomId] || 'See another patient';
   const ad = document.getElementById('hDone'), m = document.getElementById('hMoney');
   const surg = roomId === 'hospitalOR';   // the surgeon thanks and pays you in the operating room (Mac, Dec 4, 2026)
   const radi = roomId === 'hospitalRad';   // and the radiologist in radiology (Mac, Dec 31, 2026)
-  document.getElementById('hDoneDoll').src = surg ? HOSP_SURGEON : radi ? 'items/career-radiologist.webp?v=1' : HOSP_DOCTOR;
-  document.getElementById('hDoneDoll').alt = surg ? 'The surgeon' : radi ? 'The radiologist' : 'The doctor';
-  document.getElementById('hDoneCareer').textContent = surg ? 'Surgeon' : radi ? 'Radiologist' : 'Doctor';
+  const phys = roomId === 'recPT'; ad.classList.toggle('pt', phys);   // and the physical therapist at the Rec Center
+  document.getElementById('hDoneDoll').src = phys ? 'items/career-pt.webp?v=1' : surg ? HOSP_SURGEON : radi ? 'items/career-radiologist.webp?v=2' : HOSP_DOCTOR;
+  document.getElementById('hDoneDoll').alt = phys ? 'The physical therapist' : surg ? 'The surgeon' : radi ? 'The radiologist' : 'The doctor';
+  document.getElementById('hDoneCareer').textContent = phys ? 'Physical Therapist' : surg ? 'Surgeon' : radi ? 'Radiologist' : 'Doctor';
   m.innerHTML = `${H_BILL}<span>+$${amount}</span>`;
   ad.classList.remove('paid'); ad.classList.add('open'); ad.setAttribute('aria-hidden', 'false'); roomSvg.classList.add('hthanks'); hospShowInfo(null);
   beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]]);
@@ -4424,6 +4434,7 @@ function hospCloseDone() { roomSvg.classList.remove('hthanks'); const ad = docum
 document.getElementById('hAgain').addEventListener('click', () => {   // a new checkup from the start
   hospCloseDone();
   if (roomId === 'hospitalOR') { orReset(); drawRoom('hospitalOR'); hospTasks(true); return; }
+  if (roomId === 'recPT') { ptReset(); drawRoom('recPT'); hospTasks(true); return; }
   if (roomId === 'hospitalRad') { radReset(); drawRoom('hospitalRad'); hospTasks(true); return; }
   hospReset(); drawRoom('hospitalExam'); hospTasks(true);
 });
@@ -5016,12 +5027,196 @@ document.getElementById('radNext').addEventListener('click', () => {
 });
 
 
+// ---------- Physical therapy (Mac, Dec 31, 2026) ----------
+// Two patients, one after the other: a sore arm, then a weak leg. Each opens a pop-up with three steps: Warm up (the towel), Lift
+// (drag the hand or foot up to the star, a little higher each time), and then the band for the arm or balance for the leg.
+// The patients are Dress Up dolls in layers (tools/pt_job.py), 660 x 1580; the shoulder, hip, hand and foot are in those units.
+const PT_J = { arm: { at: [475, 737], end: [561, 1143] }, leg: { at: [411, 1074], end: [454, 1525] } }, PT_STAND = [207, 1550];
+const PT_STEPS = [
+  { id: 'arm', name: 'Arm', open: 'This patient has a sore arm. Tap the patient.', view: '400 640 300 560', subs: [
+    { id: 'warm', name: 'Warm up', say: 'Put the warm towel on the sore arm.', ok: 'The warm towel helps the arm relax.' },
+    { id: 'lift', name: 'Lift', to: [45, 80, 115], say: 'Lift the hand up to the star.', down: 'Now bring it back down.' },
+    { id: 'band', name: 'Band', to: [35, 65, 95], tool: 'Put the band in the hand.', say: 'Pull the band up to the star.', down: 'Now bring it back down.' }],
+    done: 'The arm can reach higher now!' },
+  { id: 'leg', name: 'Leg', open: 'This patient has a weak leg. Tap the patient.', view: '130 1040 460 540', subs: [
+    { id: 'warm', name: 'Warm up', say: 'Put the warm towel on the leg.', ok: 'The warm towel helps the leg relax.' },
+    { id: 'lift', name: 'Lift', to: [12, 20, 28], say: 'Lift the foot up to the star.', down: 'Now bring it back down.' },
+    { id: 'balance', name: 'Balance', to: [11, -11, 13], say: 'Help the patient stand up straight.' }],
+    done: 'The leg is getting stronger!' },
+];
+const PT_PIC = n => `items/pt/${n}.webp?v=1`, PT_K = .32, PT_X = 455, PT_Y = 6, PT_TOOL = [145, 270], PT_ROOM = [1105, 300, .38];
+let ptS = { step: 0, who: [0, 1] }, pt = null;
+const ptR = () => PT_STEPS[ptS.step], ptSub = () => ptR().subs[pt.sub], ptAt = ([x, y]) => [PT_X + x * PT_K, PT_Y + y * PT_K];
+const ptImg = (n, x = 0, y = 0, w = 660, h = 1580, more = '') => `<image href="${PT_PIC(n)}" x="${x}" y="${y}" width="${w}" height="${h}" ${more}/>`;
+function ptReset() {   // two patients, not the same two in the same places as last time
+  ptClose(); const old = ptS.who.join(); let who;
+  do who = [0, 1, 2].map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]).slice(0, 2); while (who.join() === old);
+  ptS = { step: 0, who }; ptGuide();
+}
+function ptGuide() {
+  const r = ROOMS.recPT, s = ptR(), [x, y, k] = PT_ROOM, door = r.spots.find(p => p.id === 'gymDoor'), i = ptS.who[ptS.step];
+  r.spots = s ? [{ id: 'patient', name: 'Patient', x, y, w: 251, h: 600, shape: PT_PIC(i + '-glow'), act: ptOpen }, door] : [door];
+  r.guide = s ? { spots: ['patient'], text: s.open, x: x + 125, y: y - 132 + (i === 1 ? 0 : 34), free: true } : { spots: [], text: 'All done!', x: 0, y: 0, noArrow: true, free: true };
+}
+function ptRoomSvg() {   // the patient stands in the room; the next one fades in
+  const i = ptS.who[Math.min(ptS.step, 1)], [x, y, k] = PT_ROOM;
+  return `<g class="rad-lab"><ellipse cx="${x + 125}" cy="${y + 590}" rx="112" ry="15" fill="rgba(74,59,92,.16)"/>${ptImg(i + '-all', x, y, 660 * k, 1580 * k)}</g>`;
+}
+function ptIcon(k) {
+  if (k === 'check') return `<svg viewBox="-24 -24 48 48">${HOSP_ICONS.check}</svg>`;
+  const i = ptS.who[Math.min(ptS.step, 1)], doll = v => `<svg viewBox="${v}">${['leg', 'body', 'arm', 'top'].map(n => ptImg(i + '-' + n)).join('')}</svg>`;
+  if (k === 'warm') return `<svg viewBox="0 0 48 48">${ptImg('towel', 3, 10, 42, 28)}</svg>`;
+  if (k === 'band') return `<svg viewBox="0 0 48 48"><g transform="rotate(35 24 24)">${ptImg('band', 14, 2, 20, 44, 'preserveAspectRatio="none"')}</g></svg>`;
+  if (k === 'balance') return doll('-460 0 1580 1580');
+  return doll(k === 'lift' ? ptR().view : k);
+}
+function ptTasksHtml(pop) {
+  return PT_STEPS.map((s, i) => { const done = i < ptS.step, cur = i === ptS.step;
+    return (i ? `<i class="trail${done || cur ? ' done' : ''}"></i>` : '') + `<div class="task${cur ? ' cur' : ''}${done ? ' done' : ''}${cur && pop ? ' pop' : ''}">${ptIcon(done ? 'check' : s.view)}<span>${s.name}</span></div>`; }).join('');
+}
+function ptOpen() {
+  if (pt || !ptR() || roomId !== 'recPT') return;
+  pt = { sub: 0 }; roomSvg.querySelectorAll('.guide-arrow').forEach(a => a.remove());
+  document.getElementById('ptp').hidden = false; document.getElementById('ptTitle').textContent = ptR().name; ptStart();
+}
+function ptClose() { if (pt) { tbReadStop(); cancelAnimationFrame(pt.raf); } pt = null; document.getElementById('ptp').hidden = true; }
+function ptSay(t, nudge) { const el = document.getElementById('ptSay'); if (el.textContent !== t) { tbReadStop(); el.textContent = t; } if (nudge) { el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); } }
+function ptStart() {   // the start of a step
+  const u = ptSub(); Object.assign(pt, { rep: 0, arm: 0, leg: 0, tilt: 0, down: false, held: null, busy: false, on: false, tool: u.id === 'warm' ? 'towel' : u.id === 'band' ? 'band' : null });
+  ptDraw(); ptSay(u.tool || u.say);
+  if (u.id === 'balance') { pt.busy = true; ptGo({ leg: 32, arm: 70 }, 700, ptTip); }
+}
+function ptNextSub() { pt.sub++; ptStart(); }
+function ptDraw() {
+  const st = document.getElementById('ptStage'), i = ptS.who[ptS.step], R = ptR();
+  document.getElementById('ptSteps').innerHTML = R.subs.map((u, n) => { const done = n < pt.sub || pt.found, cur = !done && n === pt.sub;
+    return `<div class="task${cur ? ' cur' : ''}${done ? ' done' : ''}">${ptIcon(done ? 'check' : u.id)}<span>${u.name}</span></div>`; }).join('');
+  document.getElementById('ptNext').hidden = true;
+  const [tx, ty] = PT_TOOL, name = pt.tool === 'towel' ? 'Warm towel' : 'Band';
+  st.innerHTML = `<clipPath id="ptClip"><rect width="1000" height="520" rx="22"/></clipPath><g clip-path="url(#ptClip)"><svg x="0" y="0" width="1000" height="520" viewBox="840 470 760 395" preserveAspectRatio="none"><image href="${REC_PT}" x="0" y="0" width="2000" height="1116" preserveAspectRatio="none"/></svg></g>
+    <ellipse cx="${PT_X + 329 * PT_K}" cy="${PT_Y + 1553 * PT_K}" rx="104" ry="11" fill="rgba(74,59,92,.18)"/>
+    <g id="ptDoll"><g transform="translate(${PT_X} ${PT_Y}) scale(${PT_K})"><g id="ptBand"></g><g id="ptLeg">${ptImg(i + '-leg')}</g>${ptImg(i + '-body')}<g id="ptArm">${ptImg(i + '-arm')}</g>${ptImg(i + '-top')}<g id="ptOn"></g></g></g>
+    <g id="ptMark" pointer-events="none"></g>
+    <g id="ptStars">${(ptSub().to || []).map((_, n) => `<g transform="translate(905 ${150 + n * 105})"><circle r="44" fill="#fffaf5" stroke="#e4d9ee" stroke-width="4"/><polygon id="ptStar${n}" points="${starPts(0, 0, 30, 13)}" fill="#efe8f4" stroke="#d6c9e2" stroke-width="3" stroke-linejoin="round"/></g>`).join('')}</g>
+    ${pt.tool ? `<g id="ptTray"><rect x="${tx - 115}" y="${ty - 160}" width="230" height="320" rx="24" fill="#fffaf5"/><rect id="ptRing" x="${tx - 98}" y="${ty - 90}" width="196" height="236" rx="40" fill="rgba(255,233,112,.18)" stroke="#ffe970" stroke-width="13"/>${ptTag(name, tx, ty - 122)}</g><g id="ptTool" style="cursor:grab"></g>` : ''}`;
+  if (pt.tool) ptToolAt(...ptHome());
+  ptPose();
+}
+const ptTag = (t, x, y) => { const w = tbWide(t, 22, 18); return `<rect x="${x - w / 2}" y="${y - 20}" width="${w}" height="40" rx="20" fill="#3a64b8"/><text x="${x}" y="${y + 8}" text-anchor="middle" font-size="22" font-weight="bold" fill="#fff">${t}</text>`; };
+const ptHome = () => [PT_TOOL[0], PT_TOOL[1] + 28];
+const ptGoal = () => { const J = PT_J[ptR().id]; return pt.tool === 'band' ? ptAt(J.end) : ptAt(ptR().id === 'arm' ? [515, 795] : [448, 1330]); };   // where the towel or the band goes on
+function ptToolAt(x, y) {   // the tool gets smaller little by little on its way to the patient
+  pt.tx = x; pt.ty = y; const g = ptGoal(), h = ptHome(), f = Math.max(0, Math.min(1, Math.hypot(x - g[0], y - g[1]) / Math.hypot(h[0] - g[0], h[1] - g[1])));
+  const el = document.getElementById('ptTool'); if (!el) return;
+  if (pt.tool === 'towel') { const w = 88 + 82 * f; el.innerHTML = ptImg('towel', x - w / 2, y - w * .301, w, w * .602); }
+  else { const h2 = 150 + 64 * f, w = h2 * .16; el.innerHTML = `<rect x="${x - 45}" y="${y - h2 / 2}" width="90" height="${h2}" fill="rgba(0,0,0,0)"/>` + ptImg('band', x - w / 2, y - h2 / 2, w, h2); }
+}
+const ptTurn = (p, c, a) => { const r = -a * Math.PI / 180, x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * Math.cos(r) - y * Math.sin(r), c[1] + x * Math.sin(r) + y * Math.cos(r)]; };
+const ptEnd = a => { const J = PT_J[ptR().id]; return ptAt(ptTurn(J.end, J.at, a)); };   // where the hand or foot is on the screen when it is lifted this much
+function ptPose() {
+  const A = PT_J.arm, L = PT_J.leg, u = ptSub(), S = ptAt(PT_STAND);
+  document.getElementById('ptArm').setAttribute('transform', `rotate(${-pt.arm} ${A.at.join(' ')})`);
+  document.getElementById('ptLeg').setAttribute('transform', `rotate(${-pt.leg} ${L.at.join(' ')})`);
+  document.getElementById('ptDoll').setAttribute('transform', `rotate(${pt.tilt} ${S.join(' ')})`);
+  if (u.id === 'band' && pt.on) {   // held in the hand, the other end under the shoe; longer and thinner as it stretches
+    const h = ptTurn(A.end, A.at, pt.arm), f = [500, 1540], dx = f[0] - h[0], dy = f[1] - h[1], n = Math.hypot(dx, dy), w = Math.max(20, 40 * Math.sqrt(400 / n)), a = -Math.atan2(dx, dy) * 180 / Math.PI;
+    document.getElementById('ptBand').innerHTML = `<g transform="translate(${h[0]} ${h[1]}) rotate(${a})">${ptImg('strand', -w / 2, 20, w, n - 20, 'preserveAspectRatio="none"')}${ptImg('grip', -26, -62, 52, 130, 'preserveAspectRatio="none"')}</g>`;
+  }
+  const m = document.getElementById('ptMark'); let s = '';
+  const star = (x, y) => `<polygon class="pt-goal" points="${starPts(x, y, 30, 13)}" fill="#ffd34d" stroke="#d9a531" stroke-width="4" stroke-linejoin="round"/>`, ring = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(255,233,112,.18)" stroke="#ffe970" stroke-width="9" opacity="${pt.held ? 0 : 1}"/>`;
+  if (u.to && u.id !== 'balance' && (u.id !== 'band' || pt.on) && pt.rep < u.to.length && !pt.found) {   // the star to reach, and dots along the way
+    const from = pt[ptR().id], to = pt.down ? 0 : u.to[pt.rep]; const dots = [];
+    for (let a = 0; a <= u.to[pt.rep]; a += ptR().id === 'arm' ? 9 : 5) if (pt.down ? a < from - 4 : a > from + 4) dots.push(ptEnd(a));
+    s = dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="#d9a531" stroke-width="2"/>`).join('') + (pt.down ? '' : star(...ptEnd(to))) + ring(...ptEnd(from), 32);
+  }
+  if (u.id === 'balance' && !pt.busy && !pt.found) {
+    const c = [329, 880], [x, y] = ptAt(c), r = pt.tilt * Math.PI / 180, dx = x - S[0], dy = y - S[1], now = [S[0] + dx * Math.cos(r) - dy * Math.sin(r), S[1] + dx * Math.sin(r) + dy * Math.cos(r)];
+    s = ring(...now, 40) + star(x, y);
+  }
+  m.innerHTML = s;
+}
+function ptGo(to, ms, then) {   // move smoothly to a pose
+  const me = pt, t0 = performance.now(), from = { arm: pt.arm, leg: pt.leg, tilt: pt.tilt }; if (reduce) ms = 1; cancelAnimationFrame(pt.raf);
+  const f = n => { if (pt !== me) return; const c = Math.max(0, Math.min(1, (n - t0) / ms)), k = c < .5 ? 2 * c * c : 1 - 2 * (1 - c) * (1 - c);
+    Object.keys(to).forEach(j => { pt[j] = from[j] + (to[j] - from[j]) * k; }); ptPose(); if (c < 1) pt.raf = requestAnimationFrame(f); else if (then) then(); };
+  pt.raf = requestAnimationFrame(f);
+}
+function ptTip() { pt.busy = true; ptGo({ tilt: ptSub().to[pt.rep] }, 800, () => { pt.busy = false; ptPose(); }); }   // the patient wobbles to one side
+function ptStarOn() {   // one more done
+  const s = document.getElementById('ptStar' + pt.rep); s.setAttribute('fill', '#ffd34d'); s.setAttribute('stroke', '#d9a531'); s.classList.add('pt-pop'); pt.rep++; beep([[523, 0, .15], [659, .1, .15]], 'good');
+}
+function ptLater(ms, f) { const me = pt; setTimeout(() => { if (pt === me) f(); }, ms); }
+function ptFinish() {   // this step is done: the next one, or the last words and the button
+  pt.busy = true;
+  if (pt.sub < ptR().subs.length - 1) { ptLater(700, ptNextSub); return; }
+  pt.found = true; document.querySelectorAll('#ptSteps .task').forEach(d => { d.className = 'task done'; d.querySelector('svg').outerHTML = ptIcon('check'); });
+  ptPose(); ptSay(ptR().done); const n = document.getElementById('ptNext'); n.hidden = false; n.textContent = ptS.step < PT_STEPS.length - 1 ? 'Next' : 'Done';
+}
+const ptPt = e => { const st = document.getElementById('ptStage'), p = st.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(st.getScreenCTM().inverse()); return [q.x, q.y]; };
+const ptAngle = ([x, y]) => { const J = PT_J[ptR().id], c = ptAt(J.at), e = ptAt(J.end), a = (Math.atan2(x - c[0], y - c[1]) - Math.atan2(e[0] - c[0], e[1] - c[1])) * 180 / Math.PI; return a < -60 ? 180 : a; };   // how far the finger has lifted the arm or leg
+document.getElementById('ptStage').addEventListener('pointerdown', e => {
+  if (!pt || pt.busy || pt.found || pt.held) return; const q = ptPt(e), u = ptSub(), j = ptR().id;
+  if (pt.tool && !pt.on) { if (!e.target.closest('#ptTool, #ptTray')) { ptSay(u.tool || u.say, true); return; } pt.held = 'tool'; }
+  else if (u.id === 'balance') { if (!e.target.closest('#ptDoll')) { ptSay(u.say, true); return; } pt.held = 'tilt'; pt.x0 = q[0]; pt.t0 = pt.tilt; }
+  else { const p = ptEnd(pt[j]); if (Math.hypot(q[0] - p[0], q[1] - p[1]) > 75 && !e.target.closest(j === 'arm' ? '#ptArm' : '#ptLeg')) { ptSay(u.say, true); return; } pt.held = 'limb'; pt.a0 = pt[j] - ptAngle(q); cancelAnimationFrame(pt.raf); }
+  e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+  if (pt.held === 'tool') { document.getElementById('ptRing').style.opacity = 0; ptToolAt(...q); } else ptPose();
+});
+document.getElementById('ptStage').addEventListener('pointermove', e => {
+  if (!pt || !pt.held) return; const q = ptPt(e), u = ptSub(), j = ptR().id;
+  if (pt.held === 'tool') {
+    ptToolAt(...q); const g = ptGoal(); if (Math.hypot(q[0] - g[0], q[1] - g[1]) > 60) return;
+    pt.on = true; pt.held = null; document.getElementById('ptTool').remove(); document.getElementById('ptTray').remove(); beep([[523, 0, .15], [659, .1, .15]], 'good');   // it snaps on
+    if (pt.tool === 'towel') { const w = 88 / PT_K, c = [(g[0] - PT_X) / PT_K, (g[1] - PT_Y) / PT_K]; document.getElementById('ptOn').innerHTML = ptImg('towel', c[0] - w / 2, c[1] - w * .301, w, w * .602); pt.busy = true; ptSay(u.ok); ptLater(2600, ptFinish); }
+    else { ptSay(u.say); ptPose(); }
+    return;
+  }
+  if (pt.held === 'tilt') {   // pull the patient back up straight
+    const want = u.to[pt.rep], t = pt.t0 + (q[0] - pt.x0) * .16; pt.tilt = want > 0 ? Math.max(0, Math.min(want, t)) : Math.min(0, Math.max(want, t));
+    if (Math.abs(pt.tilt) < 1.5) { pt.tilt = 0; pt.held = null; pt.busy = true; ptStarOn(); if (pt.rep < u.to.length) ptLater(700, ptTip); else ptGo({ leg: 0, arm: 0 }, 800, ptFinish); }
+    ptPose(); return;
+  }
+  const last = pt.rep >= u.to.length, top = last ? u.to[u.to.length - 1] : u.to[pt.rep], near = j === 'arm' ? 4 : 2;
+  pt[j] = Math.max(0, Math.min(top, ptAngle(q) + pt.a0));
+  if (!pt.down && pt[j] >= top - near) { pt[j] = top; ptUp(); } else if (pt.down && pt[j] <= near * 1.5) ptLow();
+  ptPose();
+});
+function ptUp() { const r = pt.rep; ptStarOn(); pt.down = true; pt.rep = r; ptSay(ptSub().down); }   // up at the star: now back down
+function ptLow() {   // back down: once more, a little higher, or done
+  pt.down = false; pt.rep++; if (pt.rep >= ptSub().to.length) { pt.held = null; pt[ptR().id] = 0; ptFinish(); } else ptSay(ptSub().say);
+}
+function ptOff() {   // let go: the tool goes back to its place, and the arm or leg comes slowly down by itself
+  if (!pt || !pt.held) return; const h = pt.held; pt.held = null;
+  if (h === 'tool') { const me = pt, a = [pt.tx, pt.ty], b = ptHome(), t0 = performance.now(); pt.busy = true; (function f(n) { if (pt !== me) return; const c = Math.max(0, Math.min(1, (n - t0) / (reduce ? 1 : 300))); ptToolAt(a[0] + (b[0] - a[0]) * c, a[1] + (b[1] - a[1]) * c); if (c < 1) requestAnimationFrame(f); else { pt.busy = false; document.getElementById('ptRing').style.opacity = ''; } })(t0); return; }
+  if (h === 'tilt') { ptPose(); return; }
+  const j = ptR().id, d = pt.down; pt.busy = true; ptGo({ [j]: 0 }, 250 + pt[j] * 7, () => { pt.busy = false; if (d) ptLow(); if (pt) ptPose(); });
+}
+document.getElementById('ptStage').addEventListener('pointerup', ptOff); document.getElementById('ptStage').addEventListener('pointercancel', ptOff);
+function ptHint() {   // the guided hand, after 2 taps that get nowhere
+  if (pt.busy || pt.found || pt.held) return null; const st = document.getElementById('ptStage'), u = ptSub(), k = `pt${ptS.step}-${pt.sub}-${pt.rep}${pt.on}`, at = p => tbAt(st, ...p);
+  if (pt.tool && !pt.on) return { k, from: at(ptHome()), to: at(ptGoal()) };
+  if (u.id === 'balance') { const [x, y] = ptAt([329, 880]); return { k, from: at([x + pt.tilt * 5, y]), to: at([x, y]) }; }
+  return { k, from: at(ptEnd(pt[ptR().id])), to: at(ptEnd(u.to[pt.rep])) };
+}
+document.getElementById('ptNext').addEventListener('click', () => {
+  if (!pt || !pt.found) return;
+  ptClose(); ptS.step++; ptGuide(); drawRoom('recPT'); hospTasks(true);
+  if (ptR()) return;
+  const st = document.createElementNS('http://www.w3.org/2000/svg', 'g');   // both patients helped: one burst of 8 yellow stars, then the thanks card
+  st.innerHTML = [...Array(8)].map((_, i) => { const a = i * Math.PI / 4;
+    return `<polygon class="hpop" points="${starPts(1230 + Math.cos(a) * 200, 600 + Math.sin(a) * 180, 34, 15)}" fill="#ffd34d" stroke="#f2c14e" stroke-width="4" stroke-linejoin="round"/>`; }).join('');
+  roomSvg.appendChild(st); setTimeout(() => st.remove(), 1700);
+  const me = ptS; setTimeout(() => { if (roomId === 'recPT' && ptS === me) hospPay(10, 'Helped patients move at the Rec Center'); }, 1600);
+});
+
+
 function showRoom(id, fromMap, noCard) {
   if (tbData.tour) noCard = true;   // the opening tutorial says what to do
   roomId = id; roomLeaving = false; document.body.classList.toggle('in-dept', id === 'department'); document.documentElement.classList.remove('room-first');
   if (id === 'hospitalExam') hospReset();   // a new checkup each time you come in
   if (id === 'hospitalOR') orReset();       // a new patient in the operating room each time
   if (id === 'hospitalRad') radReset();     // and in radiology
+  if (id === 'recPT') ptReset(); else ptClose();   // two new patients in physical therapy
   radClose(); if (id !== 'hospitalOR') orPopClose();   // a task pop-up never stays up in another room
   hospCloseDone();
   const r = ROOMS[id];
@@ -5312,6 +5507,7 @@ addEventListener('load', () => tbUnsure('#roomWrap', () => {
     return { k: k + (u.kind === 'dots' ? dot : u.kind === 'pump' ? palm : ''), from: st.querySelector('.opt.cur .opimg'), to: at(...to) };
   }
   if (rad) return radHint();
+  if (pt) return ptHint();
   if (!document.getElementById('xray').hidden) return null;
   if (roomId === 'hospitalExam') {
     const s = HOSP_STEPS[hosp.step]; if (hospRead || hospHeld) return null;
@@ -5673,7 +5869,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     engineering: ['Engineering', '#d3832f', it('act-engineer'), 0, ['Ask, plan, create, and test to solve a problem', 'Learn how trash can pollute water and build a way to stop it', 'Put the steps of a plan in the right order', 'Compare what changed before and after']],
     coding: ['Coding', '#6b7a8c', it('act-robots'), '68%', ['Guide a robot through a course with arrows', 'Plan a path and write the code for it', 'Run the code to see if it works', 'Find the mistake in code and fix it']],
     earth: ['Caring for Earth', '#46805f', WASTE_LOGO, 'logo', ['Sort recycling and keep it out of the trash', 'Learn what things are made of, such as paper, metal, and plastic', 'See how recycling is made into new things', 'Turn food scraps and leaves into soil that helps plants grow', 'Find out where trash goes']],
-    health: ['Health and the body', '#2f9e63', it('og-health'), '78%', ['Learn what happens at a checkup', 'Check a heartbeat, temperature, and ears', 'Learn what X-rays, CT scans, and MRIs show', 'Compare a healthy scan with a patient\'s scan', 'Learn why doctors scrub their hands for 20 seconds', 'See how a surgeon helps a patient, with no blood']],
+    health: ['Health and the body', '#2f9e63', it('og-health'), '78%', ['Learn what happens at a checkup', 'Check a heartbeat, temperature, and ears', 'Learn what X-rays, CT scans, and MRIs show', 'Compare a healthy scan with a patient\'s scan', 'Learn why doctors scrub their hands for 20 seconds', 'See how a surgeon helps a patient, with no blood', 'Learn how warming up and exercise help a hurt arm or leg get stronger']],
     food: ['Food and health', '#d6343a', it('food-apple'), 0, ['Follow a recipe: measure, mix, and bake', 'Choose from different meals, fruits, vegetables, and treats', 'See how eating well and being active work together']],
     animals: ['Caring for animals', '#5fae7a', it('og-animals'), '100%', ['Give cats and dogs food, water, and playtime', 'Weigh a pet and measure its food', 'Brush fur, bathe dogs, and trim cats\u2019 nails']],
     careers: ['Careers and community', '#d3832f', document.querySelector('#tbJobsBtn img').src, '128%;--y:-14%', ['Try jobs like vet, baker, surgeon, and engineer', 'Learn the tools and steps each job uses', 'See how each worker helps other people', 'Read about more careers, like astronaut, pilot, and botanist, with the toy dolls', 'Pack food for families who need it']],
