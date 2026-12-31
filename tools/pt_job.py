@@ -1,6 +1,6 @@
 """The physical therapist's job at the Rec Center (Mac, Dec 31, 2026): the patients and tools, all from pictures the game already has.
 Each patient is a Dress Up doll in layers that move: leg, body, arm, top (tank top and hair), plus the whole doll and its glow for the room.
-The towel is the Vet Clinic's; the band is the orange one on the room's wall. Writes items/pt/*.webp.   python3 tools/pt_job.py"""
+The towel is the Vet Clinic's; the band is the orange one on the room's wall. Writes items/pt/*.webp.   python3 tools/pt_job.py   (add band: only the towel and band)"""
 import os, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R); sys.path.insert(0, 'dress-up/tools')
@@ -37,7 +37,7 @@ def one_piece(im):      # only the arm itself, not the thin edge of the hip besi
     m = im.getchannel('A').point(lambda v: 255 if v > 90 else 0); ImageDraw.floodfill(m, (round(ARM[0] * PX), round(ARM[1] * PY)), 128)
     return keep(im, m.point(lambda v: 255 if v == 128 else 0).filter(ImageFilter.MaxFilter(3)))
 if __name__ == '__main__':
-    for i, (top, bot, shoe, hair, sk) in enumerate(WHO):
+    for i, (top, bot, shoe, hair, sk) in enumerate([] if 'band' in sys.argv else WHO):
         base = skin(over(s.layer('base', clip_feet=True)), sk); hands = skin(s.layer('hands'), sk); allskin = over(base, hands)
         pants = s.layer(bot, mask=s.TOPMASKS.get(top)); full = s.layer(bot); shoes = s.layer(shoe, mask=s.SHOEMASKS.get(bot)); tank = s.layer(top); hr = s.layer(hair)
         arm = one_piece(keep(allskin, ARM_M)); legskin = keep(base, ImageChops.multiply(LEG_CUT, inv(ARM_M)))
@@ -57,7 +57,7 @@ if __name__ == '__main__':
             h, sa, v = hsv[x, y]; r, g, b = px[x, y]
             if (h < 24 and sa > 135 and r > 165) or (130 < h < 172 and sa > 95): q[x, y] = 255
     m = m.filter(ImageFilter.MedianFilter(9)); m = ImageChops.lighter(m, m.filter(ImageFilter.MaxFilter(23)).filter(ImageFilter.MinFilter(23)))
-    d = ImageDraw.Draw(m); dc = ImageDraw.Draw(c); hole = (150, 24, 216, 128); dc.ellipse(hole, fill=(226, 120, 68)); d.ellipse(hole, fill=255)      # the wall's hook shows in the loop's top
+    d = ImageDraw.Draw(m); dc = ImageDraw.Draw(c); hole = (138, 24, 204, 118); dc.ellipse(hole, fill=(233, 108, 48)); d.ellipse(hole, fill=255)      # the wall's hook shows in the loop's top
     m = m.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(2)).point(lambda v: max(0, min(255, (v - 100) * 5)))
     c.putalpha(m); b = c.crop(c.getbbox()); b.save('items/pt/band.webp', 'WEBP', quality=93, method=6); print('band', b.size)
     # one strand to stretch (its middle, made straight) and its blue grip
