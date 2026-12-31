@@ -4899,7 +4899,7 @@ function radGuide() {   // only the machine to use now glows, and the door back 
   const r = ROOMS.hospitalRad, s = radR(), D = HOSP_RAD_DOOR;
   const hall = { id: 'hall', name: 'Hallway', x: D.box[0], y: D.box[1], w: D.box[2], h: D.box[3], shape: D.glow, room: 'hospitalHall', label: [805, 330] };
   r.spots = s ? [radSpot(s.id, s.name, s.M, s.label), hall] : [];
-  r.guide = s ? { spots: [s.id], text: s.open, x: s.arrow[0], y: s.arrow[1] } : { spots: [], text: 'All done!', x: 0, y: 0, noArrow: true };
+  r.guide = s ? { spots: [s.id], text: s.open, x: s.arrow[0], y: s.arrow[1], free: true } : { spots: [], text: 'All done!', x: 0, y: 0, noArrow: true };
 }
 // the step pictures are the scans themselves
 const radIcon = (k, P) => k === 'check' ? `<svg viewBox="-24 -24 48 48">${HOSP_ICONS.check}</svg>` : k === 'scan' ? '<svg viewBox="0 0 48 48"><image href="items/act-scan.webp?v=3" x="3" y="3" width="42" height="42"/></svg>'
