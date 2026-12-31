@@ -4643,11 +4643,17 @@ function orGloveSvg() {   // each glove covers its hand down to where you have p
      <image href="${HOSP_OR_PICS2.gloved.img}" width="${OR_HW}" height="${OR_HH}" clip-path="url(#ogc${i})"/>
      <g mask="url(#ohMask)" clip-path="url(#ogh${i})"><rect x="0" y="${p * OR_HH - 8}" width="${OR_HW}" height="13" rx="6" fill="#86bde6"/><rect x="0" y="${p * OR_HH - 6}" width="${OR_HW}" height="4" fill="#cfe8f8"/></g>`).join('');
 }
+// your own hands: Mac's picture in the skin color you chose for your doll, shading and all (Mac, Dec 31, 2026)
+const OR_HAND_SKIN = [230, 169, 133];   // the color the hands are drawn in
+function orSkin() {
+  const c = (window.tbData || {}).skin, k = { '#4b2a1e': '#6b3d28', '#f6d9c6': '#eec09c' }[c] || (/^#[0-9a-f]{6}$/i.test(c) ? c : '#d69570');   // no color picked: the color the doll is drawn in
+  return `<filter id="ohSkin" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feComponentTransfer>${['R', 'G', 'B'].map((n, i) => `<feFunc${n} type="linear" slope="${(parseInt(k.substr(1 + i * 2, 2), 16) / OR_HAND_SKIN[i]).toFixed(3)}"/>`).join('')}</feComponentTransfer></filter>`;
+}
 function orHandsSvg(m) {
   const gl = m.gloves ? 'gloved' : 'hands';
-  return `<defs><mask id="ohMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${OR_HW}" height="${OR_HH}"><image href="${HOSP_OR_PICS2.handsMask}" width="${OR_HW}" height="${OR_HH}"/></mask>
+  return `<defs>${orSkin()}<mask id="ohMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${OR_HW}" height="${OR_HH}"><image href="${HOSP_OR_PICS2.handsMask}" width="${OR_HW}" height="${OR_HH}"/></mask>
       <clipPath id="ogh0"><rect x="-10" y="-20" width="${OR_HW / 2 + 10}" height="${OR_HH + 40}"/></clipPath><clipPath id="ogh1"><rect x="${OR_HW / 2}" y="-20" width="${OR_HW / 2 + 10}" height="${OR_HH + 40}"/></clipPath></defs>
-    <g id="ohHands" transform="translate(${OR_HX + (orP ? orP.dx : 0)} ${OR_HY})"><image href="${HOSP_OR_PICS2[gl].img}" width="${OR_HW}" height="${OR_HH}"/>
+    <g id="ohHands" transform="translate(${OR_HX + (orP ? orP.dx : 0)} ${OR_HY})"><image href="${HOSP_OR_PICS2[gl].img}" width="${OR_HW}" height="${OR_HH}"${m.gloves ? '' : ' filter="url(#ohSkin)"'}/>
     <g mask="url(#ohMask)"><g id="ohSoap">${m.blobs.filter(b => !b.gone).map(b => orBlobSvg(b)).join('')}</g><g id="ohFoam">${m.foam.filter(f => !f.gone).map(f => orFoamSvg(f)).join('')}</g></g>
     <g id="ohGlove">${orGloveSvg()}</g></g>`;
 }
