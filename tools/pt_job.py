@@ -6,7 +6,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R); sys.path.insert(0, 'dress-up/tools')
 import store_icons as s
 s.W = 864; s.H = 1632; os.makedirs('items/pt', exist_ok=True)
-ROOM_K = .275                                          # the patient's size in the room (PT_ROOM in index.html)
+ROOM_K = .39                                           # the patient's size in the room (PT_ROOM in index.html)
 FX, FY, FW, FH = 100, 300, 660, 1580                  # the frame every layer is saved in
 SK = ['#eec09c', '#e2a986', '#d69570', '#c08a5c', '#b57a50', '#a8693f', '#8a4f31', '#6b3d28']      # Dress Up's skin colors; the art is drawn in the third
 WHO = [('top_tanktop_blue', 'shorts_relaxedsweat_graytan', 'shoe_mint', 'hv_sidefringe_lightbrown', 1),

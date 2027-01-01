@@ -5048,7 +5048,7 @@ const PT_STEPS = [
     { id: 'balance', name: 'Balance', to: [11, -11, 13], say: 'Help the patient stand up straight.' }],
     done: 'The leg is getting stronger!' },
 ];
-const PT_PIC = n => `items/pt/${n}.webp?v=3`, PT_K = .32, PT_X = 455, PT_Y = 6, PT_TOOL = [145, 270], PT_ROOM = [1075, 474, .275], PT_SKIN = ['#e2a885', '#a8693e', '#6b3d28'];
+const PT_PIC = n => `items/pt/${n}.webp?v=4`, PT_K = .32, PT_X = 455, PT_Y = 6, PT_TOOL = [145, 270], PT_ROOM = [833, 419, .39], PT_SKIN = ['#e2a885', '#a8693e', '#6b3d28'];
 let ptS = { step: 0, who: [0, 1] }, pt = null;
 const ptR = () => PT_STEPS[ptS.step], ptSub = () => ptR().subs[pt.sub], ptAt = ([x, y]) => [PT_X + x * PT_K, PT_Y + y * PT_K];
 const ptImg = (n, x = 0, y = 0, w = 660, h = 1580, more = '') => `<image href="${PT_PIC(n)}" x="${x}" y="${y}" width="${w}" height="${h}" ${more}/>`;
@@ -5060,9 +5060,9 @@ function ptReset() {   // two patients, not the same two in the same places as l
 function ptGuide() {
   const r = ROOMS.recPT, s = ptR(), [x, y, k] = PT_ROOM, door = r.spots.find(p => p.id === 'gymDoor'), i = ptS.who[ptS.step];
   r.spots = s ? [{ id: 'patient', name: 'Patient', x, y, w: Math.round(660 * k), h: Math.round(1580 * k), shape: PT_PIC(i + '-glow'), act: ptOpen }, door] : [door];
-  r.guide = s ? { spots: ['patient'], text: s.open, x: x + 330 * k, y: y - 128 + (i === 1 ? 0 : 90 * k), free: true } : { spots: [], text: 'All done!', x: 0, y: 0, noArrow: true, free: true };
+  r.guide = s ? { spots: ['patient'], text: s.open, up: 50, x: x + 330 * k, y: y - 128 + (i === 1 ? 0 : 90 * k), free: true } : { spots: [], text: 'All done!', x: 0, y: 0, noArrow: true, free: true };
 }
-function ptRoomSvg() {   // the patient stands in the room; the next one fades in
+function ptRoomSvg() {   // the patient waits right where the exercises happen: the same spot and size as in the pop-up (Mac, Dec 31, 2026); the next one fades in
   const i = ptS.who[Math.min(ptS.step, 1)], [x, y, k] = PT_ROOM;
   return `<g class="rad-lab"><ellipse cx="${x + 330 * k}" cy="${y + 1553 * k}" rx="${295 * k}" ry="${40 * k}" fill="rgba(74,59,92,.16)"/>${ptImg(i + '-all', x, y, 660 * k, 1580 * k)}</g>`;
 }
@@ -5096,7 +5096,7 @@ function ptDraw() {
     return `<div class="task${cur ? ' cur' : ''}${done ? ' done' : ''}">${ptIcon(done ? 'check' : u.id)}<span>${u.name}</span></div>`; }).join('');
   document.getElementById('ptNext').hidden = true;
   const [tx, ty] = PT_TOOL;
-  st.innerHTML = `<clipPath id="ptClip"><rect width="1000" height="520" rx="22"/></clipPath><g clip-path="url(#ptClip)"><svg x="0" y="0" width="1000" height="520" viewBox="278 454 1219 634" preserveAspectRatio="none"><image href="${REC_PT}" x="0" y="0" width="2000" height="1116" preserveAspectRatio="none"/></svg></g>
+  st.innerHTML = `<clipPath id="ptClip"><rect width="1000" height="520" rx="22"/></clipPath><g clip-path="url(#ptClip)"><svg x="0" y="0" width="1000" height="520" viewBox="278 412 1219 634" preserveAspectRatio="none"><image href="${REC_PT}" x="0" y="0" width="2000" height="1116" preserveAspectRatio="none"/></svg></g>
     <ellipse cx="${PT_X + 329 * PT_K}" cy="${PT_Y + 1553 * PT_K}" rx="104" ry="11" fill="rgba(74,59,92,.18)"/>
     <g id="ptDoll"><g transform="translate(${PT_X} ${PT_Y}) scale(${PT_K})"><g id="ptBand"></g><g id="ptLeg">${ptImg(i + '-leg')}</g>${ptImg(i + '-body')}<g id="ptArm">${ptImg(i + '-arm')}</g><path id="ptJoin" fill="${PT_SKIN[i]}"/>${ptImg(i + '-top')}</g></g>
     <g id="ptMark" pointer-events="none"></g>
