@@ -277,7 +277,7 @@
   #tbHealth .hl-idea { display: flex; align-items: center; justify-content: center; gap: 8px 18px; margin: 16px 0 0; }
   #tbHealth .hl-tip { margin: 0; font-size: 18px; line-height: 1.4; font-weight: bold; }
   #tbHealth .hl-tip[hidden], #tbHealth .hl-go[hidden], #tbHealth .hl-tut .hl-go { display: none; }
-  /* the compost idea's button goes right to the compost job (Mac, Dec 28, 2026) */
+  /* the growing idea's button goes right to the garden, or to the compost job (Mac, Dec 28, 2026) */
   #tbHealth .hl-go { flex: none; margin: 0 0 5px; border: none; border-radius: var(--br); background: var(--shine), #5fae7a; color: #fff; font: bold 18px Verdana, Geneva, sans-serif; padding: 11px 26px; box-shadow: var(--b3d), 0 5px 0 #468a5e; cursor: pointer; }
   #tbHealth .hl-go:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #468a5e; }
   /* The health button waits until your first food (Mac, Dec 17, 2026) or 3 activities (Mac, Dec 28, 2026): then it pops into the toolbar with sparkles, a glow and the arrow,
@@ -1209,6 +1209,8 @@
   };
   const RATINGS = ['Very Bad', 'Bad', 'Not Great', 'Not Bad', 'OK', 'Good', 'Very Good', 'Great', 'Excellent'];
     if (!data.health || !Array.isArray(data.health.foods) || !Array.isArray(data.health.acts)) data.health = { foods: [], acts: [] };   // newest last
+    // once: players who did the opening tutorial before its job and toy stopped counting (Mac, Jan 1, 2027)
+    if (!data.tutActs) { const A = data.health.acts; if (A.length < 5 && A[0] === 'vet' && (A[1] === 'shopping' || data.firstJob || data.tour)) A.splice(0, A[1] === 'shopping' ? 2 : 1); data.tutActs = 1; tbSave(); }
   const dietOf = id => item(id).diet, near = n => Math.round(n * 1e6) / 1e6;
   // food: 0 to 5.6. Up to 3 fruits and vegetables (both kinds, all different) make 3.8, a healthy meal 1.8; one dessert is free, then sweets take away.
   const FOOD_MAX = 5.6, PLANTS = 3.8;
@@ -1238,10 +1240,15 @@
     const score = Math.min(9, near(1 + f.food + a.act + extra)), n = Math.floor(score);
     return { score, n, word: RATINGS[n - 1], zone: n < 4 ? 'red' : n < 7 ? 'yellow' : 'green', tip: n < 7 ? healthTip(f, a) : '' };
   };
+  function growTip(what) {
+    const g = data.garden || {}, B = (g.boxes || []).filter(Boolean);
+    return B.some(b => b.stage > 1) ? 'Pick the food you grew in the garden!' : B.length < 3 || g.scoops ? (B.length < 3 ? `Plant seeds in the garden to grow a ${what}!` : 'Use your compost to help your garden grow!') : 'Make compost to help your garden grow!';
+  }
+  const tipTo = tip => /^Make compost/.test(tip) ? ['Go to compost', 'waste-center/waste-center.html#compost'] : /garden/.test(tip) ? ['Go to garden', 'garden/garden.html'] : null;
   function healthTip(f, a) {   // one short idea for whatever is holding the rating back the most
     const meals = ITEMS.some(i => i.diet === 'meal-healthy'), L = [
-      // says where fruits and vegetables come from, with a button that goes there (Mac, Dec 28, 2026)
-      [PLANTS - f.plants, `Make compost or plant seeds to grow a ${!f.fruit && !f.veg ? 'healthy fruit or vegetable' : !f.veg ? 'healthy vegetable' : !f.fruit ? 'healthy fruit' : f.kinds < 3 ? 'different fruit or vegetable' : 'healthy fruit or vegetable'}!`],
+      // says where fruits and vegetables come from, with a button that goes there (Mac, Dec 28, 2026): the garden, where you choose what grows; compost only while every box is still growing (Jan 1, 2027)
+      [PLANTS - f.plants, growTip(!f.fruit && !f.veg ? 'healthy fruit or vegetable' : !f.veg ? 'healthy vegetable' : !f.fruit ? 'healthy fruit' : f.kinds < 3 ? 'different fruit or vegetable' : 'healthy fruit or vegetable')],
       [f.sweets, 'Eat fewer sweets to be healthier!'],
       [2.4 - a.act, !a.fit ? 'Play a sport to be healthier!' : a.fit === 1 ? 'Play one more sport to be healthier!' : 'Try a different sport too!'],
       [meals && !f.meal ? 1.8 : 0, 'Eat a healthy meal at the restaurant!'] ];
@@ -1260,7 +1267,7 @@
     if (now.length) setTimeout(() => tbToast(`Your ${{ strawberry: 'strawberries', tomato: 'tomatoes', carrot: 'carrots', eggplant: 'eggplants' }[now[0]] || now[0]} ${/^(broccoli|corn)$/.test(now[0]) ? 'is' : 'are'} ready to pick at the Garden Center!`), 2600);
   }
   window.tbActivity = id => {   // the same activity again, with nothing in between, is still one activity
-    const L = data.health.acts; if (!ACTS[id]) return; gardenGrow(id); if (L[L.length - 1] === id) return;
+    const L = data.health.acts; if (!ACTS[id]) return; gardenGrow(id); if (data.firstJob || data.tour || L[L.length - 1] === id) return;   // the opening tutorial's first job and first toy don't count (Mac, Jan 1, 2027)
     data.health.acts = L.concat(id).slice(-5); tbSave(); healthPin(); if (ROOT) hlNow = true;   // a game's round just ended
   };
   const actByMoney = (words, place) => { const k = Object.keys(ACTS).find(k => (ACTS[k].w && ACTS[k].w.test(words || '')) || (ACTS[k].p && place && ACTS[k].p === place.p)); if (k) tbActivity(k); };
@@ -1271,15 +1278,16 @@
     $('tbHealthActs').innerHTML = row(data.health.acts, id => ROOT + 'items/' + ((ACTS[id] || {}).pic || 'act-' + id) + '.webp?v=3', id => (ACTS[id] || {}).name || '');
     box.style.setProperty('--hw', C[1]);
     $('tbHealthWord').textContent = h.word; $('tbHealthBadge').innerHTML = `<img src="${ROOT}items/health-${h.n}.webp" alt="">`;
-    $('tbHealthTip').textContent = h.tip; $('tbHealthTip').hidden = !h.tip; $('tbHealthGo').hidden = !/compost/.test(h.tip);
+    $('tbHealthTip').textContent = h.tip; $('tbHealthTip').hidden = !h.tip; const to = tipTo(h.tip); $('tbHealthGo').hidden = !to; if (to) $('tbHealthGo').textContent = to[0];
     const pin = $('tbHealthNeedle'); pin.style.transition = 'none'; pin.style.transform = 'rotate(0deg)'; void pin.getBoundingClientRect(); pin.style.transition = '';
     setTimeout(() => { pin.style.transform = `rotate(${pinTurn(h)}deg)`; }, 180);
   }
   function openHealth(open) { if (open) renderHealth(); $('tbHealth').classList.toggle('open', open); $('tbHealth').setAttribute('aria-hidden', open ? 'false' : 'true'); }
   $('tbHealthBtn').onclick = e => { e.stopPropagation(); wiggle($('tbHealthBtn')); closePanels(); $('tbSet').classList.remove('open'); openJobs(false); openTro(false); const open = !$('tbHealth').classList.contains('open'); openHealth(open); beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]); };
-  $('tbHealthGo').onclick = () => {   // already making compost: just close
+  $('tbHealthGo').onclick = () => {   // already there: just close
+    const to = tipTo($('tbHealthTip').textContent);
     beep([[523, 0, .1], [784, .08, .15]]); openHealth(false);
-    if (!(/waste-center/.test(location.pathname) && location.hash === '#compost')) location.href = ROOT + 'waste-center/waste-center.html#compost';
+    if (to && !(location.pathname + location.hash).endsWith('/' + to[1])) location.href = ROOT + to[1];
   };
   $('tbHealthX').onclick = () => { openHealth(false); beep([[660, 0, .1], [440, .07, .15]]); };
   $('tbHealth').addEventListener('click', e => { if (!e.target.closest('.hl-box')) openHealth(false); });
