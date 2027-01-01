@@ -3936,7 +3936,7 @@ function drawRoom(id) {
   if (r.crates) s += crateSvg(r);
   if (r.pt) s += ptRoomSvg();
   r.spots.forEach(sp => {
-    const { x, y, w, h } = sp, st = (cx, cy, R) => `<polygon class="sparkle" style="animation-delay:${((cx + cy) % 5) * .25}s" points="${starPts(cx, cy, R, R * .42)}" fill="#fff6b0" stroke="#f2c14e" stroke-width="5" stroke-linejoin="round"/>`;
+    const { x, y, w, h } = sp, st = (cx, cy, R) => `<polygon class="sparkle" style="animation-delay:${((cx + cy) % 5) * .25}s" points="${starPts(cx, cy, R, R * .42)}" fill="#ffd34d"/>`;
     if (sp.sign && sp.glow === false) {   // a shop that isn't open yet: no glow, it just shakes when tapped
       s += `<g class="spot" data-spot="${sp.id}" tabindex="0" role="button" aria-label="${sp.name}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="40" fill="rgba(255,255,255,0)"/></g>`;
       return;
@@ -4402,7 +4402,7 @@ function hospLearn(s) {   // write it on the chart; the next step's pill pops in
 function hospAllDone() {   // every step checked: one burst of 8 yellow stars over the patient, then the thanks card
   const st = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   st.innerHTML = [...Array(8)].map((_, i) => { const a = i * Math.PI / 4, x = 1000 + Math.cos(a) * 280, y = 580 + Math.sin(a) * 280;
-    return `<polygon class="hpop" points="${starPts(x, y, 30, 13)}" fill="#ffd34d" stroke="#f2c14e" stroke-width="4" stroke-linejoin="round"/>`; }).join('');
+    return `<polygon class="hpop" points="${starPts(x, y, 30, 13)}" fill="#ffd34d"/>`; }).join('');
   roomSvg.appendChild(st); setTimeout(() => st.remove(), 1700);
   beep([[523, 0, .15], [659, .1, .15], [784, .2, .15], [1047, .3, .3]]);
   setTimeout(() => { if (roomId === 'hospitalExam') hospPay(10); }, 1600);
@@ -4854,7 +4854,7 @@ function orSubDone() {
   const [cx, cy] = st.sink ? [370, 330] : st.id === 'sleep' ? orTarget('face') : OR_HOLE;
   if (st.heart) { orS.m.stitched = 1; orMarksP(); }   // the fixed heart beats
   document.getElementById('orpFx').insertAdjacentHTML('beforeend', [...Array(8)].map((_, i) => { const a = i * Math.PI / 4;
-    return `<polygon class="hpop" points="${starPts(cx + Math.cos(a) * 150, cy + Math.sin(a) * 120, 28, 12)}" fill="#ffd34d" stroke="#f2c14e" stroke-width="4" stroke-linejoin="round"/>`; }).join(''));
+    return `<polygon class="hpop" points="${starPts(cx + Math.cos(a) * 150, cy + Math.sin(a) * 120, 28, 12)}" fill="#ffd34d"/>`; }).join(''));
   setTimeout(() => {
     if (!orP || roomId !== 'hospitalOR') return;
     orPopClose(); orS.step++; orS.sub = 0; orGuide(); drawRoom('hospitalOR'); hospTasks(true);
@@ -4865,7 +4865,7 @@ function orAllDone() {   // the mask and clip come off, one burst of stars over 
   orS.m.awake = 1; document.getElementById('orMarks').innerHTML = orMarks(orS.m);
   const st = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   st.innerHTML = [...Array(8)].map((_, i) => { const a = i * Math.PI / 4, x = 600 + Math.cos(a) * 170, y = 700 + Math.sin(a) * 150;
-    return `<polygon class="hpop" points="${starPts(x, y, 30, 13)}" fill="#ffd34d" stroke="#f2c14e" stroke-width="4" stroke-linejoin="round"/>`; }).join('');
+    return `<polygon class="hpop" points="${starPts(x, y, 30, 13)}" fill="#ffd34d"/>`; }).join('');
   roomSvg.appendChild(st); setTimeout(() => st.remove(), 1700);
   beep([[523, 0, .15], [659, .1, .15], [784, .2, .15], [1047, .3, .3]]);
   setTimeout(() => { if (roomId === 'hospitalOR') hospPay(10, 'Helped the surgeon with an operation at the Hospital'); }, 1600);
@@ -5033,7 +5033,7 @@ document.getElementById('radNext').addEventListener('click', () => {
   if (radR()) return;
   const st = document.createElementNS('http://www.w3.org/2000/svg', 'g');   // both scans read: one burst of 8 yellow stars, then the thanks card
   st.innerHTML = [...Array(8)].map((_, i) => { const a = i * Math.PI / 4;
-    return `<polygon class="hpop" points="${starPts(1000 + Math.cos(a) * 200, 560 + Math.sin(a) * 180, 34, 15)}" fill="#ffd34d" stroke="#f2c14e" stroke-width="4" stroke-linejoin="round"/>`; }).join('');
+    return `<polygon class="hpop" points="${starPts(1000 + Math.cos(a) * 200, 560 + Math.sin(a) * 180, 34, 15)}" fill="#ffd34d"/>`; }).join('');
   roomSvg.appendChild(st); setTimeout(() => st.remove(), 1700);
   const me = radS; setTimeout(() => { if (roomId === 'hospitalRad' && radS === me) hospPay(10, 'Read scans at the Hospital'); }, 1600);
 });
@@ -5106,7 +5106,7 @@ function ptDraw() {
     <ellipse cx="${PT_X + 329 * PT_K}" cy="${PT_Y + 1553 * PT_K}" rx="104" ry="11" fill="rgba(74,59,92,.18)"/>
     <g id="ptDoll"><g transform="translate(${PT_X} ${PT_Y}) scale(${PT_K})"><g id="ptBand"></g><g id="ptLeg">${ptImg(i + '-leg')}</g>${ptImg(i + '-body')}<g id="ptArm">${ptImg(i + '-arm')}</g><path id="ptJoin" fill="${PT_SKIN[i]}"/>${ptImg(i + '-top')}</g></g>
     <g id="ptMark" pointer-events="none"></g>
-    <g id="ptStars">${(ptSub().to || []).map((_, n) => `<g transform="translate(905 ${150 + n * 105})"><circle r="44" fill="#fffaf5" stroke="#e4d9ee" stroke-width="4"/><polygon id="ptStar${n}" points="${starPts(0, 0, 30, 13)}" fill="#efe8f4" stroke="#d6c9e2" stroke-width="3" stroke-linejoin="round"/></g>`).join('')}</g>
+    <g id="ptStars">${(ptSub().to || []).map((_, n) => `<g transform="translate(905 ${150 + n * 105})"><circle r="44" fill="#fffaf5" stroke="#e4d9ee" stroke-width="4"/><polygon id="ptStar${n}" points="${starPts(0, 0, 30, 13)}" fill="#ddd0ec"/></g>`).join('')}</g>
     ${pt.tool ? `<g id="ptTray"><rect x="${tx - 115}" y="${ty - 160}" width="230" height="320" rx="24" fill="#fffaf5"/><rect id="ptRing" x="${tx - 98}" y="${ty - 90}" width="196" height="236" rx="40" fill="rgba(255,233,112,.18)" stroke="#ffe970" stroke-width="13"/>${ptTag('Band', tx, ty - 122)}</g><g id="ptTool" style="cursor:grab"></g>` : ''}`;
   if (pt.tool) ptToolAt(...ptHome());
   ptPose();
@@ -5138,7 +5138,7 @@ function ptPose() {
     document.getElementById('ptBand').innerHTML = `<g transform="translate(${h[0]} ${h[1]}) rotate(${a})">${ptImg('strand', -w / 2, 20, w, n - 20, 'preserveAspectRatio="none"')}${ptImg('grip', -26, -62, 52, 130, 'preserveAspectRatio="none"')}</g>`;
   }
   const m = document.getElementById('ptMark'); let s = '';
-  const star = (x, y) => `<polygon class="pt-goal" points="${starPts(x, y, 30, 13)}" fill="#ffd34d" stroke="#d9a531" stroke-width="4" stroke-linejoin="round"/>`, ring = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(255,233,112,.18)" stroke="#ffe970" stroke-width="9" opacity="${pt.held ? 0 : 1}"/>`;
+  const star = (x, y) => `<polygon class="pt-goal" points="${starPts(x, y, 30, 13)}" fill="#ffd34d"/>`, ring = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(255,233,112,.18)" stroke="#ffe970" stroke-width="9" opacity="${pt.held ? 0 : 1}"/>`;
   if (u.to && u.id !== 'balance' && (u.id !== 'band' || pt.on) && pt.rep < u.to.length && !pt.found) {   // the star to reach, and dots along the way
     const from = pt[ptR().id], to = pt.down ? 0 : u.to[pt.rep]; const dots = [];
     for (let a = 0; a <= u.to[pt.rep]; a += ptR().id === 'arm' ? 9 : 5) if (pt.down ? a < from - 4 : a > from + 4) dots.push(ptEnd(a));
@@ -5158,7 +5158,7 @@ function ptGo(to, ms, then) {   // move smoothly to a pose
 }
 function ptTip() { pt.busy = true; ptGo({ tilt: ptSub().to[pt.rep] }, 800, () => { pt.busy = false; ptPose(); }); }   // the patient wobbles to one side
 function ptStarOn() {   // one more done
-  const s = document.getElementById('ptStar' + pt.rep); s.setAttribute('fill', '#ffd34d'); s.setAttribute('stroke', '#d9a531'); s.classList.add('pt-pop'); pt.rep++;
+  const s = document.getElementById('ptStar' + pt.rep); s.setAttribute('fill', '#ffd34d'); s.classList.add('pt-pop'); pt.rep++;
 }
 function ptLater(ms, f) { const me = pt; setTimeout(() => { if (pt === me) f(); }, ms); }
 function ptFinish() {   // this step is done: the next one, or the last words and the button
@@ -5218,7 +5218,7 @@ document.getElementById('ptNext').addEventListener('click', () => {
   if (ptR()) return;
   const st = document.createElementNS('http://www.w3.org/2000/svg', 'g');   // both patients helped: one burst of 8 yellow stars, then the thanks card
   st.innerHTML = [...Array(8)].map((_, i) => { const a = i * Math.PI / 4;
-    return `<polygon class="hpop" points="${starPts(1230 + Math.cos(a) * 200, 600 + Math.sin(a) * 180, 34, 15)}" fill="#ffd34d" stroke="#f2c14e" stroke-width="4" stroke-linejoin="round"/>`; }).join('');
+    return `<polygon class="hpop" points="${starPts(1230 + Math.cos(a) * 200, 600 + Math.sin(a) * 180, 34, 15)}" fill="#ffd34d"/>`; }).join('');
   roomSvg.appendChild(st); setTimeout(() => st.remove(), 1700);
   const me = ptS; setTimeout(() => { if (roomId === 'recPT' && ptS === me) hospPay(10, 'Helped patients move at the Rec Center'); }, 1600);
 });

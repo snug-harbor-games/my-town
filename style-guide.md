@@ -24,6 +24,7 @@ Use only these. If a new thing needs a color, pick from this list instead of add
   - Leaf green `#5fae7a` / `#468a5e`: go, done, success, and the Vet Clinic.
   - Sky blue `#4a9be0` / `#3479b8`: undo, next page, water, a boy.
   - Sunny yellow `#ffc94d` / `#d9a531`: the dice, stars and sparkles (icons on yellow are plum or white).
+  - **Stars never have an outline** (Mac, Dec 31, 2026): one flat color, `#ffd34d` when earned and `#ddd0ec` when still empty, with no `stroke`, in every game.
   - Charcoal gray `#5f5a6b` / `#46424f`: clear, close, back inside a panel.
 - **Purple `#7b5cd6`** is only for the chosen tab in Dress Up (not for buttons).
 - **Town map** (Mac, Dec 18, 2026): a building's name sign is a pill in the building's own button color (the Hair Salon's is its building's purple `#9a48b0`, edge `#77348a`) with a darker bottom edge, a light top line and white words, always drawn on top of everything. Sidewalks come in two kinds only: a straight slanted one from the door (the Restaurant) or a driveway that sweeps to the ring's corner (the Waste Center). The School's starts at the end of its own walkway, goes under the bus and down to the ring's rounded corner. Cars follow a planned pattern and never stop (tools/car_pattern.js). Toolbar buttons match the name signs: flat color, a faint light line along the top (`--shine`) and a solid darker bottom edge, no slanted glare and no blurry shadow (Mac, Dec 18, 2026).
