@@ -283,6 +283,15 @@
   @media (prefers-reduced-motion: reduce) { #tutNext.blink { animation: none; box-shadow: var(--b3d), 0 5px 0 #468a5e, 0 0 0 6px #ffe970; } }
   html.tutorial body #game { padding-bottom: 158px; }   /* All Done stays clear of the toolbar's doll card */
   @media (max-width: 600px) { html.tutorial body #game { padding-bottom: 122px; } }
+  /* a smaller window (an iPad, or a browser window that isn't full screen): everything about 15% smaller, so the doll is bigger next to the tiles and four fit in a row (Mac, Jan 1, 2027) */
+  @media (min-width: 761px) and (min-height: 501px) and (max-height: 740px) {
+    html:not(.salon) .items { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 8px; } html:not(.salon) .thumb { padding: 6px; border-radius: 14px; }
+    html.tutorial body #game { padding: 8px 16px 148px; } html.tutorial .play { max-width: 850px; gap: 15px; margin-top: 8px; } html.tutorial .tray { padding: 10px; }
+    html.tutorial #salonBar { padding: 5px 12px; gap: 10px; } html.tutorial #salonBar .task { zoom: .85; } html.tutorial #salonBar .bldg-name { font-size: 20px; }
+    html.tutorial .tray-tools .tool { width: 54px; height: 48px; min-height: 0; } html.tutorial .tray-line { margin: 8px 0; } html.tutorial .tray-end { padding-top: 8px; }
+    html.tutorial .tab { min-height: 44px; font-size: 14px; } html.tutorial #tutNext, html.tutorial #doneBtn { min-height: 44px; font-size: 17px; }
+    html[data-tstep="skin"] .items { grid-template-columns: repeat(4, 1fr); max-width: 390px; }
+  }
   @media (prefers-reduced-motion: reduce) { #doneBtn.blink { animation: none; box-shadow: var(--b3d), 0 4px 0 #468a5e, 0 0 0 6px #ffe970; } }
 </style>
 </head>
@@ -495,7 +504,7 @@
   .tj-x { z-index: 5; }   /* the X is always on top: a pop-up's title or picture never covers it (Mac, Dec 22, 2026) */
   #tbJobs .tj-x:active, #tbTro .tj-x:active, #tbTroPop .tj-x:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
   #tbJobs .tj-x svg, #tbTro .tj-x svg, #tbTroPop .tj-x svg { width: 22px; height: 22px; display: block; margin: auto; }
-  #tbJobs .tj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 22px; }
+  #tbJobs .tj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 22px; }   /* three across, also in a smaller window (Mac, Jan 1, 2027) */
   #tbJobs .tj-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 16px 20px; border: none; border-radius: 26px; background: #fff; cursor: pointer;
     font-family: inherit; color: #2b2340; box-shadow: 0 0 0 3px #f3edf8, 0 5px 0 3px #e6dcef, 0 10px 22px rgba(74, 59, 92, .12); transition: transform .126s, box-shadow .126s; }
   #tbJobs .tj-card { cursor: default; }   /* a checklist: tapping a career does nothing (Mac, Dec 18, 2026) */

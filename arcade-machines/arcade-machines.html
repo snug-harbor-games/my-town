@@ -220,7 +220,7 @@
   .tj-x { z-index: 5; }   /* the X is always on top: a pop-up's title or picture never covers it (Mac, Dec 22, 2026) */
   #tbJobs .tj-x:active, #tbTro .tj-x:active, #tbTroPop .tj-x:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
   #tbJobs .tj-x svg, #tbTro .tj-x svg, #tbTroPop .tj-x svg { width: 22px; height: 22px; display: block; margin: auto; }
-  #tbJobs .tj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 22px; }
+  #tbJobs .tj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 22px; }   /* three across, also in a smaller window (Mac, Jan 1, 2027) */
   #tbJobs .tj-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 16px 20px; border: none; border-radius: 26px; background: #fff; cursor: pointer;
     font-family: inherit; color: #2b2340; box-shadow: 0 0 0 3px #f3edf8, 0 5px 0 3px #e6dcef, 0 10px 22px rgba(74, 59, 92, .12); transition: transform .126s, box-shadow .126s; }
   #tbJobs .tj-card { cursor: default; }   /* a checklist: tapping a career does nothing (Mac, Dec 18, 2026) */
