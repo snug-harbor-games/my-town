@@ -323,6 +323,8 @@ The piano (`school/school.html#piano`) is the model. Guitar and drums (Dec 22, 2
 - **The Waste and Recycling Center** (Mac, Dec 28, 2026): one trophy for each job the first time you finish it (Recycling, Compost, Trash), and the big one for all three.
 - **Food Share at the Community Cafe** (Mac, Dec 31, 2026): Food Share Helper (`fs1`) for packing the first box, and Food Share Hero (`fs2`) for packing 10 boxes.
 - **Physical therapy at the Rec Center** (Mac, Dec 31, 2026): Therapy Hero (`pt1`) for helping 10 patients. Each job helps 2, so it comes after 5 jobs.
+- **Helping the chef at the Restaurant** (Mac, Dec 31, 2026): Chef's Helper (`rs1`) for the first meal, and Master Chef (`rs2`, red) for 10 meals.
+- **Pickleball, Tennis, and Hockey Master** (Mac, Dec 31, 2026): win 5 games in all, not one perfect game. Kart Driver: a lap in under 35 seconds.
 - **Police Station** (Mac, Dec 29, 2026): the Police Badge (`pd1`) for finishing all 3 jobs (Lost and Found, Find the Way, Safe Crossing), on any day. No single police job has a trophy of its own (Mac, Dec 29, 2026).
 - **Arcade machines** (Mac, Dec 29, 2026): one grand prize trophy (`am1`) for finishing a garden in Bloom Bot, a wave in Comet Crew and a station in Clock Hop, on any day. It pops up on the machine's menu, never in the middle of a game.
 - Every new trophy: after cutting its picture, add its line to `BASES` in `tools/trophy_bases.py` and run it with the trophy's id. Say these colors in the Gemini prompt too.
@@ -330,7 +332,7 @@ The piano (`school/school.html#piano`) is the model. Guitar and drums (Dec 22, 2
 - **Won**: no picture at the right and no arrow. Only the trophy, in the middle and bigger, with gold light turning behind it, a shine going across it and stars twinkling around it (`wonBox` and `glitter` in `tools/toolbar.html`). The New trophy! pop-up glitters the same way.
 - **Won: say what you did, and no button** (Mac, Dec 22, 2026; a game rule): under a trophy you won are only the words for how you won it, in past tense ("You played a piano song on the beat."). No "You won it!" and no Go to button; the X closes it. The New trophy! pop-up uses the same past tense words. Every new trophy in `TROPHIES` gets both: `how` ("Win a game of Checkers.") and `did` ("You won a game of Checkers.").
 - **Commas in a list** (Mac, Dec 29, 2026; a game rule): every list of three or more, anywhere in the game, on the For grown-ups page and on the website, has a comma before the "and" or "or": "Recycle, make compost, and sort trash."
-- **How to win it is one short, direct sentence** that starts with what you do: "Score a goal in soccer." "Win a game of air hockey 3 to 0." Say "in one game" when it has to happen in one game. No "get ahead", "then" or two-part directions.
+- **How to win it is one short, direct sentence** that starts with what you do: "Score a goal in soccer." "Win 5 games of air hockey." Say "in one game" when it has to happen in one game. No "get ahead", "then" or two-part directions.
 
 ## Opening screen (Mac, Dec 28, 2026)
 - Its own screen in index.html (`#opening`): title, Play, the town's buildings passing by, and the small Snug Harbor logo (`items/logo-snug-harbor.webp`) at the bottom left. Never a pop-up, and the logo stays small. It shows every time the website is opened or refreshed, even if the address ends in a room, and Play goes to the town; it does not show when coming back from a game or room (Mac, Dec 28, 2026). New buildings join the street by themselves.

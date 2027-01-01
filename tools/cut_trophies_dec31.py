@@ -1,6 +1,7 @@
 """Mac's two Food Share trophies (Dec 31, 2026) -> items/trophy-fs1.webp, trophy-fs2.webp. python3 tools/cut_trophies_dec31.py, then tools/trophy_bases.py fs1 fs2
 Cut with tennis/cut_art.py's soft white cut, exactly as drawn. The thin pale line is taken off at full size, like the arcade trophy
 Physical therapy's trophy too: python3 tools/cut_trophies_dec31.py pt1
+The Restaurant's too (rs1, rs2); rs2's green parts were made red in trophy-rs2.jpg (trophy-rs2-green.jpg is Mac's upload)
 (trophy_defringe.py makes dark notches on the crate and bread: do not run it on these)."""
 import sys; sys.path.insert(0, 'tennis')
 from multiprocessing import Pool

@@ -363,7 +363,7 @@ function finish() {   // over the finish line: the ride slows to a stop, then th
   if (window.tbActivity) tbActivity('gokart');   // the health meter (Mac, Dec 16, 2026)
   beep([[523, 0, .1], [659, .08, .1], [784, .16, .1], [1047, .24, .3]], 'tada');
   SAVE.set('laps', SAVE.get('laps', 0) + 1);
-  setTimeout(() => window.tbTrophy && tbTrophy(['gk1', SAVE.get('best', 99) < 20 && 'gk2'].filter(Boolean)), 2600);   // trophies: a lap (Mac, Dec 6, 2026), a lap in under 20 seconds (Mac, Dec 22, 2026; it was 5 laps)
+  setTimeout(() => window.tbTrophy && tbTrophy([time < 35 && 'gk1', SAVE.get('best', 99) < 20 && 'gk2'].filter(Boolean)), 2600);   // trophies: a lap in under 35 seconds (Mac, Dec 31, 2026), a lap in under 20 seconds (Mac, Dec 22, 2026; it was 5 laps)
   setTimeout(() => {
     card($('allDone'), ride, newBest && !first ? 'New best time!' : 'You did a lap!', '',
       `<button class="ok" id="adAgain">Drive again</button><button class="ok ad-town" id="adTown"><img class="bl-logo" src="../items/logo-play-center.webp?v=2" alt="">Back to Arcade</button>`);

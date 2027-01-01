@@ -48,7 +48,6 @@ const toScreen = o => ({ x: o.y, y: TBL.w - o.x });   // the table turned so you
 const SB = { w: 560, x: 58, y: 300 }, SBK = SB.w / 900;   // the scoreboard picture is 900 x 501
 const SB_RED = [207, 276], SB_BLUE = [688, 276], SB_MID = [450, 276];   // the middle of the board, level with the numbers
 
-let shutout = false;
 let puck, me, cpu, score, state = 'hello', hit = false, freeze = 0, warm = 0, pointer = null, keys = {}, last = 0, wallT = 0, clackT = 0;
 // quieter hits (Mac, Dec 6, 2026): every clack is softer, and hits that come quickly one after another (the puck stuck in a corner) are softer still
 function tap(vol, tone, t) { const gap = t - clackT; if (gap < 80) return; clackT = t; clack(vol * .55 * Math.min(1, gap / 500), tone); }
@@ -208,7 +207,6 @@ function tick(t) {
 
 async function goal(who) {   // who: 0 you scored (blue goal), 1 the computer scored (red goal)
   freeze = 1; puck.gone = true; puck.vx = puck.vy = 0; score[who]++;
-  if (!who && score[0] === 3 && score[1] === 0) shutout = true;   // 3-0 for you: the big trophy if you go on to win
   const n = who ? numBlue : numRed; n.textContent = score[who];
   n.classList.remove('pop'); void n.getBBox(); n.classList.add('pop');
   goalSound(!who);
@@ -232,7 +230,7 @@ function finish() {
   if (window.tbActivity) tbActivity('airhockey');   // the health meter (Mac, Dec 16, 2026)
   const won = score[0] >= WIN;
   SAVE.set('played', SAVE.get('played', 0) + 1); if (won) SAVE.set('won', SAVE.get('won', 0) + 1);
-  setTimeout(() => window.tbTrophy && tbTrophy([won && 'ah1', won && shutout && 'ah2'].filter(Boolean)), 1300);   // trophies (Mac, Dec 6, 2026)
+  setTimeout(() => window.tbTrophy && tbTrophy([won && 'ah1', won && SAVE.get('won', 0) - ((window.tbData || {}).ah2From || 0) >= 5 && 'ah2'].filter(Boolean)), 1300);   // trophies (Mac, Dec 6, 2026); Master: 5 games won in all (Mac, Dec 31, 2026)
   $('adPic').src = won ? ART.malletRed : ART.malletBlue;
   $('adTitle').textContent = won ? 'You won!' : 'Blue won this time';
   $('adText').textContent = won ? `You beat the computer ${score[0]} to ${score[1]}.` : `You scored ${score[0]}. Play again to beat it!`;
@@ -245,7 +243,7 @@ function finish() {
 function openOverlay(o) { o.classList.add('open'); o.setAttribute('aria-hidden', 'false'); }
 function closeOverlay(o) { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); }
 function newGame() {
-  score = [0, 0]; shutout = false; hit = false; freeze = 0; pointer = null; state = 'ready';
+  score = [0, 0]; hit = false; freeze = 0; pointer = null; state = 'ready';
   puck = { x: CX - 300, y: CY, vx: 0, vy: 0 }; me = { x: L + 170, y: CY, vx: 0, vy: 0 }; cpu = { x: R - 170, y: CY, vx: 0, vy: 0 };
   if (numRed) { numRed.textContent = numBlue.textContent = '0'; }
   $('tasks').dataset.s = ''; setTasks();
