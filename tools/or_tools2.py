@@ -1,6 +1,6 @@
 """The operating room's second tool sheet and the doctor's hands (Mac's Gemini pictures, Dec 4, 2026):
 cut off the white and embed them in index.html between OR_TOOLS2 start/end as HOSP_OR_PICS2.
-hospital-art/new/or-tools-2.jpg (3 x 2: soap pump, brush, gloves / heart clip, tweezers, dish), hospital-art/new/doctor-hands.jpg.
+hospital-art/new/or-tools-2.jpg (3 x 2: soap pump, brush, gloves / heart clip, tweezers, dish), and the hands in surgery-dec31.jpg.
 python3 tools/or_tools2.py"""
 import base64, io, json, re
 from PIL import Image, ImageFilter, ImageChops, ImageMath
@@ -18,9 +18,9 @@ def defringe(t, shrink=3):   # same as tools/hospital_rooms.py: no light rim aro
     out = Image.merge('RGB', chans)
     out.putalpha(ImageChops.darker(a, solid.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.7)))); return out
 
-def cut(c, glob, ox=0, oy=0, tip=None, size=480):
+def cut(c, glob, ox=0, oy=0, tip=None, size=480, white=244):
     """c: the cell; glob also clears white inside closed loops; tip in sheet pixels -> share of the cut picture"""
-    w, h = c.size; px = c.load(); bg = lambda p: min(p) > 244
+    w, h = c.size; px = c.load(); bg = lambda p: min(p) > white
     m = Image.new('L', c.size, 255); mp = m.load(); st = [(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)]
     while st:
         x, y = st.pop()
@@ -41,10 +41,11 @@ def tool(col, row, glob, tip):
     return cut(sh.crop((x0, y0, (col + 1) * W // 3, (row + 1) * H // 2)), glob, x0, y0, tip)
 T = {'pump': tool(0, 0, False, (208, 140)), 'brush': tool(1, 0, True, (1000, 470)), 'gloves': tool(2, 0, True, (1670, 350)),
      'clip': tool(0, 1, False, (95, 1040)), 'tweezers': tool(1, 1, False, (750, 1000)), 'dish': tool(2, 1, False, None)}
-hands, _ = cut(Image.open('hospital-art/new/doctor-hands.jpg').convert('RGB'), True, size=700)
+# Mac's flat hands (Dec 31, 2026), the left part of surgery-dec31.jpg (hands, heart, patch)
+hands, _ = cut(Image.open('hospital-art/new/surgery-dec31.jpg').convert('RGB').crop((100, 100, 1260, 1050)), True, size=900, white=222)
 # the same hands in light blue gloves: the hands' light and shade mapped onto the glove blues
 lum = hands.convert('L'); lo, hi = (127, 181, 222), (190, 224, 246)
-g = Image.merge('RGB', [lum.point(lambda v, a=a, b=b: round(a + (b - a) * max(0, min(1, (v - 150) / 95)))) for a, b in zip(lo, hi)])
+g = Image.merge('RGB', [lum.point(lambda v, a=a, b=b: round(a + (b - a) * max(0, min(1, (v - 152) / 28)))) for a, b in zip(lo, hi)])
 g.putalpha(hands.getchannel('A'))
 OUT = {k: {'img': b64(t, quality=90), 'aspect': round(t.height / t.width, 3), 'tip': tp} for k, (t, tp) in T.items()}
 OUT['hands'] = {'img': b64(hands, quality=90), 'aspect': round(hands.height / hands.width, 3)}

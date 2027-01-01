@@ -179,8 +179,11 @@ def or_tool(cell, rot, tip, glob):
     t.thumbnail((480, 480), Image.LANCZOS); return t, tip
 ORT = {'mask': or_tool((0, 0), 0, (.48, .52), True), 'swab': or_tool((1, 0), 133, (.92, .5), False),
        'stitches': or_tool((0, 1), -139, (.97, .5), True), 'bandage': or_tool((1, 1), 0, (.5, .5), False)}
+# the mask faces right, so it fits the patient's face turned up (Mac, Dec 31, 2026); the see-through speck in its shine is filled
+ORT['mask'] = (Image.open('hospital-art/new/or-mask-right.png'), (.5, .5))
 OR_PICS = {k: {'img': b64(t, quality=90), 'aspect': round(t.height / t.width, 3), 'tip': tip} for k, (t, tip) in ORT.items()}
-for k, (t, _) in ORT.items(): t.save(f'hospital-art/new/or-{k}.png')
+for k, (t, _) in ORT.items():
+    if k != 'mask': t.save(f'hospital-art/new/or-{k}.png')
 jpg = lambda p: 'data:image/jpeg;base64,' + base64.b64encode(open(p, 'rb').read()).decode()
 block = ('// HOSPITAL_ROOMS start (made by tools/hospital_rooms.py)\n'
          f"const HOSP_DOOR = {json.dumps(DOOR)}, HOSP_DOOR_GLOW = '{door_glow}';\n"
