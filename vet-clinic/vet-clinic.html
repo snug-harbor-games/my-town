@@ -838,41 +838,6 @@
   .bldg:active, .rb-btn:active { transform: translateY(3px); box-shadow: var(--w3dp); }
   .bldg .bldg-logo, .rb-btn .rb-logo { box-shadow: none !important; transform: none !important; background: none !important; }   /* no white box of its own: it poked out past the button's bottom edge (Mac, Dec 16, 2026) */
   .bldg .bldg-name, .rb-btn .rb-name { padding-right: 18px; cursor: pointer; }
-  /* The thanks card on a phone (Jan 1, 2027): in every game and room it uses the whole screen above the toolbar, so its words and buttons are never cut off by the little game picture.
-     The script below moves the card (#allDone, or #hDone in the town) out of the game when it opens on a small screen. */
-  html body .tb-full#allDone, html body .tb-full#hDone { position: fixed; inset: 0 0 92px; width: auto; height: auto; aspect-ratio: auto; margin: 0; padding: 8px; box-sizing: border-box; z-index: 60; display: flex; align-items: safe center; justify-content: center; overflow-y: auto; font-family: Verdana, Geneva, sans-serif; }
-  html body .tb-full > .panel.panel, html body .tb-full > .done-panel.done-panel { width: min(96%, 680px); max-width: none; max-height: none; margin: 0; box-sizing: border-box; flex-direction: column; gap: 10px; padding: 14px 16px 18px; }
-  html body .tb-full#allDone .ad-body, html body .tb-full#hDone .ad-body { gap: 10px; min-width: 0; } html body .tb-full#allDone :is(p, .ad-btns, .ad-slot, .ok), html body .tb-full#hDone :is(p, .ad-btns, .ad-slot, .ok) { margin-top: 0; margin-bottom: 0; }
-  html body .tb-full#allDone h3, html body .tb-full#hDone h3 { font-size: 27px !important; } html body .tb-full#allDone p { font-size: 16px; line-height: 1.35; }
-  html body .tb-full#allDone .ad-doll, html body .tb-full#hDone .ad-doll { height: min(20vh, 150px); padding: 6px; } html body .tb-full#allDone .ad-pic { width: min(17vh, 120px); padding: 8px; }
-  html body .tb-full#allDone .ok, html body .tb-full#hDone .ok { height: auto; min-height: 48px; padding: 6px 22px; font-size: 18px; } html body .tb-full#allDone .ad-money, html body .tb-full#hDone .ad-money { min-height: 48px; font-size: 26px; }
-  @media (min-aspect-ratio: 1/1) {   /* a phone on its side */
-    html body .tb-full > .panel.panel, html body .tb-full > .done-panel.done-panel { flex-direction: row; gap: 20px; padding: 10px 22px 14px; }
-    html body .tb-full#allDone .ad-body, html body .tb-full#hDone .ad-body { flex: 1; gap: 7px; } html body .tb-full#allDone .ad-career { display: none; }
-    html body .tb-full#allDone h3, html body .tb-full#hDone h3 { font-size: 23px !important; } html body .tb-full#allDone p { font-size: 15px; line-height: 1.3; }
-    html body .tb-full#allDone .ad-doll, html body .tb-full#hDone .ad-doll { height: min(46vh, 190px); } html body .tb-full#allDone .ad-pic { width: min(38vh, 170px); }
-    html body .tb-full#allDone .ok, html body .tb-full#hDone .ok { min-height: 40px; padding: 4px 22px; font-size: 16px; } html body .tb-full#allDone .ad-money, html body .tb-full#hDone .ad-money { min-height: 40px; font-size: 22px; }
-  }
-  @media (max-aspect-ratio: 1/1) and (max-height: 640px) {   /* a short phone */
-    html body .tb-full > .panel.panel, html body .tb-full > .done-panel.done-panel { gap: 7px; padding: 10px 16px 14px; } html body .tb-full#allDone .ad-body, html body .tb-full#hDone .ad-body { gap: 7px; } html body .tb-full#allDone .ad-doll, html body .tb-full#hDone .ad-doll { height: 17vh; }
-  }
-  /* phones on their side: the thanks card gets a little more room (its buttons stay stacked), the building button moves to the screen's corner so it never covers the words, and a trophy stands beside its words */
-  @media (min-aspect-ratio: 1/1) and (max-height: 600px) {
-    html body:has(> .tb-full.open) #tbBldg, html body:has(#tbWon.open) #tbBldg, html body:has(#tbTroPop.open) #tbBldg { left: 6px !important; top: 6px !important; }
-  }
-  @media (min-aspect-ratio: 1/1) and (max-height: 400px) {
-    html body .tb-full#allDone, html body .tb-full#hDone { bottom: 78px; padding: 4px; }
-    html body .tb-full > .panel.panel, html body .tb-full > .done-panel.done-panel { padding: 7px 20px 11px; } html body .tb-full#allDone .ad-body, html body .tb-full#hDone .ad-body { gap: 5px; }
-    html body .tb-full#allDone h3, html body .tb-full#hDone h3 { font-size: 20px !important; } html body .tb-full#allDone p { font-size: 14px; line-height: 1.25; }
-    html body .tb-full#allDone .ok, html body .tb-full#hDone .ok { min-height: 38px; padding-top: 2px; padding-bottom: 2px; } html body .tb-full#allDone .ok .bl-logo { width: 34px !important; height: 34px !important; }
-  }
-  @media (min-aspect-ratio: 1/1) and (max-height: 500px) {
-    #tbWon .tp-box, #tbTroPop .tp-box { display: grid; grid-template-columns: 210px 1fr; column-gap: 20px; align-content: center; justify-items: center; padding: 16px 24px 20px; }
-    #tbTroPop .tp-box { width: min(660px, 100%); padding-right: 80px; }   /* room for its X */
-    #tbWon .tr-won, #tbTroPop .tp-row { grid-column: 1; grid-row: 1 / span 4; align-self: center; width: 100%; margin: 0; } #tbWon .tr-won { height: 190px; }
-    #tbWon .tp-box > :is(h3, .tp-name, .tp-how, .tp-ok), #tbTroPop .tp-box > :is(h3, .tp-how, .tp-go) { grid-column: 2; align-self: center; }
-    #tbWon h3 { font-size: 26px; } #tbWon .tp-name, #tbTroPop h3 { font-size: 22px; } #tbWon .tp-how, #tbTroPop .tp-how { font-size: 17px; margin-bottom: 12px; } #tbWon .tp-ok, #tbTroPop .tp-go { min-height: 46px; }
-  }
 </style>
 <nav id="tb" aria-label="My things">
   <!-- The order (Mac, Dec 17, 2026): trash, health, money, careers, trophies, backpack, doll. The opening tutorial follows this order left to right (activity-rules.md) -->
@@ -2106,19 +2071,6 @@
   const townIcons = () => document.querySelectorAll('button').forEach(b => { if (!b.querySelector('img') && b.textContent.trim() === 'Back to town') { b.classList.add('has-town'); b.insertAdjacentHTML('afterbegin', `<img class="back-ic" src="${ROOT}items/town-icon.webp" alt="">`); } });
   const takeBack = () => { townIcons(); const b = document.querySelector('#closet .cl-back') || document.querySelector('header .backtown, #backMap, .tool.town.back'); if (b) tbTakeBack(b); tbTopFit(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', takeBack); else setTimeout(takeBack);
-  // the thanks card on a phone uses the whole screen (see .tb-full above): it moves to the page when it opens, and back to its place in the game on a bigger screen
-  function fullCard() {
-    ['allDone', 'hDone'].forEach(id => {
-      const el = document.getElementById(id); if (!el) return; const home = el.parentNode, next = el.nextSibling;
-      const fit = () => {
-        if (!el.classList.contains('open')) return;
-        const small = innerWidth <= 760 || innerHeight <= 600; if (small === el.classList.contains('tb-full')) return;
-        el.classList.toggle('tb-full', small); if (small) document.body.appendChild(el); else home.insertBefore(el, next && next.parentNode === home ? next : null);
-      };
-      new MutationObserver(fit).observe(el, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', fit); fit();
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fullCard); else fullCard();
   addEventListener('resize', tbTopFit); setInterval(tbTopFit, 700);
 
   // ---- pop-ups: one open at a time ----
@@ -2615,28 +2567,18 @@ document.addEventListener('click', function (e) {
     if (!nudged) { nudged = true; dispatchEvent(new Event('resize')); nudged = false; }
   }
   addEventListener('resize', function () { if (!nudged) setTimeout(fit, 60); });
-  var byBtn = false, slid = 0, tx = 0, ty = 0;
-  d.addEventListener('touchstart', function (e) { var t = e.touches[0]; tx = t.clientX; ty = t.clientY; }, { capture: true, passive: true });
-  ['touchmove', 'touchend', 'touchcancel'].forEach(function (n) { d.addEventListener(n, function (e) { var t = e.changedTouches[0]; if (t && Math.hypot(t.clientX - tx, t.clientY - ty) > 10) slid = Date.now(); }, { capture: true, passive: true }); });
   function sync() {
     var on = !!now(); el.classList.toggle('fs', on); fit(); if (!on) { nudged = true; dispatchEvent(new Event('resize')); nudged = false; } setTimeout(fit, 300); b.classList.toggle('on', on); b.title = on ? 'Exit full screen' : 'Full screen'; b.setAttribute('aria-label', b.title);
-    // Safari ends full screen by itself when a finger swipes down, and a page can't stop that (Mac, Jan 1, 2027):
-    // when a swipe ended it, not the button, the next tap brings it back
-    var swiped = !on && !byBtn && !leaving && Date.now() - slid < 1500; byBtn = false;
-    if (swiped) { arm(); return; }
     if (!leaving) try { if (on) localStorage.setItem('myTown.fullScreen', '1'); else localStorage.removeItem('myTown.fullScreen'); } catch (e) {}
   }
   d.addEventListener('fullscreenchange', sync); d.addEventListener('webkitfullscreenchange', sync);
-  b.addEventListener('click', function (e) { e.stopPropagation(); if (now()) { byBtn = true; exit.call(d); } else go(); });
+  b.addEventListener('click', function (e) { e.stopPropagation(); if (now()) exit.call(d); else go(); });
   var want = false; try { want = !!localStorage.getItem('myTown.fullScreen'); } catch (e) {}
-  var evs = ['pointerup', 'touchend', 'click', 'keydown'];
-  function again(e) {
-    if (e.target === b || (b.contains && b.contains(e.target))) return;
-    if (Date.now() - slid < 400 || (e.pointerType === 'touch' && e.type === 'pointerup')) return;   // the end of a swipe is not a tap; a finger's tap comes as touchend
-    evs.forEach(function (n) { d.removeEventListener(n, again, true); }); if (!now()) go();
+  if (want) {
+    var evs = ['pointerup', 'touchend', 'click', 'keydown'];
+    var again = function (e) { if (e.target === b || (b.contains && b.contains(e.target))) return; evs.forEach(function (n) { d.removeEventListener(n, again, true); }); if (!now()) go(); };
+    evs.forEach(function (n) { d.addEventListener(n, again, true); });
   }
-  function arm() { evs.forEach(function (n) { d.addEventListener(n, again, true); }); }
-  if (want) arm();
 })();
 </script>
 <!-- The building button always works (Mac, Dec 16, 2026): when a pop-up's dim covers the task bar, a bright copy of the button sits on top of it. -->
@@ -4978,14 +4920,7 @@ document.getElementById('bldgLogo').innerHTML = `<img src="${ART.vetLogo}" alt="
 // short screens (a phone on its side) keep the full size
 // the toolbar's doll button stands taller than the bar: when the frame would reach down to it, the (centered) frame
 // stays short or narrow enough to end before it, whichever keeps the room bigger
-function tbW(g, fr, barH, k) {
-  const tb = document.getElementById('tb'), me = document.getElementById('tbMe');
-  if (!tb || !me || !me.offsetWidth) return Infinity;
-  const ts = getComputedStyle(tb), t = tb.getBoundingClientRect(), m = me.getBoundingClientRect(), gr = g.getBoundingClientRect();
-  const meLeft = innerWidth - (parseFloat(ts.right) || 0) - (t.right - m.left), meTop = innerHeight - (parseFloat(ts.bottom) || 0) - (t.bottom - m.top);
-  const free = meTop - 8 - fr.getBoundingClientRect().top - barH;   // room height that still ends above the doll button
-  return Math.max(280, free * k);   // the toolbar is one bar across the bottom (Dec 3, 2026): the frame always ends above it
-}
+function tbW() { return Infinity; }   // the toolbar's doll may stand over the floor's corner (Mac, Jan 1, 2027); tbRoom keeps the frame above the bar
 function tbRoom(g, refit) {
   const tb = document.getElementById('tb'); if (!tb) return 0;
   if (!tb.tbFit) { tb.tbFit = 1; new ResizeObserver(() => refit()).observe(tb); }
