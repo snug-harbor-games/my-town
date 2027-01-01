@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Town</title>
+<!-- opened from the Home Screen there are no browser bars, so nothing can end full screen (Mac, Jan 1, 2027) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="images/home-screen-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Town">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
@@ -420,7 +425,7 @@
   .sh-close svg { width: 22px; height: 22px; }
   .sh-close:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
   .sh-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 12px; padding: 8px 6px 6px; }
-  .sh-card { touch-action: none; position: relative; min-height: 0; border: none; border-radius: 22px; background: #fdeee2; display: flex; align-items: center; justify-content: center; padding: 12px 12px 50px; cursor: pointer; font-family: inherit; transition: transform .15s, box-shadow .15s; }
+  .sh-card { touch-action: pan-y; position: relative; min-height: 0; border: none; border-radius: 22px; background: #fdeee2; display: flex; align-items: center; justify-content: center; padding: 12px 12px 50px; cursor: pointer; font-family: inherit; transition: transform .15s, box-shadow .15s; }
   .sh-card img { max-width: 86%; max-height: 100%; object-fit: contain; pointer-events: none; transition: transform .2s; }
   .sh-card:hover, .sh-card:focus-visible { transform: translateY(-4px); box-shadow: 0 0 0 5px #ffe970, 0 8px 18px rgba(63, 85, 115, .2); outline: none; }
   .sh-card:hover::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 8px; }   /* the card lifts 4px: this keeps the pointer on it at the bottom edge, so it never shakes (Mac, Dec 25, 2026) */
@@ -463,7 +468,7 @@
   .sh-filter { flex: 1; min-height: 26px; padding: 0 6px; border: none; border-radius: 8px; background: #fdeee2; color: var(--shl); font: bold 13px Verdana, Geneva, sans-serif; cursor: pointer; transition: background .21s, transform .158s; }
   .sh-filter.active { background: #e0906f; color: #fff; transform: translateY(-1px); }
   .sh-tabs[hidden], .sh-filters[hidden] { display: none; }
-  .sh-grid.clothes { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); grid-auto-rows: 200px; overflow-y: auto; align-content: start; }
+  .sh-grid.clothes { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); grid-auto-rows: 200px; overflow-y: auto; overscroll-behavior: contain; align-content: start; }
   .sh-grid.clothes .sh-card { padding: 52px 14px 14px; }   /* no names (Mac, Nov 25, 2026): the piece sits below the price tag */
   /* games, toys and food: pages of 4, two on top and two below, with arrows to turn the page (Mac, Nov 29, 2026) */
   .sh-body { flex: 1; min-height: 0; display: flex; align-items: stretch; gap: 12px; }
@@ -474,6 +479,7 @@
   .sh-pg[hidden] { display: none; } .sh-pg.off { visibility: hidden; }
   #shGrid.paged { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); grid-auto-rows: 0; overflow: hidden; }
   .sh-panel.paged { width: min(96%, 1080px); }
+  .sh-card.mine { touch-action: none; }   /* a game you own is dragged to the trash; every other card scrolls the list (Mac, Jan 1, 2027) */
   .sh-card.owned { cursor: default; } .sh-card.owned img { opacity: .55; }
   /* Arcade (Mac, Nov 29, 2026): games you don't have are faded gray with a lock, like Dress Up's closet */
   .sh-card.locked { background: #f2f1f4; } .sh-card.locked img { filter: grayscale(.85); opacity: .7; }
@@ -3148,18 +3154,28 @@ document.addEventListener('click', function (e) {
     if (!nudged) { nudged = true; dispatchEvent(new Event('resize')); nudged = false; }
   }
   addEventListener('resize', function () { if (!nudged) setTimeout(fit, 60); });
+  var byBtn = false, slid = 0, tx = 0, ty = 0;
+  d.addEventListener('touchstart', function (e) { var t = e.touches[0]; tx = t.clientX; ty = t.clientY; }, { capture: true, passive: true });
+  ['touchmove', 'touchend', 'touchcancel'].forEach(function (n) { d.addEventListener(n, function (e) { var t = e.changedTouches[0]; if (t && Math.hypot(t.clientX - tx, t.clientY - ty) > 10) slid = Date.now(); }, { capture: true, passive: true }); });
   function sync() {
     var on = !!now(); el.classList.toggle('fs', on); fit(); if (!on) { nudged = true; dispatchEvent(new Event('resize')); nudged = false; } setTimeout(fit, 300); b.classList.toggle('on', on); b.title = on ? 'Exit full screen' : 'Full screen'; b.setAttribute('aria-label', b.title);
+    // Safari ends full screen by itself when a finger swipes down, and a page can't stop that (Mac, Jan 1, 2027):
+    // when a swipe ended it, not the button, the next tap brings it back
+    var swiped = !on && !byBtn && !leaving && Date.now() - slid < 1500; byBtn = false;
+    if (swiped) { arm(); return; }
     if (!leaving) try { if (on) localStorage.setItem('myTown.fullScreen', '1'); else localStorage.removeItem('myTown.fullScreen'); } catch (e) {}
   }
   d.addEventListener('fullscreenchange', sync); d.addEventListener('webkitfullscreenchange', sync);
-  b.addEventListener('click', function (e) { e.stopPropagation(); if (now()) exit.call(d); else go(); });
+  b.addEventListener('click', function (e) { e.stopPropagation(); if (now()) { byBtn = true; exit.call(d); } else go(); });
   var want = false; try { want = !!localStorage.getItem('myTown.fullScreen'); } catch (e) {}
-  if (want) {
-    var evs = ['pointerup', 'touchend', 'click', 'keydown'];
-    var again = function (e) { if (e.target === b || (b.contains && b.contains(e.target))) return; evs.forEach(function (n) { d.removeEventListener(n, again, true); }); if (!now()) go(); };
-    evs.forEach(function (n) { d.addEventListener(n, again, true); });
+  var evs = ['pointerup', 'touchend', 'click', 'keydown'];
+  function again(e) {
+    if (e.target === b || (b.contains && b.contains(e.target))) return;
+    if (Date.now() - slid < 400 || (e.pointerType === 'touch' && e.type === 'pointerup')) return;   // the end of a swipe is not a tap; a finger's tap comes as touchend
+    evs.forEach(function (n) { d.removeEventListener(n, again, true); }); if (!now()) go();
   }
+  function arm() { evs.forEach(function (n) { d.addEventListener(n, again, true); }); }
+  if (want) arm();
 })();
 </script>
 <!-- The building button always works (Mac, Dec 16, 2026): when a pop-up's dim covers the task bar, a bright copy of the button sits on top of it. -->

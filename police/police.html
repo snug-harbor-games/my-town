@@ -2419,18 +2419,28 @@ document.addEventListener('click', function (e) {
     if (!nudged) { nudged = true; dispatchEvent(new Event('resize')); nudged = false; }
   }
   addEventListener('resize', function () { if (!nudged) setTimeout(fit, 60); });
+  var byBtn = false, slid = 0, tx = 0, ty = 0;
+  d.addEventListener('touchstart', function (e) { var t = e.touches[0]; tx = t.clientX; ty = t.clientY; }, { capture: true, passive: true });
+  ['touchmove', 'touchend', 'touchcancel'].forEach(function (n) { d.addEventListener(n, function (e) { var t = e.changedTouches[0]; if (t && Math.hypot(t.clientX - tx, t.clientY - ty) > 10) slid = Date.now(); }, { capture: true, passive: true }); });
   function sync() {
     var on = !!now(); el.classList.toggle('fs', on); fit(); if (!on) { nudged = true; dispatchEvent(new Event('resize')); nudged = false; } setTimeout(fit, 300); b.classList.toggle('on', on); b.title = on ? 'Exit full screen' : 'Full screen'; b.setAttribute('aria-label', b.title);
+    // Safari ends full screen by itself when a finger swipes down, and a page can't stop that (Mac, Jan 1, 2027):
+    // when a swipe ended it, not the button, the next tap brings it back
+    var swiped = !on && !byBtn && !leaving && Date.now() - slid < 1500; byBtn = false;
+    if (swiped) { arm(); return; }
     if (!leaving) try { if (on) localStorage.setItem('myTown.fullScreen', '1'); else localStorage.removeItem('myTown.fullScreen'); } catch (e) {}
   }
   d.addEventListener('fullscreenchange', sync); d.addEventListener('webkitfullscreenchange', sync);
-  b.addEventListener('click', function (e) { e.stopPropagation(); if (now()) exit.call(d); else go(); });
+  b.addEventListener('click', function (e) { e.stopPropagation(); if (now()) { byBtn = true; exit.call(d); } else go(); });
   var want = false; try { want = !!localStorage.getItem('myTown.fullScreen'); } catch (e) {}
-  if (want) {
-    var evs = ['pointerup', 'touchend', 'click', 'keydown'];
-    var again = function (e) { if (e.target === b || (b.contains && b.contains(e.target))) return; evs.forEach(function (n) { d.removeEventListener(n, again, true); }); if (!now()) go(); };
-    evs.forEach(function (n) { d.addEventListener(n, again, true); });
+  var evs = ['pointerup', 'touchend', 'click', 'keydown'];
+  function again(e) {
+    if (e.target === b || (b.contains && b.contains(e.target))) return;
+    if (Date.now() - slid < 400 || (e.pointerType === 'touch' && e.type === 'pointerup')) return;   // the end of a swipe is not a tap; a finger's tap comes as touchend
+    evs.forEach(function (n) { d.removeEventListener(n, again, true); }); if (!now()) go();
   }
+  function arm() { evs.forEach(function (n) { d.addEventListener(n, again, true); }); }
+  if (want) arm();
 })();
 </script>
 <!-- The building button always works (Mac, Dec 16, 2026): when a pop-up's dim covers the task bar, a bright copy of the button sits on top of it. -->
