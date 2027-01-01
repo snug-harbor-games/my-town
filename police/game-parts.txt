@@ -188,7 +188,7 @@ GOOD.snd = 'good';   // a step done or a right answer: Mac's sound (Dec 28, 2026
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let busy = false;
-const WAY = /map/.test(location.hash);   // police.html is Lost and Found; police.html#map is Find the Way
+const WAY = /map/.test(location.hash), CROSS = /cross/.test(location.hash);   // police.html is Lost and Found; police.html#map is Find the Way; police.html#cross is Safe Crossing
 
 function svgPt(e) { const p = room.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(room.getScreenCTM().inverse()); }
 function add(markup, parent) { (parent || room).insertAdjacentHTML('beforeend', markup); return (parent || room).lastElementChild; }
@@ -383,7 +383,7 @@ const HANDLERS_FIND = {
 // ---------- the card goes on the tray with the thing, then the tray slides away ----------
 let card = null;
 box.addEventListener('pointerdown', e => {
-  if (WAY || step !== 2 || busy || card || e.target.closest('button')) return;
+  if (WAY || CROSS || step !== 2 || busy || card || e.target.closest('button')) return;
   e.preventDefault(); try { box.setPointerCapture(e.pointerId); } catch (err) {}
   card = { x: e.clientX, y: e.clientY, r: box.getBoundingClientRect() }; box.classList.add('held'); box.style.transition = 'none'; quiet();
 });
@@ -412,6 +412,7 @@ async function onTray(r) {
 // the guided hand, when a player seems unsure: the thing they tapped goes to the tray, or the card goes to the tray (activity-rules.md 6)
 addEventListener('load', () => tbUnsure('#stage', () => {
   if (WAY) return wayHint();
+  if (CROSS) return crossHint();
   if (busy || drag || card || !P) return null;
   if (step === 1) { const g = T(lastTap || P.shelf[0]); return { k: 'find' + turn, from: g.querySelector('.art'), to: tbAt(room, 1000, TRAY.y - 30) }; }
   return step === 2 ? { k: 'card' + turn, from: box, to: tbAt(room, CARD.x, CARD.y - 60) } : null;
@@ -522,6 +523,149 @@ const wayHint = () => {
   return { k: 'way' + turn + '-' + W.i, from: g.querySelector('.art'), to: tbAt(room, ...(n ? corner(n) : W.owner)) };
 };
 
+// ---------- Safe Crossing (Mac, Dec 31, 2026; ideas/police-station-plan.md): three crossings. Put on the vest, look left, right, and left, hold up the paddle so the cars stop, help everyone cross ----------
+// Nobody is ever hit: people only leave the sidewalk when the cars have stopped. Farther up the picture is farther away, so everything is drawn smaller there: near(y) is 1 on our sidewalk.
+const near = y => (306 + (y - 470) * .721) / 695;
+const TALL = 420, OFF = { x: 300, y: 1012 }, MID = { x: 1000, y: 706 }, FAR_Y = 468, KIT = { x: 1650, y: 1076 };   // how tall people are on our sidewalk; the officer's place, and in the road; the far sidewalk; where the vest and the paddle wait
+const LANES = { left: { y: 884, dir: 1, line: 452, go: 560 }, right: { y: 640, dir: -1, line: 1392, go: 400 } };   // cars from the left drive in the near lane, cars from the right in the far lane. line: where the front stops
+const CAR_LONG = { red: 470, blue: 530, taxi: 540, pickup: 570, van: 600, garbage: 690, bus: 820 };   // real sizes next to each other
+const CAR_IDS = Object.keys(ART).filter(k => k.startsWith('car-')).map(k => k.slice(4));
+const CW = { people: [], looks: 0, queue: [], cars: [], walkers: [], over: 0, officer: null, wait: false };
+const LOOKS = ['left', 'right', 'left'], TRAFFIC = [['left', 'left'], ['left', 'right', 'left'], ['left', 'right', 'left', 'right', 'right']], WALKERS = [2, 3, 4];
+const ARROW = (d, col) => `<path d="M${d * 24} 0 L${d * -2} -24 L${d * -2} -9 L${d * -24} -9 L${d * -24} 9 L${d * -2} 9 L${d * -2} 24 Z" fill="${col}" stroke="${col}" stroke-width="5" stroke-linejoin="round"/>`;
+// everything on the street is drawn standing on (0, 0) and then put in its place
+function place(g, x, y, turn) { g.x = x; g.y = y; g.style.transition = 'none'; g.style.transformBox = 'view-box'; g.style.transformOrigin = '0 0'; g.style.transform = `translate(${x}px, ${y}px) scale(${near(y)})${turn ? ` rotate(${turn}deg)` : ''}`; }
+function layers() { const box = G('things'), l = [...box.children], s = l.slice().sort((a, b) => (a.y || 0) - (b.y || 0)); if (l.some((g, i) => g !== s[i])) s.forEach(g => box.appendChild(g)); }   // whoever is nearer is in front
+const shadow = (rx, ry) => `<ellipse cy="-2" rx="${rx}" ry="${ry}" fill="#3b2a4a" opacity=".2"/>`;
+const standing = (key, h) => { const [W, H] = SIZE[key], w = h * W / H; return `<image href="${ART[key]}" x="${-w / 2}" y="${-h}" width="${w}" height="${h}"/>`; };
+function actor(id, art, x, y, cls, rx) { const g = thing(id, art, cls); g.insertAdjacentHTML('afterbegin', shadow(rx || 70, 13)); place(g, x, y); return g; }
+// walking: a soft step up and down, a little smaller the farther away
+function walk(g, x, y, ms) {
+  const x0 = g.x, y0 = g.y, t0 = performance.now(), steps = Math.max(2, Math.round(ms / 260));
+  return new Promise(done => { const go = now => {
+    if (!g.isConnected) return done(); const t = Math.min(1, (now - t0) / ms), e = t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
+    place(g, x0 + (x - x0) * e, y0 + (y - y0) * e, t < 1 ? Math.sin(t * steps * Math.PI) * 2 : 0); layers(); if (t < 1) requestAnimationFrame(go); else done();
+  }; requestAnimationFrame(go); });
+}
+// the officer: the same doll with and without the vest, and the paddle in the hand, held by its handle with the fingers in front of it
+const HAND = { x: .402 * .3732 * TALL, y: -.277 * TALL }, PADDLE = 184, VEST_H = .245 * TALL;
+const paddleArt = () => { const [W, H] = SIZE['cross-paddle'], w = PADDLE * W / H; return `<image href="${ART['cross-paddle']}" x="${-w / 2}" y="${-PADDLE + 22}" width="${w}" height="${PADDLE}"/>`; };
+function officerArt(vest, paddle) {
+  const key = vest ? 'cross-police-vest' : 'cross-police', doll = standing(key, TALL);
+  return doll + (paddle ? `<g transform="translate(${HAND.x} ${HAND.y}) rotate(20)">${paddleArt()}</g><clipPath id="fingers"><rect x="${HAND.x - 14}" y="${HAND.y - 9}" width="40" height="52"/></clipPath><g clip-path="url(#fingers)">${doll}</g>` : '');
+}
+function dressOfficer(vest, paddle) { CW.officer.querySelectorAll('.art, .ring').forEach(g => { g.innerHTML = officerArt(vest, paddle); }); }
+// the cars
+function addCar(side, stop) {
+  const last = CW.cars.length ? CW.cars[CW.cars.length - 1].k : CW.lastCar, k = rnd(CAR_IDS.filter(c => c !== last && !CW.cars.some(o => o.k === c))) || rnd(CAR_IDS), L = LANES[side], [W, H] = SIZE['car-' + k], w = CAR_LONG[k] || 540, h = w * H / W; CW.lastCar = k;
+  const g = actor('car', `<g transform="scale(${L.dir} 1)"><image href="${ART['car-' + k]}" x="${-w}" y="${-h}" width="${w}" height="${h}"/></g>`, L.dir > 0 ? -30 : 2030, L.y, '', 1);
+  g.querySelector('ellipse').remove(); g.insertAdjacentHTML('afterbegin', `<ellipse cx="${-L.dir * w / 2}" cy="-4" rx="${w * .48}" ry="13" fill="#3b2a4a" opacity=".25"/>`); g.style.pointerEvents = 'none';
+  const car = { g, k, side, w: w * near(L.y), v: L.go, stop, x: g.x }; CW.cars.push(car); layers(); return car;
+}
+const past = c => LANES[c.side].dir > 0 ? c.x - c.w > 1330 : c.x + c.w < 680;   // all of it has gone over the crosswalk
+const coming = side => CW.queue.includes(side) || CW.cars.some(c => c.side === side && !past(c));
+let clock = 0;
+function drive(now) {
+  if (!CW.running) return; const dt = Math.min(.12, (now - clock) / 1000 || 0); clock = now;
+  for (const c of CW.cars.slice()) {
+    const L = LANES[c.side]; let v = L.go;
+    if (c.stop) { const left = (c.stop - c.x) * L.dir; v = left <= 1 ? 0 : Math.min(L.go, Math.max(90, left * 2.6)); if (left <= 1) c.x = c.stop; }
+    else v = Math.min(L.go, (c.v || 0) + 420 * dt);
+    c.v = v; c.x += v * dt * L.dir; place(c.g, c.x, L.y);
+    if (!c.stop && (L.dir > 0 ? c.x - c.w > 2040 : c.x + c.w < -40)) { c.g.remove(); CW.cars.splice(CW.cars.indexOf(c), 1); }
+  }
+  for (const side in LANES) if (CW.queue.includes(side)) { const l = CW.cars.filter(c => c.side === side).pop(); if (!l || (LANES[side].dir > 0 ? l.x - l.w > 260 : l.x + l.w < 1740)) { CW.queue.splice(CW.queue.indexOf(side), 1); addCar(side); } }
+  if (CW.cars.length || CW.queue.length) requestAnimationFrame(drive); else CW.running = false;
+}
+function traffic() { if (!CW.running) { CW.running = true; clock = performance.now(); requestAnimationFrame(drive); } }
+
+const streetBack = () => `<image href="${ART.bgStreet}" x="0" y="0" width="2000" height="1125" preserveAspectRatio="none"/>`;
+async function nextCrossing() {
+  busy = true; quiet(); hush(); CW.running = false; CW.cars = []; CW.queue = []; CW.over = 0; CW.looks = 0;
+  CW.people = mix(['a', 'b', 'c', 'd', 'e', 'f'].filter(p => !CW.people.includes(p))).concat(mix(CW.people)).slice(0, WALKERS[turn]);   // new people first
+  const draw = () => {
+    step = turn ? 1 : 0; drawTasks(true); scene(streetBack()); G('behind').innerHTML = '';
+    CW.officer = actor('officer', officerArt(turn > 0, false), OFF.x, OFF.y);
+    const n = CW.people.length; CW.walkers = CW.people.map((p, i) => { const g = actor('walker-' + i, standing('person-' + p + '-all', TALL), 1000 + (i - (n - 1) / 2) * 150, FAR_Y); g.home = [g.x, g.y]; g.insertAdjacentHTML('afterbegin', `<rect x="-165" y="${-TALL - 40}" width="330" height="${TALL + 90}" fill="transparent"/>`); return g; });
+    layers(); if (!turn) kit('vest');
+  };
+  if (turn) await turnTo(draw); else { draw(); await wait(400); }
+  busy = false; if (turn) startLook(); else guide('Put on the vest.');
+}
+// the vest or the paddle waits in a cream box on our sidewalk until it is used
+function kit(id) {
+  const vest = id === 'vest', h = vest ? VEST_H : PADDLE, [W, H] = SIZE[vest ? 'cross-vest' : 'cross-paddle'], w = h * W / H, art = vest ? `<image href="${ART['cross-vest']}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/>` : `<g transform="translate(0 ${PADDLE / 2 - 22})">${paddleArt()}</g>`;
+  add(`<rect id="kitBox" class="fade" x="${KIT.x - 100}" y="${KIT.y - 228}" width="200" height="244" rx="26" fill="#fffaf5" stroke="#3d5278" stroke-width="6"/>`, G('behind'));
+  const g = thing(id, art, 'pick on'); g.insertAdjacentHTML('afterbegin', '<rect x="-110" y="-125" width="220" height="250" fill="transparent"/>'); g.x = KIT.x; g.y = KIT.y; g.home = [KIT.x, KIT.y - 106]; G('fx').appendChild(g); carry(g, ...g.home);
+}
+function carry(g, x, y, ms) { g.at = [x, y]; g.style.transformBox = 'view-box'; g.style.transformOrigin = '0 0'; g.style.transition = ms ? `transform ${ms}ms ease-in-out` : 'none'; g.style.transform = `translate(${x}px, ${y}px)`; }
+const KIT_DRAG = {
+  grab(d) { quiet(); d.a = d.g.at.slice(); G('fx').appendChild(d.g); },
+  move(d) { carry(d.g, d.a[0] + d.x - d.x0, d.a[1] + d.y - d.y0); },
+  drop(d) {
+    const [x, y] = d.g.at, o = CW.officer, hit = (px, py) => Math.abs(px - o.x) < 190 && py > o.y - TALL - 60 && py < o.y + 90;
+    if (!hit(x, y) && !hit(d.x, d.y) && !(d.id === 'paddle' && y < 940 && x > 600 && x < 1400)) { if (Math.hypot(d.x - d.x0, d.y - d.y0) < 12) shakeIt(d.g); carry(d.g, ...d.g.home, 300); return true; }
+    (d.id === 'vest' ? vestOn : paddleUp)(d.g); return true;
+  },
+};
+async function vestOn(g) {
+  busy = true; quiet(); g.classList.remove('on', 'pick'); const o = CW.officer; carry(g, o.x, o.y - TALL * (1 - .473), 220); await wait(230);
+  dressOfficer(true, false); g.remove(); G('kitBox').classList.add('gone'); beep(GOOD); starBurst(o.x, o.y - TALL * .5); await wait(1100); const k = G('kitBox'); if (k) k.remove();
+  busy = false; step = 1; drawTasks(true); startLook();
+}
+// ---------- Look: left, right, and left again ----------
+function startLook() {
+  CW.looks = 0; CW.queue = TRAFFIC[turn].slice(); traffic();
+  add('<g id="looks"></g>', G('fx')); lookCards(); if (!turn) guide('Look left, right, and left again.');
+}
+function lookCards() {
+  const now = CW.looks, due = LOOKS[now];
+  G('looks').innerHTML = `<rect x="775" y="34" width="450" height="146" rx="34" fill="#fffaf5"/>` + LOOKS.map((s, i) => `<g transform="translate(${860 + i * 140} 107)"><circle r="54" fill="${i < now ? '#5fae7a' : i === now ? '#ffc94d' : '#e8eef7'}"/>${ARROW(s === 'left' ? -1 : 1, i < now ? '#fff' : '#3d5278')}</g>`).join('') +
+    ['left', 'right'].map(s => { const d = s === 'left' ? -1 : 1, x = s === 'left' ? 96 : 1904; return `<g class="side" data-side="${s}" style="cursor:pointer"><rect x="${d < 0 ? 0 : 1000}" y="200" width="1000" height="916" fill="transparent"/><g transform="translate(${x} 300)" class="arrow" id="look-${s}"><circle r="74" cy="7" fill="#283a5a"/><circle r="74" fill="${s === due ? '#ffc94d' : '#fffaf5'}"/><g transform="scale(1.5)">${ARROW(d, '#3d5278')}</g></g></g>`; }).join('');
+}
+function look(side) {
+  if (busy || step !== 1 || !G('looks')) return; quiet(); if (window.tbGuideOff) tbGuideOff();
+  const due = LOOKS[CW.looks];
+  if (side !== due) { beep(SAD, 'bad'); blinkLook(due); return; }
+  if (coming(side)) { beep(SAD, 'bad'); guide(side === 'left' ? 'A car is coming from the left. Wait for it.' : 'A car is coming from the right. Wait for it.'); blinkLook(side); return; }   // look again when it has gone by
+  CW.looks++; beep(TICK); lookCards(); if (CW.looks < 3) return;
+  busy = true; beep(GOOD); setTimeout(() => { const l = G('looks'); if (l) l.remove(); busy = false; step = 2; drawTasks(true); kit('paddle'); if (!turn) guide('Give the officer the stop paddle.'); }, 900);
+}
+function blinkLook(side) { const a = G('look-' + side); a.style.animation = 'blink .5s ease-in-out 2'; setTimeout(() => { a.style.animation = ''; }, 1000); }
+room.addEventListener('click', e => { if (!CROSS) return; const s = e.target.closest('.side'); if (s) look(s.dataset.side); });
+// ---------- Stop: the paddle goes up, the cars stop at their line, and only then the officer walks out ----------
+async function paddleUp(g) {
+  busy = true; quiet(); g.classList.remove('on', 'pick'); const o = CW.officer; carry(g, o.x + HAND.x + 18, o.y + HAND.y - 78, 220); await wait(230);
+  dressOfficer(true, true); g.remove(); G('kitBox').classList.add('gone'); beep(GOOD);
+  const sides = turn ? ['left', 'right'] : ['left'], cars = sides.map(s => addCar(s, LANES[s].line)); traffic();
+  for (let n = 0; n < 80 && cars.some(c => c.x !== c.stop); n++) await wait(100);
+  await walk(o, MID.x, MID.y, 1900); const k = G('kitBox'); if (k) k.remove();
+  step = 3; drawTasks(true); CW.walkers.forEach(w => w.classList.add('pick', 'on')); busy = false; if (!turn) guide('Help everyone cross the street.');
+}
+// ---------- Cross: lead each person over the crosswalk to our sidewalk ----------
+const half = y => y < 505 ? 330 : y > 930 ? 440 : (336 + (y - 512) * .721) / 2;   // they stay on the crosswalk
+const CROSS_DRAG = {
+  grab(d) { quiet(); d.x1 = d.g.x; d.y1 = d.g.y; },
+  move(d) { const y = Math.max(FAR_Y, Math.min(1006, d.y1 + d.y - d.y0)), h = half(y); place(d.g, Math.max(1000 - h, Math.min(1000 + h, d.x1 + d.x - d.x0)), y); layers(); },
+  drop(d) { const g = d.g; layers(); if (g.y > 720) { arrive(g); return true; } g.classList.remove('pick'); walk(g, ...g.home, Math.max(200, (g.y - FAR_Y) * 4)).then(() => g.classList.add('pick')); return true; },   // past the middle they finish by themselves
+};
+async function arrive(g) {
+  g.classList.remove('pick', 'on'); const spots = [700, 1300, 540, 1460], x = spots.filter(s => !CW.walkers.some(w => w.spot === s)).sort((a, b) => Math.abs(a - g.x) - Math.abs(b - g.x))[0]; g.spot = x;
+  await walk(g, x, 1000, 250 + Math.hypot(x - g.x, 1000 - g.y) * 2.6); beep(TICK); if (++CW.over < CW.walkers.length) return;
+  busy = true; quiet(); beep(GOOD); starBurst(1000, 830); step = 4; drawTasks(); await wait(700);
+  await walk(CW.officer, OFF.x, OFF.y, 2000); dressOfficer(true, false); CW.cars.forEach(c => { c.stop = 0; c.v = 0; }); traffic(); await wait(1500);   // everyone is on the sidewalk, so the paddle comes down and the cars go on
+  if (++turn < COUNT) return nextCrossing();
+  SAVE.set('cross', SAVE.get('cross', 0) + 1); CW.running = false;
+  payMe(10, 'Helped people cross the street at the Police Station', 'You stopped the cars and helped 9 people cross safely.', 'Help more people');
+}
+const crossHandler = id => step === 3 && id.startsWith('walker') ? CROSS_DRAG : (step === 0 && id === 'vest') || (step === 2 && id === 'paddle') ? KIT_DRAG : null;
+function crossHint() {
+  if (busy || drag) return null; const o = CW.officer;
+  if (step === 0 || step === 2) { const g = T(step ? 'paddle' : 'vest'); return g && { k: 'kit' + turn + step, from: g.querySelector('.art'), to: tbAt(room, o.x, o.y - TALL / 2) }; }
+  if (step === 3) { const g = CW.walkers.find(w => w.classList.contains('pick')); return g && { k: 'walk' + turn + CW.over, from: g.querySelector('.art'), to: tbAt(room, g.x < 1000 ? 820 : 1180, 960) }; }
+  return null;
+}
+
 // ---------- dragging: press on a thing, carry it, let go ----------
 let drag = null;
 // the arrow keys (Mac, Dec 29, 2026): the same ones as the go-karts and arcade machines (tools/keypad.js). One press walks one block.
@@ -544,7 +688,7 @@ if (WAY) {
   pad.el.addEventListener('pointerdown', e => { const b = e.target.closest('.kp'); if (b) { keyWalk(b.dataset.k); padLight(); } });
   ['pointerup', 'pointercancel', 'pointermove'].forEach(n => addEventListener(n, () => { if (!pad.el.hidden) padLight(); }));
 }
-const handlerFor = () => WAY ? (step ? HANDLERS_WAY : null) : step === 1 ? HANDLERS_FIND : null;   // each: { grab(d), drop(d) }
+const handlerFor = id => CROSS ? crossHandler(id) : WAY ? (step ? HANDLERS_WAY : null) : step === 1 ? HANDLERS_FIND : null;   // each: { grab(d), drop(d) }
 room.addEventListener('pointerdown', e => {
   const g = e.target.closest('.thing'); if (!g || busy || drag) return;
   const id = g.dataset.id, h = handlerFor(id);
@@ -582,10 +726,12 @@ const im = (k, h) => { const [W, H] = SIZE[k], w = h * W / H; return `<image hre
 const ICON = {
   read: () => `<image href="${ART['person-' + PEOPLE[Math.min(turn, COUNT - 1)]]}" x="-20" y="-20" width="40" height="40"/>`,
   pet: () => im('pet-' + PETS_NOW[Math.min(turn, COUNT - 1)], 42), walk: () => im('b-park', 42), home: () => im('person-' + PEOPLE[Math.min(turn, COUNT - 1)], 40),
+  vest: () => im('cross-vest', 34), stop: () => im('cross-paddle', 40), cross: () => im('person-' + CW.people[0], 40),
+  look: () => `<g transform="scale(.62)">${ARROW(-1, '#3d5278')}</g>`,
   find: () => im('junk-umbrella', 36), back: () => im('junk-backpack', 38),
   check: () => `<circle r="20" fill="#5fae7a"/><path d="M-9 0 L-3 7 L10 -7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
-const STEPS = WAY ? [['pet', 'Read'], ['walk', 'Walk'], ['home', 'Home']] : [['read', 'Read'], ['find', 'Find'], ['back', 'Return']];
+const STEPS = CROSS ? [['vest', 'Vest'], ['look', 'Look'], ['stop', 'Stop'], ['cross', 'Cross']] : WAY ? [['pet', 'Read'], ['walk', 'Walk'], ['home', 'Home']] : [['read', 'Read'], ['find', 'Find'], ['back', 'Return']];
 function fitTasks() { const t = document.getElementById('tasks'); t.classList.remove('tight'); t.classList.toggle('tight', t.scrollWidth > t.clientWidth || t.lastElementChild.getBoundingClientRect().right > t.getBoundingClientRect().right - 56); }
 window.addEventListener('resize', () => fitTasks());
 function drawTasks(pop) {
@@ -662,7 +808,7 @@ document.getElementById('bldgLogo').innerHTML = `<img src="${ART.logo}" alt="Pol
 document.getElementById('adAgain').addEventListener('click', () => location.reload());
 document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });
 if (WAY) document.body.classList.add('way');
-placeBack(); if (WAY) nextPet(); else nextCard();
+placeBack(); if (CROSS) nextCrossing(); else if (WAY) nextPet(); else nextCard();
 // the logo goes back to the station's front room, with no welcome pop-up (Mac, Dec 6, 2026)
 function toRoom() { try { sessionStorage.setItem('myTown.noCard', '1'); } catch (e) {} location.href = '../index.html#police'; }
 { const l = document.getElementById('bldgLogo'); l.style.cursor = 'pointer'; l.setAttribute('role', 'link'); l.setAttribute('aria-label', 'Back to the start of the building'); l.addEventListener('click', toRoom); }

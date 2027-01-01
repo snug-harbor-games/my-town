@@ -40,6 +40,12 @@ for k in 'abcdef':   # the little picture on each lost card: the head and should
     im = Image.open(f'police/art/person-{k}.webp').convert('RGBA'); add('person-' + k, im.crop((0, 0, im.width, im.width)))
 for k in re.findall(r"^  '([\w-]+)': T_\(", js, re.M):
     im = Image.open(f'items/{k}.webp').convert('RGBA'); add(k, im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()), maxw=480)
+# Safe Crossing: Mac's street, the officer with and without the vest, the vest, the paddle, whole people and the cars (police-art/cross_pics.py and cross_sheet.py)
+add('bgStreet', lambda: Image.open('police-art/street.jpg').convert('RGB').resize((3740, 2104), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.4, percent=60, threshold=2)), q=88)
+for k in ['cross-police', 'cross-police-vest', 'cross-vest', 'cross-paddle']: add(k, Image.open(f'police/art/{k}.webp').convert('RGBA'))
+for k in 'abcdef': add(f'person-{k}-all', Image.open(f'police/art/person-{k}.webp').convert('RGBA'))
+for f in sorted(os.listdir('police/art')):
+    if f.startswith('car-'): add(f[:-5], Image.open('police/art/' + f).convert('RGBA'), maxw=1300)
 # Find the Way: the station's own map board up close (its corners, edges and wall from police-art/room.jpg, three times as big), the town's buildings, the park and the pets
 def map_board():
     src = Image.open('police-art/room.jpg').convert('RGB').crop((1083, 367, 1511, 643)); Z = 3; big = src.resize((src.width * Z, src.height * Z), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=2, percent=80, threshold=2)); W, H = big.size; c = 60 * Z   # corners of 60 of its own dots
