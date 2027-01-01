@@ -2143,7 +2143,7 @@
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
     $('tbJobsGrid').innerHTML = CAREERS.map(j => `<div class="tj-card" role="group" style="--c:${j.c};--e:${j.e}" aria-label="${j.both || j.name}${helped(j) ? ', helped' : ''}">
-      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1240" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
+      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1241" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
   }
   function openJobs(open) {
     const el = $('tbJobs'); if (open) renderJobs();
@@ -4045,7 +4045,7 @@ const CAREERS = {
   // the hallway only welcomes you; the teacher meets you in the Homeroom, where their job is, so the Teacher is met and earned there (Mac, Dec 29, 2026)
   school: { title: 'School', kicker: 'WELCOME TO THE', color: '#2f8ca3', shadow: '#226b7d', go: "Let's go!", logo: true, img: SCHOOL_LOGO, text: 'Pick a room and see what you can learn!' },
   schoolHomeroom: { title: 'Teacher', kicker: 'MEET A', color: '#2f8ca3', shadow: '#226b7d', go: "Let's help!", img: 'items/career-teacher.webp?v=1232', text: 'Teachers help people learn new things.' },
-  schoolScience: { title: 'Scientist', kicker: 'MEET A', color: '#2f8ca3', shadow: '#226b7d', go: "Let's help!", img: 'items/career-scientist.webp?v=1239', text: 'Scientists study the natural world. They ask questions and test things to find answers.' },
+  schoolScience: { title: 'Scientist', kicker: 'MEET A', color: '#2f8ca3', shadow: '#226b7d', go: "Let's help!", img: 'items/career-scientist.webp?v=1241', text: 'Scientists study the natural world. They ask questions and test things to find answers.' },
   schoolEngineering: { title: 'Engineer', kicker: 'MEET AN', color: '#2f8ca3', shadow: '#226b7d', go: "Let's help!", img: 'items/career-engineer.webp?v=1236', text: 'Engineers solve problems by following steps: ask, plan, create, test.' },
   schoolRobots: { title: 'Mechatronics Engineer', kicker: 'MEET A', color: '#2f8ca3', shadow: '#226b7d', go: "Let's help!", img: 'items/career-mechatronics.webp?v=1227', text: 'Mechatronics engineers design and build robots. They write code to tell robots what to do.' },
   schoolMusic: { title: 'Musician', kicker: 'MEET A', color: '#2f8ca3', shadow: '#226b7d', go: "Let's play!", img: 'items/career-musician.webp?v=1237', text: 'Musicians play instruments or sing to make music for people to enjoy.' },
@@ -5691,7 +5691,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   ];
   // the last card (Mac, Dec 29, 2026): no choosing; everyone's first career is the Veterinarian, so everyone wins the Animal Helper trophy and sees how trophies work.
   // There is no going back to town until a job is finished (data.firstJob in tools/toolbar.html; Mac, Dec 28, 2026)
-  const DONE = { say: "Let's help with a job! The animals at the Vet Clinic need you.", end: true, store: 'vet', pic: () => `<div class="tu-jobs">${['vet'].map(id => (window.tbCareers || []).find(j => j.id === id)).filter(Boolean).map(j => `<button class="tu-job" data-room="${j.room}" style="--c:${j.c};--e:${j.e}" aria-label="${j.name}"><img src="items/career-${j.id}.webp?v=1239" alt=""><span>${j.name}</span></button>`).join('')}</div>` };
+  const DONE = { say: "Let's help with a job! The animals at the Vet Clinic need you.", end: true, store: 'vet', pic: () => `<div class="tu-jobs">${['vet'].map(id => (window.tbCareers || []).find(j => j.id === id)).filter(Boolean).map(j => `<button class="tu-job" data-room="${j.room}" style="--c:${j.c};--e:${j.e}" aria-label="${j.name}"><img src="items/career-${j.id}.webp?v=1241" alt=""><span>${j.name}</span></button>`).join('')}</div>` };
   let k = 0, list = d.tutorial === 'dressed' ? [DONE] : CARDS;
   function show() {
     const c = list[k]; stopDemo(); $('backMap').hidden = !c.pre;   // Back to town shows in the toolbar only for its own card
