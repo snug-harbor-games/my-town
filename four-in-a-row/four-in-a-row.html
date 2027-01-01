@@ -651,6 +651,26 @@
     html body .tb-full#allDone .ad-doll, html body .tb-full#hDone .ad-doll { height: min(46vh, 190px); } html body .tb-full#allDone .ad-pic { width: min(38vh, 170px); }
     html body .tb-full#allDone .ok, html body .tb-full#hDone .ok { min-height: 40px; padding: 4px 22px; font-size: 16px; } html body .tb-full#allDone .ad-money, html body .tb-full#hDone .ad-money { min-height: 40px; font-size: 22px; }
   }
+  @media (max-aspect-ratio: 1/1) and (max-height: 640px) {   /* a short phone */
+    html body .tb-full > .panel.panel, html body .tb-full > .done-panel.done-panel { gap: 7px; padding: 10px 16px 14px; } html body .tb-full#allDone .ad-body, html body .tb-full#hDone .ad-body { gap: 7px; } html body .tb-full#allDone .ad-doll, html body .tb-full#hDone .ad-doll { height: 17vh; }
+  }
+  /* phones on their side: the thanks card gets a little more room (its buttons stay stacked), the building button moves to the screen's corner so it never covers the words, and a trophy stands beside its words */
+  @media (min-aspect-ratio: 1/1) and (max-height: 600px) {
+    html body:has(> .tb-full.open) #tbBldg, html body:has(#tbWon.open) #tbBldg, html body:has(#tbTroPop.open) #tbBldg { left: 6px !important; top: 6px !important; }
+  }
+  @media (min-aspect-ratio: 1/1) and (max-height: 400px) {
+    html body .tb-full#allDone, html body .tb-full#hDone { bottom: 78px; padding: 4px; }
+    html body .tb-full > .panel.panel, html body .tb-full > .done-panel.done-panel { padding: 7px 20px 11px; } html body .tb-full#allDone .ad-body, html body .tb-full#hDone .ad-body { gap: 5px; }
+    html body .tb-full#allDone h3, html body .tb-full#hDone h3 { font-size: 20px !important; } html body .tb-full#allDone p { font-size: 14px; line-height: 1.25; }
+    html body .tb-full#allDone .ok, html body .tb-full#hDone .ok { min-height: 38px; padding-top: 2px; padding-bottom: 2px; } html body .tb-full#allDone .ok .bl-logo { width: 34px !important; height: 34px !important; }
+  }
+  @media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+    #tbWon .tp-box, #tbTroPop .tp-box { display: grid; grid-template-columns: 210px 1fr; column-gap: 20px; align-content: center; justify-items: center; padding: 16px 24px 20px; }
+    #tbTroPop .tp-box { width: min(660px, 100%); padding-right: 80px; }   /* room for its X */
+    #tbWon .tr-won, #tbTroPop .tp-row { grid-column: 1; grid-row: 1 / span 4; align-self: center; width: 100%; margin: 0; } #tbWon .tr-won { height: 190px; }
+    #tbWon .tp-box > :is(h3, .tp-name, .tp-how, .tp-ok), #tbTroPop .tp-box > :is(h3, .tp-how, .tp-go) { grid-column: 2; align-self: center; }
+    #tbWon h3 { font-size: 26px; } #tbWon .tp-name, #tbTroPop h3 { font-size: 22px; } #tbWon .tp-how, #tbTroPop .tp-how { font-size: 17px; margin-bottom: 12px; } #tbWon .tp-ok, #tbTroPop .tp-go { min-height: 46px; }
+  }
 </style>
 <nav id="tb" aria-label="My things">
   <!-- The order (Mac, Dec 17, 2026): trash, health, money, careers, trophies, backpack, doll. The opening tutorial follows this order left to right (activity-rules.md) -->
