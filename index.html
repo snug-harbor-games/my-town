@@ -5045,7 +5045,7 @@ const PT_STEPS = [
     { id: 'balance', name: 'Balance', to: [11, -11, 13], say: 'Help the patient stand up straight.' }],
     done: 'The leg is getting stronger!' },
 ];
-const PT_PIC = n => `items/pt/${n}.webp?v=2`, PT_K = .32, PT_X = 455, PT_Y = 6, PT_TOOL = [145, 270], PT_ROOM = [1040, 300, .38];
+const PT_PIC = n => `items/pt/${n}.webp?v=3`, PT_K = .32, PT_X = 455, PT_Y = 6, PT_TOOL = [145, 270], PT_ROOM = [1075, 474, .275], PT_SKIN = ['#e2a885', '#a8693e', '#6b3d28'];
 let ptS = { step: 0, who: [0, 1] }, pt = null;
 const ptR = () => PT_STEPS[ptS.step], ptSub = () => ptR().subs[pt.sub], ptAt = ([x, y]) => [PT_X + x * PT_K, PT_Y + y * PT_K];
 const ptImg = (n, x = 0, y = 0, w = 660, h = 1580, more = '') => `<image href="${PT_PIC(n)}" x="${x}" y="${y}" width="${w}" height="${h}" ${more}/>`;
@@ -5056,18 +5056,18 @@ function ptReset() {   // two patients, not the same two in the same places as l
 }
 function ptGuide() {
   const r = ROOMS.recPT, s = ptR(), [x, y, k] = PT_ROOM, door = r.spots.find(p => p.id === 'gymDoor'), i = ptS.who[ptS.step];
-  r.spots = s ? [{ id: 'patient', name: 'Patient', x, y, w: 251, h: 600, shape: PT_PIC(i + '-glow'), act: ptOpen }, door] : [door];
-  r.guide = s ? { spots: ['patient'], text: s.open, x: x + 125, y: y - 132 + (i === 1 ? 0 : 34), free: true } : { spots: [], text: 'All done!', x: 0, y: 0, noArrow: true, free: true };
+  r.spots = s ? [{ id: 'patient', name: 'Patient', x, y, w: Math.round(660 * k), h: Math.round(1580 * k), shape: PT_PIC(i + '-glow'), act: ptOpen }, door] : [door];
+  r.guide = s ? { spots: ['patient'], text: s.open, x: x + 330 * k, y: y - 128 + (i === 1 ? 0 : 90 * k), free: true } : { spots: [], text: 'All done!', x: 0, y: 0, noArrow: true, free: true };
 }
 function ptRoomSvg() {   // the patient stands in the room; the next one fades in
   const i = ptS.who[Math.min(ptS.step, 1)], [x, y, k] = PT_ROOM;
-  return `<g class="rad-lab"><ellipse cx="${x + 125}" cy="${y + 590}" rx="112" ry="15" fill="rgba(74,59,92,.16)"/>${ptImg(i + '-all', x, y, 660 * k, 1580 * k)}</g>`;
+  return `<g class="rad-lab"><ellipse cx="${x + 330 * k}" cy="${y + 1553 * k}" rx="${295 * k}" ry="${40 * k}" fill="rgba(74,59,92,.16)"/>${ptImg(i + '-all', x, y, 660 * k, 1580 * k)}</g>`;
 }
 function ptIcon(k) {
   if (k === 'check') return `<svg viewBox="-24 -24 48 48">${HOSP_ICONS.check}</svg>`;
   const i = ptS.who[Math.min(ptS.step, 1)], doll = v => `<svg viewBox="${v}">${['leg', 'body', 'arm', 'top'].map(n => ptImg(i + '-' + n)).join('')}</svg>`;
-  if (k === 'warm') return `<svg viewBox="0 0 48 48">${ptImg('towel', 3, 10, 42, 28)}</svg>`;
-  if (k === 'band') return `<svg viewBox="0 0 48 48"><g transform="rotate(35 24 24)">${ptImg('band', 14, 2, 20, 44, 'preserveAspectRatio="none"')}</g></svg>`;
+  if (k === 'warm') return `<svg viewBox="0 0 48 48">${ptImg('towel', 3, 14.7, 42, 18.6)}</svg>`;
+  if (k === 'band') return `<svg viewBox="0 0 48 48"><g transform="rotate(35 24 24)">${ptImg('band', 17.5, 2, 13, 44)}</g></svg>`;
   if (k === 'balance') return doll('-460 0 1580 1580');
   return doll(k === 'lift' ? ptR().view : k);
 }
@@ -5094,9 +5094,9 @@ function ptDraw() {
     return `<div class="task${cur ? ' cur' : ''}${done ? ' done' : ''}">${ptIcon(done ? 'check' : u.id)}<span>${u.name}</span></div>`; }).join('');
   document.getElementById('ptNext').hidden = true;
   const [tx, ty] = PT_TOOL, name = pt.tool === 'towel' ? 'Warm towel' : 'Band';
-  st.innerHTML = `<clipPath id="ptClip"><rect width="1000" height="520" rx="22"/></clipPath><g clip-path="url(#ptClip)"><svg x="0" y="0" width="1000" height="520" viewBox="740 470 760 395" preserveAspectRatio="none"><image href="${REC_PT}" x="0" y="0" width="2000" height="1116" preserveAspectRatio="none"/></svg></g>
+  st.innerHTML = `<clipPath id="ptClip"><rect width="1000" height="520" rx="22"/></clipPath><g clip-path="url(#ptClip)"><svg x="0" y="0" width="1000" height="520" viewBox="278 454 1219 634" preserveAspectRatio="none"><image href="${REC_PT}" x="0" y="0" width="2000" height="1116" preserveAspectRatio="none"/></svg></g>
     <ellipse cx="${PT_X + 329 * PT_K}" cy="${PT_Y + 1553 * PT_K}" rx="104" ry="11" fill="rgba(74,59,92,.18)"/>
-    <g id="ptDoll"><g transform="translate(${PT_X} ${PT_Y}) scale(${PT_K})"><g id="ptBand"></g><g id="ptLeg">${ptImg(i + '-leg')}</g>${ptImg(i + '-body')}<g id="ptArm">${ptImg(i + '-arm')}</g>${ptImg(i + '-top')}<g id="ptOn"></g></g></g>
+    <g id="ptDoll"><g transform="translate(${PT_X} ${PT_Y}) scale(${PT_K})"><g id="ptBand"></g><g id="ptLeg">${ptImg(i + '-leg')}</g>${ptImg(i + '-body')}<g id="ptArm">${ptImg(i + '-arm')}</g><path id="ptJoin" fill="${PT_SKIN[i]}"/>${ptImg(i + '-top')}<g id="ptOn"></g></g></g>
     <g id="ptMark" pointer-events="none"></g>
     <g id="ptStars">${(ptSub().to || []).map((_, n) => `<g transform="translate(905 ${150 + n * 105})"><circle r="44" fill="#fffaf5" stroke="#e4d9ee" stroke-width="4"/><polygon id="ptStar${n}" points="${starPts(0, 0, 30, 13)}" fill="#efe8f4" stroke="#d6c9e2" stroke-width="3" stroke-linejoin="round"/></g>`).join('')}</g>
     ${pt.tool ? `<g id="ptTray"><rect x="${tx - 115}" y="${ty - 160}" width="230" height="320" rx="24" fill="#fffaf5"/><rect id="ptRing" x="${tx - 98}" y="${ty - 90}" width="196" height="236" rx="40" fill="rgba(255,233,112,.18)" stroke="#ffe970" stroke-width="13"/>${ptTag(name, tx, ty - 122)}</g><g id="ptTool" style="cursor:grab"></g>` : ''}`;
@@ -5105,18 +5105,25 @@ function ptDraw() {
 }
 const ptTag = (t, x, y) => { const w = tbWide(t, 22, 18); return `<rect x="${x - w / 2}" y="${y - 20}" width="${w}" height="40" rx="20" fill="#3a64b8"/><text x="${x}" y="${y + 8}" text-anchor="middle" font-size="22" font-weight="bold" fill="#fff">${t}</text>`; };
 const ptHome = () => [PT_TOOL[0], PT_TOOL[1] + 28];
-const ptGoal = () => { const J = PT_J[ptR().id]; return pt.tool === 'band' ? ptAt(J.end) : ptAt(ptR().id === 'arm' ? [515, 795] : [448, 1330]); };   // where the towel or the band goes on
+const ptGoal = () => { const J = PT_J[ptR().id]; return pt.tool === 'band' ? ptAt(J.end) : ptAt(ptR().id === 'arm' ? [515, 795] : [440, 1300]); };   // where the towel or the band goes on
 function ptToolAt(x, y) {   // the tool gets smaller little by little on its way to the patient
   pt.tx = x; pt.ty = y; const g = ptGoal(), h = ptHome(), f = Math.max(0, Math.min(1, Math.hypot(x - g[0], y - g[1]) / Math.hypot(h[0] - g[0], h[1] - g[1])));
   const el = document.getElementById('ptTool'); if (!el) return;
-  if (pt.tool === 'towel') { const w = 88 + 82 * f; el.innerHTML = ptImg('towel', x - w / 2, y - w * .301, w, w * .602); }
-  else { const h2 = 150 + 64 * f, w = h2 * .16; el.innerHTML = `<rect x="${x - 45}" y="${y - h2 / 2}" width="90" height="${h2}" fill="rgba(0,0,0,0)"/>` + ptImg('band', x - w / 2, y - h2 / 2, w, h2); }
+  if (pt.tool === 'towel') { const w = 88 + 82 * f; el.innerHTML = ptImg('towel', x - w / 2, y - w * .222, w, w * .444); }
+  else { const h2 = 150 + 64 * f, w = h2 * .281; el.innerHTML = `<rect x="${x - 45}" y="${y - h2 / 2}" width="90" height="${h2}" fill="rgba(0,0,0,0)"/>` + ptImg('band', x - w / 2, y - h2 / 2, w, h2); }
 }
 const ptTurn = (p, c, a) => { const r = -a * Math.PI / 180, x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * Math.cos(r) - y * Math.sin(r), c[1] + x * Math.sin(r) + y * Math.cos(r)]; };
 const ptEnd = a => { const J = PT_J[ptR().id]; return ptAt(ptTurn(J.end, J.at, a)); };   // where the hand or foot is on the screen when it is lifted this much
+function ptJoin(a) {   // the skin that joins a lifted arm to the body: a smooth shoulder on top and a soft armpit below, no gap (Mac, Dec 31, 2026)
+  if (a < 6) return '';
+  const c = PT_J.arm.at, t = p => ptTurn(p, c, a), [o, i1, i2] = [[566, 870], [468, 850], [487, 915]].map(t), S = [450, 668], T = [476, 822];
+  const k = (474 - i1[0]) / (i2[0] - i1[0] || 1), C = [474, Math.max(700, Math.min(T[1], i1[1] + (i2[1] - i1[1]) * k))], m = [(S[0] + o[0]) / 2, (S[1] + o[1]) / 2];
+  return `M${S} Q${m} ${o} L${i2} Q${C} ${T} L430 822 L430 700 Z`;
+}
 function ptPose() {
   const A = PT_J.arm, L = PT_J.leg, u = ptSub(), S = ptAt(PT_STAND);
   document.getElementById('ptArm').setAttribute('transform', `rotate(${-pt.arm} ${A.at.join(' ')})`);
+  document.getElementById('ptJoin').setAttribute('d', ptJoin(pt.arm));
   document.getElementById('ptLeg').setAttribute('transform', `rotate(${-pt.leg} ${L.at.join(' ')})`);
   document.getElementById('ptDoll').setAttribute('transform', `rotate(${pt.tilt} ${S.join(' ')})`);
   if (u.id === 'band' && pt.on) {   // held in the hand, the other end under the shoe; longer and thinner as it stretches
@@ -5144,7 +5151,7 @@ function ptGo(to, ms, then) {   // move smoothly to a pose
 }
 function ptTip() { pt.busy = true; ptGo({ tilt: ptSub().to[pt.rep] }, 800, () => { pt.busy = false; ptPose(); }); }   // the patient wobbles to one side
 function ptStarOn() {   // one more done
-  const s = document.getElementById('ptStar' + pt.rep); s.setAttribute('fill', '#ffd34d'); s.setAttribute('stroke', '#d9a531'); s.classList.add('pt-pop'); pt.rep++; beep([[523, 0, .15], [659, .1, .15]], 'good');
+  const s = document.getElementById('ptStar' + pt.rep); s.setAttribute('fill', '#ffd34d'); s.setAttribute('stroke', '#d9a531'); s.classList.add('pt-pop'); pt.rep++;
 }
 function ptLater(ms, f) { const me = pt; setTimeout(() => { if (pt === me) f(); }, ms); }
 function ptFinish() {   // this step is done: the next one, or the last words and the button
@@ -5167,8 +5174,8 @@ document.getElementById('ptStage').addEventListener('pointermove', e => {
   if (!pt || !pt.held) return; const q = ptPt(e), u = ptSub(), j = ptR().id;
   if (pt.held === 'tool') {
     ptToolAt(...q); const g = ptGoal(); if (Math.hypot(q[0] - g[0], q[1] - g[1]) > 60) return;
-    pt.on = true; pt.held = null; document.getElementById('ptTool').remove(); document.getElementById('ptTray').remove(); beep([[523, 0, .15], [659, .1, .15]], 'good');   // it snaps on
-    if (pt.tool === 'towel') { const w = 88 / PT_K, c = [(g[0] - PT_X) / PT_K, (g[1] - PT_Y) / PT_K]; document.getElementById('ptOn').innerHTML = ptImg('towel', c[0] - w / 2, c[1] - w * .301, w, w * .602); pt.busy = true; ptSay(u.ok); ptLater(2600, ptFinish); }
+    pt.on = true; pt.held = null; document.getElementById('ptTool').remove(); document.getElementById('ptTray').remove();   // it snaps on
+    if (pt.tool === 'towel') { const w = ptR().id === 'arm' ? 210 : 175, c = [(g[0] - PT_X) / PT_K, (g[1] - PT_Y) / PT_K]; document.getElementById('ptOn').innerHTML = ptImg('drape', c[0] - w / 2, c[1] - w * .68, w, w * 1.36); pt.busy = true; ptSay(u.ok); ptLater(2600, ptFinish); }
     else { ptSay(u.say); ptPose(); }
     return;
   }

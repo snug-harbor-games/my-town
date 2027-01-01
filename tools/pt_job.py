@@ -1,11 +1,12 @@
 """The physical therapist's job at the Rec Center (Mac, Dec 31, 2026): the patients and tools, all from pictures the game already has.
 Each patient is a Dress Up doll in layers that move: leg, body, arm, top (tank top and hair), plus the whole doll and its glow for the room.
-The towel is the Vet Clinic's; the band is the orange one on the room's wall. Writes items/pt/*.webp.   python3 tools/pt_job.py   (add band: only the towel and band)"""
+The towels and bands are Mac's sheet, rec-center-art/pt-objects.jpg. Writes items/pt/*.webp.   python3 tools/pt_job.py   (add band: only the towels and band)"""
 import os, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R); sys.path.insert(0, 'dress-up/tools')
 import store_icons as s
 s.W = 864; s.H = 1632; os.makedirs('items/pt', exist_ok=True)
+ROOM_K = .275                                          # the patient's size in the room (PT_ROOM in index.html)
 FX, FY, FW, FH = 100, 300, 660, 1580                  # the frame every layer is saved in
 SK = ['#eec09c', '#e2a986', '#d69570', '#c08a5c', '#b57a50', '#a8693f', '#8a4f31', '#6b3d28']      # Dress Up's skin colors; the art is drawn in the third
 WHO = [('top_tanktop_blue', 'shorts_relaxedsweat_graytan', 'shoe_mint', 'hv_sidefringe_lightbrown', 1),
@@ -35,7 +36,8 @@ def save(im, n): im.crop((FX, FY, FX + FW, FY + FH)).save(f'items/pt/{n}.webp', 
 inv = ImageChops.invert
 def one_piece(im):      # only the arm itself, not the thin edge of the hip beside it
     m = im.getchannel('A').point(lambda v: 255 if v > 90 else 0); ImageDraw.floodfill(m, (round(ARM[0] * PX), round(ARM[1] * PY)), 128)
-    return keep(im, m.point(lambda v: 255 if v == 128 else 0).filter(ImageFilter.MaxFilter(3)))
+    m = m.point(lambda v: 255 if v == 128 else 0).filter(ImageFilter.MaxFilter(3)); r = m.filter(ImageFilter.GaussianBlur(5)).point(lambda v: max(0, min(255, (v - 104) * 5)))      # the arm's sides are smooth where it was cut from the body
+    m.paste(r.crop((0, 0, m.width, 1290)), (0, 0)); return keep(im, m)
 if __name__ == '__main__':
     for i, (top, bot, shoe, hair, sk) in enumerate([] if 'band' in sys.argv else WHO):
         base = skin(over(s.layer('base', clip_feet=True)), sk); hands = skin(s.layer('hands'), sk); allskin = over(base, hands)
@@ -45,26 +47,19 @@ if __name__ == '__main__':
         body = over(keep(base, inv(ImageChops.lighter(LEG_CUT, ImageChops.subtract(ARM_M, poly(disc=ARM))))), keep(shoes, inv(LEG_CUT)), keep(full, inv(BODY_CUT)), keep(hands, inv(ARM_M)))
         cap = over(tank, hr); whole = over(leg, body, arm, cap)
         for n, l in (('leg', leg), ('body', body), ('arm', arm), ('top', cap), ('all', whole)): save(l, f'{i}-{n}')
-        w = whole.crop((FX, FY, FX + FW, FY + FH)).resize((round(FW * .38), round(FH * .38)), Image.LANCZOS)      # the glow, at its size in the room
+        w = whole.crop((FX, FY, FX + FW, FY + FH)).resize((round(FW * ROOM_K), round(FH * ROOM_K)), Image.LANCZOS)      # the glow, at its size in the room
         m = Image.new('L', (w.width + 32, w.height + 32)); m.paste(w.getchannel('A').point(lambda v: 255 if v > 100 else 0), (16, 16))
         inner, outer = m.filter(ImageFilter.MaxFilter(5)), m.filter(ImageFilter.MaxFilter(17)); ring = ImageChops.subtract(outer, inner).filter(ImageFilter.GaussianBlur(1.2)).point(lambda v: round(v * .82))
         g = Image.new('RGBA', m.size, (255, 246, 176, 0)); g.putalpha(ring); g.save(f'items/pt/{i}-glow.webp', 'WEBP', lossless=True)
-    t = Image.open('vet-clinic/art/towel.webp').convert('RGBA'); t.thumbnail((500, 500), Image.LANCZOS); t.save('items/pt/towel.webp', 'WEBP', quality=93, method=6)
-    # the orange band on the wall: orange and blue only, without the wall, its shadow and the rail
-    c = Image.open('rec-center-art/pt-room.jpg').convert('RGB').crop((265, 385, 325, 680)); c = c.resize((c.width * 6, c.height * 6), Image.LANCZOS); hsv = c.convert('HSV').load(); px = c.load(); m = Image.new('L', c.size); q = m.load()
-    for y in range(c.height):
-        for x in range(c.width):
-            h, sa, v = hsv[x, y]; r, g, b = px[x, y]
-            if (h < 24 and sa > 135 and r > 165) or (130 < h < 172 and sa > 95): q[x, y] = 255
-    m = m.filter(ImageFilter.MedianFilter(9)); m = ImageChops.lighter(m, m.filter(ImageFilter.MaxFilter(23)).filter(ImageFilter.MinFilter(23)))
-    d = ImageDraw.Draw(m); dc = ImageDraw.Draw(c); hole = (138, 24, 204, 118); dc.ellipse(hole, fill=(233, 108, 48)); d.ellipse(hole, fill=255)      # the wall's hook shows in the loop's top
-    m = m.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(2)).point(lambda v: max(0, min(255, (v - 100) * 5)))
-    c.putalpha(m); b = c.crop(c.getbbox()); b.save('items/pt/band.webp', 'WEBP', quality=93, method=6); print('band', b.size)
-    # one strand to stretch (its middle, made straight) and its blue grip
-    a = b.getchannel('A').load(); q = b.load(); st = Image.new('RGBA', (56, 420))
-    def run(y): xs = [x for x in range(b.width // 2, b.width) if a[x, y] > 200]; return xs[0], xs[-1]
-    y0 = round(b.height * .42)
-    for j in range(420): u, v = run(y0 + j); st.paste(b.crop((u - 1, y0 + j, v + 2, y0 + j + 1)).resize((56, 1)), (0, j))
-    st.save('items/pt/strand.webp', 'WEBP', quality=93, method=6)
-    ys = [y for y in range(b.height // 2, b.height) if q[round(b.width * .93), y][2] > q[round(b.width * .93), y][0] + 30 and a[round(b.width * .93), y] > 200]
-    g = b.crop((b.width // 2, ys[0] - 6, b.width, ys[-1] + 8)); g = g.crop(g.getbbox()); g.save('items/pt/grip.webp', 'WEBP', quality=93, method=6); print('grip', g.size)
+    # Mac's sheet of towels and bands (rec-center-art/pt-objects.jpg): cut off the white, exactly as drawn
+    sh = Image.open('rec-center-art/pt-objects.jpg').convert('RGB'); K = sh.width / 1400
+    def cut(box, name, big, crop=None):
+        c = sh.crop([round(v * K) for v in box])
+        lo = ImageChops.darker(ImageChops.darker(*c.split()[:2]), c.split()[2]).point(lambda v: 255 if v < 228 else 0)      # not white
+        a = lo.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8)); solid = lo.filter(ImageFilter.MinFilter(7)); f = c.copy()
+        for r in (3, 5, 9): f = Image.composite(f, Image.composite(c, Image.new('RGB', c.size), solid).filter(ImageFilter.MaxFilter(r)), solid)      # edge pixels take the color just inside, so no white rim
+        c = Image.composite(c, f, solid).convert('RGBA'); c.putalpha(a); c = c.crop(a.point(lambda v: 255 if v > 40 else 0).getbbox())
+        if crop: c = c.crop((0, round(c.height * crop[0]), c.width, round(c.height * crop[1]))); c = c.crop(c.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
+        c.thumbnail((big, big), Image.LANCZOS); c.save(f'items/pt/{name}.webp', 'WEBP', quality=94, method=6); print(name, c.size)
+    cut((60, 300, 430, 490), 'towel', 500); cut((490, 220, 765, 570), 'drape', 460); cut((850, 90, 1060, 700), 'band', 700)
+    cut((1180, 90, 1280, 700), 'grip', 300, (0, .2245)); cut((1180, 90, 1280, 700), 'strand', 420, (.25, .97))
