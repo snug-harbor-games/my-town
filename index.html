@@ -4534,13 +4534,12 @@ const roomLabel = (t, x, y) => { const w = hospMeasure(t, 28) + 44; return `<g c
 
 // ---------- Operating room ----------
 // Like the Vet Clinic's bath (Mac, Dec 4, 2026): five steps, each done in its own close-up pop-up with only that step's
-// tools. Get ready at the sink (soap, scrub brush, gloves), Sleep (heart clip on a finger, then the sleep mask), Clean the
+// tools. Get ready at the sink (soap, scrub brush, gloves), Sleep (the sleep mask; no ear clip since Dec 31, 2026), Clean the
 // cut (swab, then the tweezers take out the glass), Stitches (along the dots), Bandage. Tap the sink or the patient (or the
 // yellow step) to open the next one. Rubbing: 40% and 2 s, it ends when you let go. No timing bars (Mac, Dec 5, 2026): a tool
 // that goes on is done when it goes on; the gloves are pulled down by hand; washing is soap, scrub, rinse under the faucet.
 const OR_FACE = [541, 665];  // where the mask goes: the cup over the nose and mouth, the tube pointing away (Mac, Dec 31, 2026)
 const OR_MASK_ROT = -45, OR_MASK_W = 56;   // turned to the face, the strap toward the back of the head; its width in the room
-const OR_HAND = [514, 698], OR_CLIP_ROT = 90, OR_CLIP_W = 24;   // the heart clip holds the earlobe, its wire hanging down
 // the heart close-up (no blood, Mac, Dec 4, 2026): a soft cartoon heart in the pop-up with a tiny hole; the patch covers it, stitches hold it
 const OR_HOLE = HOSP_HEART.hole, OR_PATCH_W = 80;   // Mac's Gemini heart (Dec 5, 2026): its own tiny hole; the patch covers it
 const OR_HEART_SVG = (m) => { const [x, y, w, h] = HOSP_HEART.box, pw = OR_PATCH_W, ph = pw * HOSP_HEART.pAspect;
@@ -4551,7 +4550,7 @@ const OR_HEART_DEFS = '';
 const OR_DOTS = [0, 1, 2, 3, 4, 5];   // stitches all around the patch
 const orDot = i => { const a = i * Math.PI / 3 - Math.PI / 3; return [OR_HOLE[0] + Math.cos(a) * 44, OR_HOLE[1] + Math.sin(a) * 44]; };
 const orPic = (id, w) => { const P = HOSP_OR_PICS[id], h = Math.round(w * P.aspect); return { w, h, tip: [w * P.tip[0], h * P.tip[1]], svg: `<image href="${P.img}" width="${w}" height="${h}"/>` }; };
-const OR_MASK = orPic('mask', OR_MASK_W), OR_CLIP = (() => { const P = HOSP_OR_PICS2.clip, w = OR_CLIP_W, h = w * P.aspect; return { w, h, tip: [w * .1, h * .6], svg: `<image href="${P.img}" width="${w}" height="${h}"/>` }; })();
+const OR_MASK = orPic('mask', OR_MASK_W);
 const orToolSvg = (t, x, y, s = 1, rot = 0, at = t.tip) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s}) translate(${-at[0]} ${-at[1]})">${t.svg}</g>`;
 const OR_DROP = '<path d="M0 -17 C8 -6 13 1 13 7 A13 13 0 0 1 -13 7 C-13 1 -8 -6 0 -17Z" fill="#6fb6e8"/><path d="M-6 6 A6 6 0 0 0 0 12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>';
 // the tools in the pop-ups: Mac's Gemini pictures (two sheets, Dec 4, 2026; the second cut by tools/or_tools2.py); tip = the part that does the work
@@ -4560,7 +4559,6 @@ const OR_KIT = {
   pump: { name: 'Soap', color: '#4f9fd6', pic: 'pump' },
   brush: { name: 'Brush', color: '#3f8fc0', pic: 'brush' },
   gloves: { name: 'Gloves', color: '#5a9fd0', pic: 'gloves' },
-  clip: { name: 'Heart clip', color: '#c0565a', pic: 'clip' },
   tweezers: { name: 'Tweezers', color: '#7a8596', pic: 'tweezers' },
   mask: { name: 'Mask', color: '#4f8aa6', pic: 'mask' },
   swab: { name: 'Swab', color: '#c8743a', pic: 'swab' },
@@ -4569,7 +4567,6 @@ const OR_KIT = {
   patch: { name: 'Heart patch', color: '#4f9fd6', tip: [.5, .5], aspect: HOSP_HEART.pAspect, svg: w => `<image href="${HOSP_HEART.patch}" width="${w}" height="${w * HOSP_HEART.pAspect}"/>` },
 };
 Object.values(OR_KIT).forEach(k => { if (k.pic) { k.aspect = HOSP_OR_PICS[k.pic].aspect; k.tip = HOSP_OR_PICS[k.pic].tip; } });
-OR_KIT.clip.tip = [.1, .6];   // the jaws
 const orKitSvg = (k, w) => k.svg ? k.svg(w) : `<image href="${HOSP_OR_PICS[k.pic].img}" width="${w}" height="${w * k.aspect}" preserveAspectRatio="none"/>`;
 const OR_STEPS = [
   { id: 'ready', name: 'Get ready', icon: 'drop', spot: 'sink', open: 'Tap the sink to get ready.', sink: true,
@@ -4578,7 +4575,7 @@ const OR_STEPS = [
       { name: 'Rinse', kind: 'rinse', say: 'Move your hands under the water.' }, { tool: 'gloves', kind: 'gloves', say: 'Put on the gloves.' }] },
   { id: 'sleep', name: 'Sleep', icon: 'mask', open: 'Tap the patient to help them sleep.', close: true,
     done: 'The patient is asleep, so they feel nothing.',
-    subs: [{ tool: 'clip', kind: 'drop', at: 'ear', say: 'Put the heart clip on an ear.' }, { tool: 'mask', kind: 'drop', at: 'face', say: 'Put the sleep mask on the patient.' }] },
+    subs: [{ tool: 'mask', kind: 'drop', at: 'face', say: 'Put the sleep mask on the patient.' }] },
   { id: 'heart', name: 'Fix the heart', icon: 'patch', open: 'Tap the patient to fix the heart.', heart: true,
     done: 'All fixed! The patch closes the tiny hole, and the heart grows over it.',
     subs: [{ tool: 'patch', kind: 'drop', at: 'hole', say: 'Put the patch on the tiny hole.' }, { tool: 'stitches', kind: 'dots', say: 'Stitch the patch on along the dots.' }] },
@@ -4604,10 +4601,9 @@ function orGuide() {
   r.spots = [{ id: 'patient', name: 'Patient', x: 440, y: 630, w: 640, h: 200, glow: false, act: orOpen }];
   r.guide = { spots: ['patient'], text: s.open, x: 620, y: 600 };
 }
-// how the patient looks so far (room units): the cut and its glass, then cleaned, stitched and bandaged; the clip and mask while asleep
-function orMarks(m) {   // the clip on the ear and the mask while asleep (the heart is inside, so nothing else shows)
+// how the patient looks so far (room units): the cut and its glass, then cleaned, stitched and bandaged; the mask while asleep
+function orMarks(m) {   // the mask while asleep (the heart is inside, so nothing else shows)
   m = m || {}; let s = '';
-  if (m.clip && !m.awake) s += orToolSvg(OR_CLIP, OR_HAND[0], OR_HAND[1], 1, OR_CLIP_ROT);
   if (m.mask && !m.awake) s += orToolSvg(OR_MASK, OR_FACE[0], OR_FACE[1], 1, OR_MASK_ROT);
   return s;
 }
@@ -4630,7 +4626,6 @@ const OR_SQUIRT = 46;   // how far a squirt of soap falls from the nozzle to the
 const orClose = (X, Y) => [OR_BOX[0] + (X - 200) * 7 / 12, OR_BOX[1] + (Y - 230) * 7 / 12], OR_CZ = 1.97;
 function orTarget(at) {   // where a tool goes, in pop-up units
   if (at === 'hole') return OR_HOLE;
-  if (at === 'ear') return orClose(430, 758);
   if (at === 'face') return orClose(520, 645);
   if (at === 'hands') return [OR_HX + OR_HW / 2 + (orP ? orP.dx : 0), OR_HY + OR_HH * .4];
 }
@@ -4686,10 +4681,8 @@ function orPopDraw() {
     s += `${OR_HEART_DEFS}<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#fdf1e6"/><g id="orpHeart">${OR_HEART_SVG(m)}</g>`;
   } else {
     s += `<image href="${HOSP_OR_PICS2.close.patient}" x="${bx}" y="${by}" width="${bw}" height="${bh}" preserveAspectRatio="none"/>`;
-    if (m.clip && !m.awake) {   // the clip on the ear and the patient's heartbeat moving on the real monitor's screen
-      const [ex, ey] = orTarget('ear');
-      s += orToolSvg(OR_CLIP, ex, ey, OR_CZ, OR_CLIP_ROT) + `
-        <rect x="499" y="40" width="133" height="130" rx="4" fill="#4b5366"/>
+    if (m.mask && !m.awake) {   // the patient's heartbeat moving on the real monitor's screen
+      s += `<rect x="499" y="40" width="133" height="130" rx="4" fill="#4b5366"/>
         <path class="op-beat" d="M504 82 H540 L548 62 L558 104 L566 76 H628" stroke="#7fe0a0" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
         <path class="op-beat" d="M504 140 H546 L554 122 L563 156 L571 132 H628" stroke="#f08a8a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
@@ -4729,7 +4722,7 @@ document.getElementById('orpStage').addEventListener('pointerdown', e => {
   g.querySelector('.opring').style.opacity = 0; g.parentNode.appendChild(g); orMove(e);
 });
 // the size and turn a tool has once it is on the patient (pop-up units), so carrying it there can grow or shrink it smoothly
-const orFinal = tool => tool === 'clip' ? { w: OR_CLIP_W * OR_CZ, rot: OR_CLIP_ROT } : tool === 'mask' ? { w: OR_MASK_W * OR_CZ, rot: OR_MASK_ROT } : tool === 'patch' ? { w: OR_PATCH_W, rot: 0 } : { w: 1, rot: 0 };
+const orFinal = tool => tool === 'mask' ? { w: OR_MASK_W * OR_CZ, rot: OR_MASK_ROT } : tool === 'patch' ? { w: OR_PATCH_W, rot: 0 } : { w: 1, rot: 0 };
 const orHeldT = (t, x, y, sc = 1, rr = 0) => `translate(${x} ${y}) rotate(${rr}) scale(${sc}) translate(${-t.w * t.K.tip[0]} ${-t.h * t.K.tip[1]})`;
 function orMove(e) {   // you carry the tool by its tip; it does its job where the tip is
   if (!orP) return;
@@ -4813,10 +4806,10 @@ function orSnap(u) {   // the tool goes on and stays: no bar to wait for
   if (u.kind === 'gloves') {   // the gloves go on the fingertips; you pull each one down over the hand
     orP.gl = [.3, .3]; beep([[523, 0, .1], [659, .08, .12]]); orPopDraw(); return; }
   orP.busy = true;
-  if (u.tool === 'clip') m.clip = 1; if (u.tool === 'mask') m.mask = 1; if (u.tool === 'patch') m.patch = 1;
-  beep(u.tool === 'clip' ? [[880, 0, .08], [880, .45, .08]] : [[523, 0, .12], [784, .1, .16]]);
+  if (u.tool === 'mask') m.mask = 1; if (u.tool === 'patch') m.patch = 1;
+  beep([[523, 0, .12], [784, .1, .16]]);
   orPopDraw(); orMarksP();
-  setTimeout(orSubDone, u.tool === 'clip' ? 900 : 700);
+  setTimeout(orSubDone, 700);
 }
 function orUp() {
   if (!orP) return;
