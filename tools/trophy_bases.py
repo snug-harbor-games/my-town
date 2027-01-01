@@ -21,6 +21,7 @@ BASES = {
     'fs1': ('85360b', 'a7460e', 'cf5a13', .42), 'fs2': ('8a3f12', '964615', 'c0641b', .80),   # Food Share at the Community Cafe (Dec 31, 2026)
     'pt1': ('8b3504', 'b04407', 'd7580b', .50, 14),   # physical therapy at the Rec Center (Dec 31, 2026)
     'rs1': ('883b11', '934213', 'c06425', .68), 'rs2': ('8c3d0d', '954010', 'c46015', .70),   # helping the chef at the Restaurant (Dec 31, 2026)
+    'gd1': ('833912', '974918', 'ba6021', .69),   # growing the first plant at the Garden Center (Jan 1, 2027)
     'gd2': ('923303', 'a7420a', 'd5570a', .46),   # growing all 6 foods at the Garden Center (Jan 1, 2027)
     'wr1': ('823710', '984817', 'c2611c', .60), 'wr2': ('7e340f', '954716', 'c2611c', .60), 'wr3': ('7f350e', '974716', 'c2611c', .44), 'wr4': ('803613', '994718', 'c46722', .74),   # the Waste and Recycling Center (Dec 28, 2026)
 }
