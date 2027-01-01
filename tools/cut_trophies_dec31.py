@@ -1,5 +1,6 @@
 """Mac's two Food Share trophies (Dec 31, 2026) -> items/trophy-fs1.webp, trophy-fs2.webp. python3 tools/cut_trophies_dec31.py, then tools/trophy_bases.py fs1 fs2
 Cut with tennis/cut_art.py's soft white cut, exactly as drawn. The thin pale line is taken off at full size, like the arcade trophy
+Physical therapy's trophy too: python3 tools/cut_trophies_dec31.py pt1
 (trophy_defringe.py makes dark notches on the crate and bread: do not run it on these)."""
 import sys; sys.path.insert(0, 'tennis')
 from multiprocessing import Pool
@@ -18,4 +19,4 @@ def cut(i):
     t = t.crop(t.getchannel('A').point(lambda v: 255 if v > 90 else 0).getbbox()); t.thumbnail((480, 480), Image.LANCZOS)
     p = Image.new('RGBA', (t.width + 12, t.height + 12)); p.paste(t, (6, 6)); p.save(f'items/trophy-{i}.webp', quality=92, method=6); return i, p.size
 if __name__ == '__main__':
-    with Pool(2) as P: print(P.map(cut, ('fs1', 'fs2')))
+    with Pool(2) as P: print(P.map(cut, sys.argv[1:] or ('fs1', 'fs2')))

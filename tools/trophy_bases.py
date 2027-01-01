@@ -5,7 +5,7 @@ import os, sys
 from collections import deque
 from PIL import Image, ImageDraw
 TARGET = ('813b14', '934917', 'b86123')   # Hockey Champ: shaded side, front, top and rim
-# id: (shaded side, front, top and rim, where the base starts as a share of the height)
+# id: (shaded side, front, top and rim, where the base starts as a share of the height[, how near a color must be to start anywhere in the base: for parts closed off by things lying on it])
 BASES = {
     'ah2': ('84441c', '8f4718', 'ba6827', .62), 'bb1': ('84441d', '914719', 'c06b29', .60), 'bb2': ('86451d', '924717', 'bc6825', .77),
     'bb3': ('86441a', '924617', 'c26a26', .78), 'bt1': ('9e3808', 'b4450b', 'db6013', .60), 'ch1': ('843b0f', '9a4b14', 'c5651e', .58),
@@ -19,6 +19,7 @@ BASES = {
     'pd1': ('823b11', '9e4714', 'c45f1b', .725),   # the Police Badge (Dec 29, 2026)
     'am1': ('843c18', '984c20', 'c47034', .74),   # the arcade machines' grand prize (Dec 29, 2026)
     'fs1': ('85360b', 'a7460e', 'cf5a13', .42), 'fs2': ('8a3f12', '964615', 'c0641b', .80),   # Food Share at the Community Cafe (Dec 31, 2026)
+    'pt1': ('8b3504', 'b04407', 'd7580b', .50, 14),   # physical therapy at the Rec Center (Dec 31, 2026)
     'wr1': ('823710', '984817', 'c2611c', .60), 'wr2': ('7e340f', '954716', 'c2611c', .60), 'wr3': ('7f350e', '974716', 'c2611c', .44), 'wr4': ('803613', '994718', 'c46722', .74),   # the Waste and Recycling Center (Dec 28, 2026)
 }
 rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
@@ -44,6 +45,8 @@ def recolor(i):
         if (x, y) not in info: info[x, y] = place(px[x, y][:3], an)
         return info[x, y]
     q = deque((x, y) for y in range(int(H * .9), H) for x in range(W) if px[x, y][3] and at(x, y)[0] < NEAR); seen = set(q)
+    if len(BASES[i]) > 4:
+        more = [(x, y) for y in range(y0, H) for x in range(W) if px[x, y][3] > 250 and (x, y) not in seen and at(x, y)[0] < BASES[i][4]]; q.extend(more); seen.update(more)
     while q:   # spread through the base's own browns only
         x, y = q.popleft()
         if at(x, y)[0] >= NEAR: continue   # a soft edge pixel: colored a little, spreads no further
