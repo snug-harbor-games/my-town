@@ -463,6 +463,21 @@
   .bldg:active, .rb-btn:active { transform: translateY(3px); box-shadow: var(--w3dp); }
   .bldg .bldg-logo, .rb-btn .rb-logo { box-shadow: none !important; transform: none !important; background: none !important; }   /* no white box of its own: it poked out past the button's bottom edge (Mac, Dec 16, 2026) */
   .bldg .bldg-name, .rb-btn .rb-name { padding-right: 18px; cursor: pointer; }
+  /* The thanks card on a phone (Jan 1, 2027): in every game and room it uses the whole screen above the toolbar, so its words and buttons are never cut off by the little game picture.
+     The script below moves the card (#allDone, or #hDone in the town) out of the game when it opens on a small screen. */
+  html body .tb-full#allDone, html body .tb-full#hDone { position: fixed; inset: 0 0 92px; width: auto; height: auto; aspect-ratio: auto; margin: 0; padding: 8px; box-sizing: border-box; z-index: 60; display: flex; align-items: safe center; justify-content: center; overflow-y: auto; font-family: Verdana, Geneva, sans-serif; }
+  html body .tb-full > .panel.panel, html body .tb-full > .done-panel.done-panel { width: min(96%, 680px); max-width: none; max-height: none; margin: 0; box-sizing: border-box; flex-direction: column; gap: 10px; padding: 14px 16px 18px; }
+  html body .tb-full#allDone .ad-body, html body .tb-full#hDone .ad-body { gap: 10px; min-width: 0; } html body .tb-full#allDone :is(p, .ad-btns, .ad-slot, .ok), html body .tb-full#hDone :is(p, .ad-btns, .ad-slot, .ok) { margin-top: 0; margin-bottom: 0; }
+  html body .tb-full#allDone h3, html body .tb-full#hDone h3 { font-size: 27px !important; } html body .tb-full#allDone p { font-size: 16px; line-height: 1.35; }
+  html body .tb-full#allDone .ad-doll, html body .tb-full#hDone .ad-doll { height: min(20vh, 150px); padding: 6px; } html body .tb-full#allDone .ad-pic { width: min(17vh, 120px); padding: 8px; }
+  html body .tb-full#allDone .ok, html body .tb-full#hDone .ok { height: auto; min-height: 48px; padding: 6px 22px; font-size: 18px; } html body .tb-full#allDone .ad-money, html body .tb-full#hDone .ad-money { min-height: 48px; font-size: 26px; }
+  @media (min-aspect-ratio: 1/1) {   /* a phone on its side */
+    html body .tb-full > .panel.panel, html body .tb-full > .done-panel.done-panel { flex-direction: row; gap: 20px; padding: 10px 22px 14px; }
+    html body .tb-full#allDone .ad-body, html body .tb-full#hDone .ad-body { flex: 1; gap: 7px; } html body .tb-full#allDone .ad-career { display: none; }
+    html body .tb-full#allDone h3, html body .tb-full#hDone h3 { font-size: 23px !important; } html body .tb-full#allDone p { font-size: 15px; line-height: 1.3; }
+    html body .tb-full#allDone .ad-doll, html body .tb-full#hDone .ad-doll { height: min(46vh, 190px); } html body .tb-full#allDone .ad-pic { width: min(38vh, 170px); }
+    html body .tb-full#allDone .ok, html body .tb-full#hDone .ok { min-height: 40px; padding: 4px 22px; font-size: 16px; } html body .tb-full#allDone .ad-money, html body .tb-full#hDone .ad-money { min-height: 40px; font-size: 22px; }
+  }
 </style>
 <nav id="tb" aria-label="My things">
   <!-- The order (Mac, Dec 17, 2026): trash, health, money, careers, trophies, backpack, doll. The opening tutorial follows this order left to right (activity-rules.md) -->
@@ -1694,6 +1709,19 @@
   const townIcons = () => document.querySelectorAll('button').forEach(b => { if (!b.querySelector('img') && b.textContent.trim() === 'Back to town') { b.classList.add('has-town'); b.insertAdjacentHTML('afterbegin', `<img class="back-ic" src="${ROOT}items/town-icon.webp" alt="">`); } });
   const takeBack = () => { townIcons(); const b = document.querySelector('#closet .cl-back') || document.querySelector('header .backtown, #backMap, .tool.town.back'); if (b) tbTakeBack(b); tbTopFit(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', takeBack); else setTimeout(takeBack);
+  // the thanks card on a phone uses the whole screen (see .tb-full above): it moves to the page when it opens, and back to its place in the game on a bigger screen
+  function fullCard() {
+    ['allDone', 'hDone'].forEach(id => {
+      const el = document.getElementById(id); if (!el) return; const home = el.parentNode, next = el.nextSibling;
+      const fit = () => {
+        if (!el.classList.contains('open')) return;
+        const small = innerWidth <= 760 || innerHeight <= 600; if (small === el.classList.contains('tb-full')) return;
+        el.classList.toggle('tb-full', small); if (small) document.body.appendChild(el); else home.insertBefore(el, next && next.parentNode === home ? next : null);
+      };
+      new MutationObserver(fit).observe(el, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', fit); fit();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fullCard); else fullCard();
   addEventListener('resize', tbTopFit); setInterval(tbTopFit, 700);
 
   // ---- pop-ups: one open at a time ----
