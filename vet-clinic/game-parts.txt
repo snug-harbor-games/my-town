@@ -182,8 +182,8 @@
   .ms-btn.soft.on { box-shadow: var(--b3d), 0 0 0 5px #ffe970, 0 4px 0 #e2cdb8; }
   .ms-btn[hidden] { display: none; }
   .ms-bin, .ms-bowl { cursor: pointer; }
-  .ms-bin .tilt { transition: transform .6s ease-in-out; transform-box: view-box; transform-origin: 136px 134px; }   /* its left lip */
-  .ms-bin.pour .tilt { transform: translate(-371px, 58px) rotate(-104deg) scale(.66); }   /* lifted over the cup, open top down; the lid stays on the counter */
+  .ms-bin .tilt { transition: transform .6s ease-in-out; transform-box: view-box; transform-origin: 54px 94px; }   /* its left lip */
+  .ms-bin.pour .tilt { transform: translate(-289px, 98px) rotate(-104deg) scale(.64); }   /* lifted over the cup, open top down */
   .ms-bin.pour .ring { opacity: 0 !important; }
   .kib { opacity: 0; }
   .pouring .kib { animation: fall .55s linear infinite; animation-delay: calc(.55s + var(--d)); }
@@ -877,7 +877,7 @@ const CLOSE_ENOUGH = .045; // how near the line counts as just right
 const CUP = { x: 340, y: 150, w: 360, h: 305, y0: 404, y1: 228, left0: 410, left1: 382, right0: 578, right1: 596 };
 const CUP_C = [520, 300];                 // the cup turns around its middle when it pours
 const CUP_S = 1.22, CUP_CS = [520, 205 + (300 - 205) * CUP_S];   // the cup is drawn 1.22 times bigger, grown from its opening (520, 205)
-const MS_BOWL = { x: 40, y: 360, w: 180 };
+const MS_BOWL = { x: 25, y: 360, w: 230 };   // a bit bigger (Mac, Jan 1, 2027)
 const BOWL_OPEN = { cx: .53, cy: .275, rx: .35, ry: .16 };   // the bowl's opening, as parts of the bowl picture (Mac's new lower camera angle, Dec 17, 2026)
 const EAT = { h: 313.5, cx: 1010, nose: [.15, .86] };       // the eating picture on the rug, and where its nose is
 const FLOOR_BOWL = 157.5;                                 // bowls on the floor (5% bigger than before)
@@ -906,9 +906,8 @@ function bowlPile(key, x, y, w, attrs) {   // food in a bowl drawn at x, y, w wi
 
 function binSvg() {
   return `<g class="ms-bin" id="msBin" role="button" tabindex="0" aria-label="Food bin, hold to pour" transform="translate(760 0)">
-    ${ringSvg(26, 104, 306, 398)}
-    <g class="tilt"><image href="${ART.foodBin}" x="133" y="125" width="190" height="335"/></g>
-    <image href="${ART.foodLid}" x="40" y="408" width="194" height="80"/>
+    ${ringSvg(34, 66, 264, 440)}
+    <g class="tilt"><image href="${ART.foodBin}" x="50" y="83" width="232" height="409"/></g>
     ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<image class="kib" href="${ART.ball}" x="${-246 + (i % 4) * 9}" y="186" width="17" height="17" style="--dx:${(i % 3) * 4 - 4}px;--dy:${150 + (i % 4) * 12}px;--d:${i * .07}s"/>`).join('')}
   </g>`;
 }

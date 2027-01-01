@@ -1849,7 +1849,7 @@
   addEventListener('resize', ftPlace);
   window.tbTour = o => {
     clearTimeout(tourTm); ftClear(); tour = o || null; ftPlace(); $('tbFtTipBox').classList.toggle('up', !!(o && o.lit)); $('tbFtTipBox').classList.toggle('nob', !!(o && !o.next)); if (!o) return;
-    if (o.words) ftTip(o.words, o.next === 'ok', () => { if (tour === o && o.then) o.then(); }); if (o.lit) ftLight(o.lit); ftPlace(); setTimeout(ftPlace, 420);   // again once the backpack has finished opening
+    if (o.words) ftTip(o.words, o.next === 'ok', () => { if (tour === o && o.then) o.then(); }); if (o.lit) ftLight(o.lit); ftPlace(); setTimeout(ftPlace, 420); setTimeout(ftPlace, 900);   // again once the backpack has finished opening, so the words never cover what is in it
     tourTm = setTimeout(tourHand, 350);
   };
   ['pointerdown', 'mousedown', 'touchstart', 'click', 'dblclick', 'keydown'].forEach(ev => addEventListener(ev, e => {

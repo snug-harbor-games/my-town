@@ -528,6 +528,7 @@
   @media (prefers-reduced-motion: reduce) { #tourEnd.go :is(.te-rays, .te-stage img) { animation: none; } }
   .te-box .ft-say { margin: 0; font-size: clamp(22px, 4.6vw, 32px); line-height: 1.2; text-align: center; }
   .te-box .ft-ok { min-width: 160px; min-height: 58px; font-size: 24px; }
+  #tb .tour-bag { box-shadow: 0 0 0 5px #ffe970, 0 0 0 10px rgba(255, 201, 77, .6) !important; }   /* the backpack while the first toy flies into it */
   #tb #tbPanel .tour-new { box-shadow: 0 0 0 4px #ffe970, 0 0 0 8px rgba(255, 201, 77, .6) !important; }
   #tuPtr { position: fixed; z-index: 118; width: 111px; height: 123px; pointer-events: none; opacity: 0; transition: opacity .3s; }
   #tuPtr.on { opacity: 1; animation: tuBob 1s ease-in-out infinite; }
@@ -830,7 +831,7 @@
   .op-play:focus-visible { outline: 4px solid #ffe970; outline-offset: 4px; }   /* only for someone using the Tab key */
   /* what the game is, with its Read to me button: the hand taps it, sound waves come out and the words light up one by one */
   #opAbout { margin: 0; text-align: center; color: #3d3354; font-weight: bold; font-size: clamp(16px, 3.2vmin, 28px); line-height: 1.35; }
-  #opAbout p { margin: 0; } #opAbout p + p { margin-top: .25em; font-size: .8em; }
+  #opAbout p { margin: 0; }
   #opAbout .tb-read::before { content: ''; position: absolute; inset: 0; border-radius: 50%; opacity: 0; pointer-events: none; }
   #opAbout .tb-read.wave::before, #opAbout .tb-read.on::before { animation: opWave .8s ease-out infinite; }
   #opAbout .tb-read.wave { transform: translateY(1.5px); }
@@ -903,7 +904,7 @@
 <div class="op-land"></div>
 <div id="opRow" aria-hidden="true"></div>
   <h1 aria-label="My Town"><i data-l="M" style="--c:#e0457b;--e:#b8336a;--n:0">M</i><i data-l="y" style="--c:#ffc94d;--e:#d9a531;--n:1">y</i><b></b><i data-l="T" style="--c:#4a9be0;--e:#3479b8;--n:2">T</i><i data-l="o" style="--c:#5fae7a;--e:#468a5e;--n:3">o</i><i data-l="w" style="--c:#e0457b;--e:#b8336a;--n:4">w</i><i data-l="n" style="--c:#ffc94d;--e:#d9a531;--n:5">n</i></h1>
-  <div id="opAbout"><p>Learn, play, and help out around town!</p><p>Ages 5 to 10</p></div>
+  <div id="opAbout"><p>Learn, play, and help out around town!</p></div>
   <div id="opLoad" role="status" aria-label="Getting the town ready"><i></i><i></i><i></i></div>
   <div id="opPlays"><div class="op-list"><button id="opPlay" class="op-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>Play</button></div><button id="opAdd" class="op-btn">Add a new game</button></div>
   <dialog id="opGone" aria-labelledby="opGoneT" contenteditable="false"><h2 id="opGoneT"></h2><p>This erases their doll, money, and things for good. It does not change the other games.</p><p>To keep a copy, go back and play as this player. Then open Settings and tap Save.</p>
@@ -914,7 +915,7 @@
   <button id="opMusic" class="op-btn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18 V5 L20 3 V16" fill="none" stroke="#fff" stroke-width="2.8" stroke-linejoin="round"/><circle cx="6" cy="18" r="3.4" fill="#fff"/><circle cx="17" cy="16" r="3.4" fill="#fff"/><path class="off" d="M3 3 L21 21" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg><span>Music off</span></button>
   <!-- For grown-ups (Mac, Dec 28, 2026): is it safe (Dec 29), what kids learn, how it works, who Snug Harbor is. contenteditable="false" only keeps the Read to me buttons off this page: it is for adults. -->
   <dialog id="opGrown" aria-labelledby="ogT" contenteditable="false">
-    <div class="og-top"><h2 id="ogT">For grown-ups</h2><p>My Town is a learning game for ages 5 to 10. Kids explore a town, try real jobs, and help people.</p>
+    <div class="og-top"><h2 id="ogT">For grown-ups</h2><p>My Town is a learning game for ages 5 to 11. Kids explore a town, try real jobs, and help people.</p>
       <div class="og-tabs" role="tablist"><button class="op-btn" role="tab" aria-selected="true" aria-controls="ogSafe">Safety</button><button class="op-btn" role="tab" aria-selected="false" aria-controls="ogLearn">What kids learn</button><button class="op-btn" role="tab" aria-selected="false" aria-controls="ogHow">How it works</button><button class="op-btn" role="tab" aria-selected="false" aria-controls="ogAbout">Snug Harbor</button></div></div>
     <div class="og-page" id="ogSafe" role="tabpanel">
       <ul class="og-yes"><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11 L8.5 15.5 L16 5.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>No ads</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11 L8.5 15.5 L16 5.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>No sign-up</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11 L8.5 15.5 L16 5.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>No personal questions</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11 L8.5 15.5 L16 5.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>No chat or other players</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11 L8.5 15.5 L16 5.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>No real money</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11 L8.5 15.5 L16 5.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>No AI chatbot</li></ul>
@@ -2569,7 +2570,7 @@
   addEventListener('resize', ftPlace);
   window.tbTour = o => {
     clearTimeout(tourTm); ftClear(); tour = o || null; ftPlace(); $('tbFtTipBox').classList.toggle('up', !!(o && o.lit)); $('tbFtTipBox').classList.toggle('nob', !!(o && !o.next)); if (!o) return;
-    if (o.words) ftTip(o.words, o.next === 'ok', () => { if (tour === o && o.then) o.then(); }); if (o.lit) ftLight(o.lit); ftPlace(); setTimeout(ftPlace, 420);   // again once the backpack has finished opening
+    if (o.words) ftTip(o.words, o.next === 'ok', () => { if (tour === o && o.then) o.then(); }); if (o.lit) ftLight(o.lit); ftPlace(); setTimeout(ftPlace, 420); setTimeout(ftPlace, 900);   // again once the backpack has finished opening, so the words never cover what is in it
     tourTm = setTimeout(tourHand, 350);
   };
   ['pointerdown', 'mousedown', 'touchstart', 'click', 'dblclick', 'keydown'].forEach(ev => addEventListener(ev, e => {
@@ -5599,8 +5600,24 @@ function buyItem(card) {
   // a game or puzzle stays at the Arcade, not in the backpack: Play at Arcade takes you there (Mac, Nov 29, 2026)
   if (it.play) { tbAddGame(it.id); closeShop(); tbAskPlay(it.id, true); return; }
   if (it.kind === 'food') { tbAskEat(it.id, img => { flyToBag(img); setTimeout(shRefresh, 300); }); return; }   // eat it now or put it in the backpack (Mac, Dec 22, 2026)
-  tbAddItem(it.id); setTimeout(shRefresh, 300); flyToBag(card.querySelector('img'));
+  tbAddItem(it.id); setTimeout(shRefresh, 300); if (tbData.tour === 'store') flySlow(card.querySelector('img')); else flyToBag(card.querySelector('img'));
   if (tbData.tour === 'store') { tbData.tour = 'bag'; tbData.tourToy = it.id; tbSave(); }
+}
+// the first thing you buy, in the tutorial: it lifts up big in the middle, waits a moment, then travels slowly into the lit backpack, so the player sees where things go (Mac, Jan 1, 2027)
+let slowFly = false;   // the tutorial waits for it to land
+function flySlow(img) {
+  const a = img.getBoundingClientRect(), bag = tbBagButton(), b = bag.getBoundingClientRect(), fly = img.cloneNode();
+  fly.className = 'sh-fly'; Object.assign(fly.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', zIndex: 131, transition: 'none' });
+  slowFly = true; tbTour({ on: () => [] }); bag.classList.add('tour-bag'); document.body.appendChild(fly);
+  const ax = a.left + a.width / 2, ay = a.top + a.height / 2, mx = innerWidth / 2 - ax, my = innerHeight * .4 - ay, bx = b.left + b.width / 2 - ax, by = b.top + b.height / 2 - ay;
+  const big = Math.min(innerWidth, innerHeight) * .36 / Math.max(a.width, a.height), small = Math.min(.5, 48 / a.width), at = (x, y, s) => `translate(${x}px, ${y}px) scale(${s})`;
+  setTimeout(() => { if (window.tbSound) tbSound('whoosh'); }, 1500);
+  fly.animate([
+    { transform: at(0, 0, 1), easing: 'ease-out' },
+    { transform: at(mx, my, big), offset: .2, easing: 'linear' },
+    { transform: at(mx, my, big), offset: .42, easing: 'ease-in-out' },
+    { transform: at(bx, by, small) }], { duration: 3600, fill: 'forwards' });
+  setTimeout(() => { fly.remove(); bag.classList.remove('tour-bag'); if (window.tbSound) tbSound('pop'); tbSparkle(bag, 20); bag.classList.remove('wiggle'); void bag.offsetWidth; bag.classList.add('wiggle'); slowFly = false; }, 3600);
 }
 function flyToBag(img) {
   // the item flies from the shelf (or its pop-up) into the backpack
@@ -5888,7 +5905,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   }
   let now = null, was = null, same = 0, paged = false;
   const tm = setInterval(() => {   // which step it is comes from what is on the screen, so nothing can get out of step
-    if (H.classList.contains('opening') || H.classList.contains('tutoring') || document.hidden) return;
+    if (H.classList.contains('opening') || H.classList.contains('tutoring') || document.hidden || slowFly) return;
     const k = d.tour === 'bag' ? 'bag' : d.tour === 'closet' || d.tour === 'end' ? (roomId ? null : d.tour) : isOpen('buy') ? 'buy' : isOpen('shop') ? 'pick' : roomId === 'department' ? 'sign' : roomId ? null : leaving ? null : 'town';
     same = k === was ? same + 1 : 0; was = k; store().forEach(g => g.classList.toggle('tour-lit', k === 'town'));
     if (k === now || same < (k === 'bag' ? 5 : 1)) return;   // the toy lands in the backpack first
