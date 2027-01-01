@@ -381,10 +381,10 @@
     box-shadow: 0 0 0 2px #f3edf8, 0 14px 40px rgba(74, 59, 92, .25); color: #4a3b5c; transform: translateY(30px) scale(.7); transform-origin: 70% 100%; transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
   #tbJobs.open .tj-box { transform: none; }
   #tbJobs h3 { margin: 0 0 20px; text-align: center; font-size: 30px; color: #4a3b5c; }
-  #tbJobs .tj-x, #tbTro .tj-x, #tbTroPop .tj-x, #tbLook .tj-x { position: absolute; right: 18px; top: 18px; width: 48px; height: 48px; border: none; border-radius: var(--br); background: var(--shine), #5f5a6b; box-shadow: var(--b3d), 0 4px 0 #46424f; cursor: pointer; }
+  #tbJobs .tj-x, #tbTro .tj-x, #tbTroPop .tj-x { position: absolute; right: 18px; top: 18px; width: 48px; height: 48px; border: none; border-radius: var(--br); background: var(--shine), #5f5a6b; box-shadow: var(--b3d), 0 4px 0 #46424f; cursor: pointer; }
   .tj-x { z-index: 5; }   /* the X is always on top: a pop-up's title or picture never covers it (Mac, Dec 22, 2026) */
-  #tbJobs .tj-x:active, #tbTro .tj-x:active, #tbTroPop .tj-x:active, #tbLook .tj-x:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
-  #tbJobs .tj-x svg, #tbTro .tj-x svg, #tbTroPop .tj-x svg, #tbLook .tj-x svg { width: 22px; height: 22px; display: block; margin: auto; }
+  #tbJobs .tj-x:active, #tbTro .tj-x:active, #tbTroPop .tj-x:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
+  #tbJobs .tj-x svg, #tbTro .tj-x svg, #tbTroPop .tj-x svg { width: 22px; height: 22px; display: block; margin: auto; }
   #tbJobs .tj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 22px; }
   #tbJobs .tj-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 16px 20px; border: none; border-radius: 26px; background: #fff; cursor: pointer;
     font-family: inherit; color: #2b2340; box-shadow: 0 0 0 3px #f3edf8, 0 5px 0 3px #e6dcef, 0 10px 22px rgba(74, 59, 92, .12); transition: transform .126s, box-shadow .126s; }
@@ -397,17 +397,7 @@
   /* Trophies (Mac, Dec 6, 2026): every trophy in town, gray until you win it (like locked clothes in Dress Up). Tap one: what wins it, where, and a Go to button.
      The goals of the game are every career and every trophy; you can keep playing after */
   #tb .tb-purple { --c: #7446c4; --e: #5630a0; }
-  #tb .tb-coral { --c: #f25c45; --e: #c94330; } #tb .tb-teal { --c: #0f9d94; --e: #0a7771; } #tb .tb-navy { --c: #24448c; --e: #182f66; }   /* Mac's colors (Jan 1, 2027): Careers coral, trophies purple, backpack teal, My Closet navy */
-  #tb .tb-closetic { position: relative; top: 2.5px; }   /* the wardrobe sits a little low on its button (Mac, Jan 1, 2027) */
-  /* the doll button: your doll big, to see what it is wearing (Mac, Jan 1, 2027) */
-  #tbLook { position: fixed; inset: 0; z-index: 57; display: flex; align-items: center; justify-content: center; padding: 16px 16px 120px; box-sizing: border-box; background: rgba(43, 35, 64, .35); opacity: 0; pointer-events: none; transition: opacity .25s; }
-  #tbLook.open { opacity: 1; pointer-events: auto; }
-  #tbLook .lk-box { position: relative; height: min(100%, 820px); aspect-ratio: .74; max-width: 100%; box-sizing: border-box; padding: 24px; border-radius: 30px; background: linear-gradient(#fff 35%, #ffcfdf); box-shadow: 0 0 0 2px #f3edf8, 0 14px 40px rgba(74, 59, 92, .3); transform: scale(.7); transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
-  #tbLook.open .lk-box { transform: none; }
-  #tbLook .lk-box img { width: 100%; height: 100%; display: block; object-fit: contain; }
-  @media (max-width: 600px) { #tbLook .lk-box { padding: 18px; } }
-  @media (max-height: 500px) { html body #tbLook { padding-bottom: calc(var(--tbH, 70px) + 8px); } #tbLook .lk-box { padding: 10px; } #tbLook .tj-x { right: -56px; top: 0; } }
-  @media (prefers-reduced-motion: reduce) { #tbLook .lk-box { transition: none; } }
+  #tb .tb-coral { --c: #f25c45; --e: #c94330; } #tb .tb-teal { --c: #0f9d94; --e: #0a7771; }   /* Mac's colors (Jan 1, 2027): Careers coral, trophies purple, backpack teal */
   #tb .tb-cardic { object-fit: contain; filter: drop-shadow(0 2px 1px rgba(74, 59, 92, .28)); pointer-events: none; -webkit-user-drag: none; }
   #tb .tb-trophyic .tb-ic { transform: translateY(3px); }   /* the trophy sits in the middle of its button, not high (Mac, Dec 7, 2026) */
   #tbTro { position: fixed; inset: 0; z-index: 57; display: flex; align-items: center; justify-content: center; padding: 16px 16px 120px; box-sizing: border-box;
@@ -623,7 +613,7 @@
   @media (max-height: 500px) { #tb { padding-top: 5px; padding-bottom: 6px; } #tb .tb-btn { width: 50px; height: 50px; padding: 5px; } #tb .tb-me { width: 74px; height: 99px; margin-top: -44px; padding: 5px; } html body #tb > .backtown { height: 50px; } }
   @media (prefers-reduced-motion: reduce) { #tb, #tb .stamp, #tb .tb-btn.wiggle .tb-badge, #tb .tb-card.bump .tb-money, #tb .tb-slot.new img { animation: none !important; } }
   /* a phone held upright (Mac, Dec 15, 2026): every button keeps an even width, nothing is squeezed */
-  @media (max-width: 570px) {
+  @media (max-width: 540px) {
     #tb { gap: 4px; padding-left: 5px; padding-right: 5px; }
     #tb .tb-btn, #tb .tb-me, html body #tb > .backtown { flex: none; } #tb .tb-sep, #tb .tb-card .tb-plain, html body #tb > .backtown svg { display: none; }
     #tb .tb-btn { width: 37px; padding: 3px; } #tb .tb-btn:has(.tb-bagcount:not([hidden])) { margin-right: 0; }
@@ -631,9 +621,7 @@
     html body #tb > .backtown { width: 42px; min-width: 42px; padding: 5.5px 4px 0; justify-content: center; }
     #tb .tb-bagcount { right: -3px; min-width: 20px; height: 20px; line-height: 20px; font-size: 11px; }
   }
-  /* small phones: room for every button, with the wardrobe too (Mac, Jan 1, 2027) */
-  @media (max-width: 430px) { #tb { gap: 3px; } #tb .tb-btn { width: 32px; } #tb .tb-card { width: auto; min-width: 42px; padding: 3px; } #tb .tb-card .tb-money { font-size: 12px; } #tb .tb-me { width: 52px; height: 74px; padding: 4px; } html body #tb > .backtown { width: 38px; min-width: 38px; } }
-  @media (max-width: 365px) { #tb { gap: 2px; padding-left: 3px; padding-right: 3px; } #tb .tb-btn { width: 27px; padding: 2px; } #tb .tb-card { width: auto; min-width: 38px; } #tb .tb-card .tb-money { font-size: 11px; } #tb .tb-me { width: 44px; height: 64px; padding: 3px; } html body #tb > .backtown { width: 32px; min-width: 32px; padding-left: 2px; padding-right: 2px; } }
+  @media (max-width: 380px) { #tb .tb-btn { width: 34px; } #tb .tb-me { width: 56px; } }   /* the smallest phones: room for the health button */
   /* the building's logo and its name are one button in the task bar, pressing in together (Mac, Dec 4, 2026) */
   .bldg, .rb-btn { display: flex; align-items: center; gap: 4px !important; border-radius: var(--br); background: var(--shinew), #fff; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
     box-shadow: var(--w3d); transition: transform .126s, box-shadow .126s; }
@@ -665,11 +653,7 @@
     <span class="tb-badge"><img class="tb-ic" src="data:image/webp;base64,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" alt=""></span>
     <span class="tb-bagcount" id="tbBagCount" hidden></span>
   </button>
-  <!-- My Closet: Mac's wardrobe (Jan 1, 2027), made by tools/wardrobe_icon.py -->
-  <button class="tb-btn tb-navy" id="tbClosetBtn" aria-label="My closet">
-    <span class="tb-badge tb-closetic"><img class="tb-ic" src="data:image/webp;base64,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" alt=""></span>
-  </button>
-  <button class="tb-me" id="tbMe" aria-label="See your outfit">
+  <button class="tb-me" id="tbMe" aria-label="My closet">
     <img id="tbMeImg" alt="" hidden>
     <svg id="tbEmpty" viewBox="0 0 48 64"><circle cx="24" cy="17" r="9" fill="#f5d2de"/><path d="M10 58q0-28 14-28t14 28z" fill="#f5d2de"/><polygon points="38,6 39.6,10 44,10.4 40.6,13 41.8,17.4 38,15 34.2,17.4 35.4,13 32,10.4 36.4,10" fill="#ffc94d"/></svg>
   </button>
@@ -742,8 +726,6 @@
   <button class="tj-x" id="tbTroX" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
   <div class="tr-grid" id="tbTroGrid"></div>
 </div></div>
-<div id="tbLook" aria-hidden="true"><div class="lk-box" role="dialog" aria-label="Your outfit"><img id="tbLookImg" alt="Your doll">
-  <button class="tj-x" id="tbLookX" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button></div></div>
 <div id="tbTroPop" aria-hidden="true"><div class="tp-box" role="dialog">
   <button class="tj-x" id="tbTroPopX" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
   <h3 id="tbTroPopName"></h3>
@@ -1227,12 +1209,13 @@
   const rdLight = (r, k) => {   // word k of all the words said
     if (!r.b || !r.b.isConnected || r.b.dataset.read !== r.key) r.b = [...document.querySelectorAll('.tb-read')].find(b => b.dataset.read === r.key && b.getClientRects().length);
     if (!r.b) return rdMark(); const l = rdShown(r.b); rdMark(l[rdMatch(r.said, l)[k]]); };
-  let rdPace = 1, rdPaces = {}; const rdHears = {};   // how long each voice takes for a word, next to the guess below; which voices say what word they are on
-  try { rdPaces = JSON.parse(localStorage.getItem('myTown.readPace')) || {}; } catch (e) {}
+  let rdPace = 1, rdPaces = {}; const rdHears = {}, rdRush = {};   // how long each voice takes for a word, next to the guess below; which voices say what word they are on
+  try { rdPaces = JSON.parse(localStorage.getItem('myTown.readPace2')) || {}; localStorage.removeItem('myTown.readPace'); } catch (e) {}   // the old speeds were too slow: they counted the quiet at the end of short lines (Jan 1, 2027)
   // how long a word takes, in thousandths of a second: its beats (syllables) and letters, little words shorter, and the rest after a comma or at the end of a sentence
-  const RD_FIT = [77, 60, 34, -110, 321, 359], RD_LITTLE = new Set('a an the to of and in on at it is you your for so or as i they their them with from that this are can be by its he she we our was if'.split(' '));
+  // RD_NET: the same for Google's voice, measured in Chrome (Jan 1, 2027). The last number is the quiet around the words, which is not part of any word.
+  const RD_FIT = [77, 60, 34, -110, 321, 359, 165], RD_NET = [100, 40, 27, 0, 220, 359, 340], RD_LITTLE = new Set('a an the to of and in on at it is you your for so or as i they their them with from that this are can be by its he she we our was if'.split(' '));
   const rdBeats = s => { if (/\d/.test(s)) return 1.6 * s.replace(/\D/g, '').length; s = s.replace(/[^a-z]/g, ''); let n = (s.match(/[aeiouy]+/g) || []).length; if (/[^aeiouyl]e$|[^tdaeiouy]ed$|[^aeiouyszxc]es$/.test(s)) n--; return Math.max(1, n); };
-  const rdWordMs = (s, gap) => Math.max(60, RD_FIT[0] + RD_FIT[1] * rdBeats(s) + RD_FIT[2] * s.length + (RD_LITTLE.has(s) ? RD_FIT[3] : 0) + (/[.!?]/.test(gap) ? RD_FIT[5] : /[,;:]/.test(gap) ? RD_FIT[4] : 0));
+  const rdWordMs = (s, gap, F = RD_FIT) => Math.max(60, F[0] + F[1] * rdBeats(s) + F[2] * s.length + (RD_LITTLE.has(s) ? F[3] : 0) + (/[.!?]/.test(gap) ? F[5] : /[,;:]/.test(gap) ? F[4] : 0));
   window.tbReadTimes = b => { const e = b && (b._of || b.parentElement); if (!e) return []; const s = rdText(e), w = [...s.matchAll(RD_WORD)]; let t = 0; return w.map((m, i) => { const at = t; t += rdWordMs(m[0].toLowerCase(), s.slice(m.index + m[0].length, w[i + 1] ? w[i + 1].index : s.length)); return at; }).concat(t); };   // when each word beside a button starts at a reading speed, then the end
   window.tbCanRead = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
   window.tbReadStop = () => { if (!tbCanRead) return; rd = null; speechSynthesis.cancel(); rdMark(); rdPaint(); };
@@ -1243,25 +1226,26 @@
   // short sentences are read together, so the voice flows on from one to the next; about 180 letters at most, as some browsers stop in the middle of a longer one
   const rdParts = (w, most = 180) => [].concat(w).flatMap(s => (s.match(/[^.!?]+[.!?]*\s*/g) || []).reduce((a, p) => { const n = a.length - 1; if (n >= 0 && (a[n] + p).length < most) a[n] += p; else a.push(p); return a; }, []));
   function rdSay() {
-    const r = rd; if (r.i >= r.parts.length) return tbReadStop();
+    const r = rd; if (r.i >= r.parts.length) { r.over = true; r.u = null; setTimeout(() => { if (rd === r) tbReadStop(); }, 400); return; }   // the last word stays lit a moment
     const from = r.at, u = r.u = new SpeechSynthesisUtterance(r.parts[r.i].slice(from)), mine = () => rd === r && r.u === u;
     u.lang = 'en-US'; u.rate = .95; u.voice = rdVoice();   // close to a normal speed: slower makes the voice sound like a robot (Mac, Dec 28, 2026)
     // Each word lights up right when it starts (Mac, Dec 29, 2026: it was too slow or too fast at times). A voice that says which word it is on is followed word by word, with no guessing.
-    // For a voice that never says (Google's), each word's time comes from RD_FIT, measured on a real voice (Zoe) over 70 lines of the game, one sentence at a time, and rdPace learns how fast this voice is and remembers it.
-    const vn = u.voice ? u.voice.name : '', ws = r.said.map((w, k) => ({ ...w, k })).filter(w => w.i === r.i && w.z > from); let last = -1, lastAt = 0, t0 = 0, tm = 0, sum = 0; rdPace = rdPaces[vn] || 1;
+    // For a voice that never says (Google's), each word's time comes from RD_NET, one sentence at a time (RD_FIT, from Zoe, for the rest), and rdPace learns how fast this voice is and remembers it. The last word always lights up.
+    const vn = u.voice ? u.voice.name : '', ws = r.said.map((w, k) => ({ ...w, k })).filter(w => w.i === r.i && w.z > from); let last = -1, lastAt = 0, t0 = 0, tm = 0, sum = 0; if (rdHears[vn] === undefined && rdPaces['says ' + vn]) rdHears[vn] = true; const F = u.voice && !u.voice.localService ? RD_NET : RD_FIT, had = rdPaces[vn] || [6000, 6000]; rdPace = Math.min(1.6, Math.max(.6, had[0] / had[1]));
     let lit = -1; const light = n => { if (n <= lit) return; lit = n; r.at = ws[n].a; rdLight(r, ws[n].k); };   // never back to an earlier word: it waits for the voice (Mac, Dec 29, 2026)
-    const long = n => { const w = ws[n], nx = ws[n + 1]; return rdWordMs(w.s, nx ? r.parts[r.i].slice(w.z, nx.a) : ''); };
-    const learn = (real, guess, much) => { rdPace = rdPaces[vn] = Math.min(1.8, Math.max(.6, rdPace + much * (real / guess - rdPace))); try { localStorage.setItem('myTown.readPace', JSON.stringify(rdPaces)); } catch (e) {} };
+    const long = n => { const w = ws[n], nx = ws[n + 1]; return rdWordMs(w.s, nx ? r.parts[r.i].slice(w.z, nx.a) : '', F); };
+    const learn = (real, guess) => { if (real <= 0) return; const k = Math.min(1, 24000 / (had[1] + guess)); rdPaces[vn] = [(had[0] + real) * k, (had[1] + guess) * k]; try { localStorage.setItem('myTown.readPace2', JSON.stringify(rdPaces)); } catch (e) {} };   // long lines count more than short ones
     const guess = (n, at) => { clearTimeout(tm); if (!ws[n + 1]) return; const then = at + long(n) * rdPace; tm = setTimeout(() => { if (!mine()) return; light(n + 1); guess(n + 1, then); }, Math.max(0, then - performance.now())); };
     u.onstart = () => { if (!mine() || last >= 0 || !ws.length) return; t0 = performance.now(); light(0); if (rdHears[vn] !== true) guess(0, t0); };
     u.onboundary = e => { if (!mine() || rdHears[vn] === false || (e.name && e.name !== 'word')) return; const n = ws.findIndex(w => w.z > from + e.charIndex), now = performance.now(); if (n < 0 || n <= last) return;
-      if (last >= 0) { sum = 0; for (let k = last; k < n; k++) sum += long(k); if (now - lastAt < sum * .2) { rdHears[vn] = false; return guess(last, lastAt); } }   // the words come all at once, before they are heard: not to be trusted
-      if (last >= 0 && n === last + 1) learn(now - lastAt, long(last), .1); if (n) rdHears[vn] = true; last = n; lastAt = now; clearTimeout(tm); light(n); };
-    u.onend = () => { clearTimeout(tm); if (!mine()) return; if (rdHears[vn] !== true && t0 && ws.length > 2) learn(performance.now() - t0 - 80, ws.reduce((s, w, n) => s + long(n), 0), .6); r.i++; r.at = 0; rdSay(); };
+      if (last >= 0) { sum = 0; for (let k = last; k < n; k++) sum += long(k); if (now - lastAt >= sum * .2) rdRush[vn] = 0; else if ((rdRush[vn] = (rdRush[vn] || 0) + 1) > 2) { rdHears[vn] = false; delete rdPaces['says ' + vn]; return guess(last, lastAt); } }   // the words come all at once, before they are heard: not to be trusted (once or twice is only a busy screen)
+      if (n && !rdHears[vn]) { rdHears[vn] = true; rdPaces['says ' + vn] = 1; try { localStorage.setItem('myTown.readPace2', JSON.stringify(rdPaces)); } catch (e) {} } last = n; lastAt = now; clearTimeout(tm); light(n); };
+    u.onend = () => { clearTimeout(tm); if (!mine()) return; if (rdHears[vn] !== true && t0 && ws.length > 2) learn(performance.now() - t0 - F[6], ws.reduce((s, w, n) => s + long(n), 0)); if (ws.length) light(ws.length - 1); r.i++; r.at = 0; rdSay(); };
     speechSynthesis.speak(u);
   }
   window.tbReadToggle = (key, words, b) => {
     if (!tbCanRead) return; dispatchEvent(new Event('tbread'));   // the opening screen's demo stops, so only the voice moves the highlight
+    if (rd && rd.over) tbReadStop();
     if (rd && rd.key === key && !rd.paused) { rd.paused = true; rd.u = null; speechSynthesis.cancel(); rdMark(); return rdPaint(); }   // the browser's own pause gets stuck on phones, so it stops and remembers the word
     if (rd && rd.key === key) { rd.paused = false; rdPaint(); return rdSay(); }
     speechSynthesis.cancel(); const w = typeof words === 'function' ? words() : words; rdMark(); const v = rdVoice(); rd = { key, b, parts: rdParts(w, v && !v.localService ? 0 : 180), i: 0, at: 0 };   // a voice from the internet reads one sentence at a time, so its words never drift
@@ -1405,7 +1389,7 @@
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
     $('tbJobsGrid').innerHTML = CAREERS.map(j => `<div class="tj-card" role="group" style="--c:${j.c};--e:${j.e}" aria-label="${j.both || j.name}${helped(j) ? ', helped' : ''}">
-      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1241" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
+      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp?v=1242" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
   }
   function openJobs(open) {
     const el = $('tbJobs'); if (open) renderJobs();
@@ -1714,7 +1698,7 @@
   $('tbWonOk').onclick = () => { beep([[659, 0, .08], [784, .07, .12]]); troFly(); showWon(); if (data.troTut !== 'done') ftNow.tro = true; };
 
   // ---- The first career and the first trophy (Mac, Dec 24, 2026; activity-rules.md 14). Each shows once.
-  // Career: you tap Careers, its check pops on, the page rolls by and you hear to find the rest; last, its outfit goes into your closet and the My Closet button is
+  // Career: you tap Careers, its check pops on, the page rolls by and you hear to find the rest; last, its outfit goes into your closet and your doll (My Closet) is
   // lit, ready to tap (Mac, Dec 28, 2026: trophy first, then the career dashboard, then the outfit).
   // Trophy: you tap Trophies and see it there, then it lands on your closet shelf. Saved as careerTut and troTut: the id while it waits, then 'done'.
   // Right after earning it, it shows at once. If you left before that, it waits for a quiet moment in the town.
@@ -1738,7 +1722,7 @@
   function ftCloset(open, pic, big, to, words, last, then) {
     $('tbFtRoom').innerHTML = `<img class="ft-bg" src="${ROOT}items/first-closet${open ? '-open' : ''}.webp" alt=""><img class="ft-thing" src="${pic}" alt="">` + (open ? `<img class="ft-bg ft-shut" src="${ROOT}items/first-closet.webp" alt="">` : '');
     const im = $('tbFtRoom').querySelector('.ft-thing'), put = p => Object.assign(im.style, { left: p[0] + '%', top: p[1] + '%', height: p[2] + '%' });
-    $('tbFtWords').textContent = words; $('tbFtOk').style.display = ''; ftBtn($('tbFtOk'), last, then); $('tbFirst').classList.add('open'); $('tbFirst').setAttribute('aria-hidden', 'false'); ftLight($('tbClosetBtn'));
+    $('tbFtWords').textContent = words; $('tbFtOk').style.display = ''; ftBtn($('tbFtOk'), last, then); $('tbFirst').classList.add('open'); $('tbFirst').setAttribute('aria-hidden', 'false'); ftLight($('tbMe'));
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { put(to); return; }
     if (open) {   // an outfit goes into the wardrobe once, then the wardrobe closes and stays closed (Mac, Dec 28, 2026)
       im.style.transition = 'none'; put(big); void im.offsetWidth; im.style.transition = '';
@@ -1764,12 +1748,12 @@
     ftTap = $(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn'); ftLight(ftTap, true);
     ftWhy(kind === 'job' ? 'You finished a career! Tap here to see it.' : 'You won a trophy! Tap here to see it.');
   }
-  function ftOutfit() {   // the last card: the outfit goes into the closet. After the first job there is no OK: the hand taps the lit My Closet button, the only way on
+  function ftOutfit() {   // the last card: the outfit goes into the closet. After the first job there is no OK: the hand taps your lit doll (My Closet), the only way on
     const u = UNIFORMS[CAREERS.find(c => c.id === data.careerTut).room]; ftClear(); openJobs(false);
     ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1237`, [50, 50, 88], [68.5, 35, 34], `You earned the ${u[0]}! It is in your closet now.${closetDue() ? " Let's go see!" : ''}`, true, () => ftDone('job'));
-    ftTap = $('tbClosetBtn'); if (closetDue()) { $('tbFtOk').style.display = 'none'; ftLater(() => ftLight($('tbClosetBtn'), true), 3200); }
+    ftTap = $('tbMe'); if (closetDue()) { $('tbFtOk').style.display = 'none'; ftLater(() => ftLight($('tbMe'), true), 3200); }
   }
-  $('tbClosetBtn').addEventListener('click', () => { if (ftKind === 'job' && ftTap === $('tbClosetBtn')) ftDone('job'); }, true);
+  $('tbMe').addEventListener('click', () => { if (ftKind === 'job' && ftTap === $('tbMe')) ftDone('job'); }, true);
   function ftJobs() {   // Careers is open: the check pops onto the career you finished
     ftClear(); const box = $('tbJobs').querySelector('.tj-box'), n = CAREERS.findIndex(c => c.id === data.careerTut), card = $('tbJobsGrid').children[n];
     card.querySelector('.tj-check').outerHTML = CHECK_OFF; card.classList.add('ft-on'); ftBring(box, card);
@@ -1844,7 +1828,7 @@
     const up = [...document.querySelectorAll('[aria-hidden="false"]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > innerWidth * .4 && r.height > innerHeight * .4 && getComputedStyle(e).pointerEvents !== 'none'; });
     const mine = up.some(e => /^tb/.test(e.id)), ok = !document.hidden && !(window.tbBusy && tbBusy()) && !ftDown && hlStep < 0 && !document.documentElement.classList.contains('tutoring') && !mine && ftSeen($('tbMe')) && (kind === 'health' || ftSeen($(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn')))
       && ((kind === 'health' ? hlNow : ftNow[kind]) || closetDue() || (!ROOT && !up.length));   // just earned: over the thanks card or the end card; later: only in the town, with nothing open
-    ftQuiet = ok ? ftQuiet + 1 : 0; if (ftQuiet >= 4) { ftQuiet = 0; if (kind === 'health') { data.healthOn = true; tbSave(); healthIntro(); } else if (kind === 'closet') { ftKind = 'job'; document.documentElement.classList.add('tb-first'); ftTap = $('tbClosetBtn'); ftLight(ftTap, true); ftWhy("Your new outfit is in your closet. Let's go see!"); } else ftStart(kind); }
+    ftQuiet = ok ? ftQuiet + 1 : 0; if (ftQuiet >= 4) { ftQuiet = 0; if (kind === 'health') { data.healthOn = true; tbSave(); healthIntro(); } else if (kind === 'closet') { ftKind = 'job'; document.documentElement.classList.add('tb-first'); ftTap = $('tbMe'); ftLight(ftTap, true); ftWhy("Your new outfit is in your closet. Let's go see!"); } else ftStart(kind); }
   }, 350);
 
   // ---- Back to town lives at the far left of the toolbar (Mac, Dec 3, 2026). Games call tbTakeBack(button); it also finds it by itself ----
@@ -1864,7 +1848,7 @@
 
   // ---- pop-ups: one open at a time ----
   const PANELS = { tbBag: 'tbPanel' };
-  function closePanels(except) { if (except !== 'look') openLook(false); Object.values(PANELS).forEach(p => { if (p !== except) $(p).classList.remove('open'); }); }
+  function closePanels(except) { Object.values(PANELS).forEach(p => { if (p !== except) $(p).classList.remove('open'); }); }
   Object.entries(PANELS).forEach(([btn, panel]) => {
     $(btn).onclick = e => {
       e.stopPropagation(); wiggle($(btn)); closePanels(panel);
@@ -1900,7 +1884,7 @@
     if (!e.target.closest('.ts-box')) { openSet(false); return; }
     const t = e.target.closest('.ts-tab[data-tab]'); if (t) { setTab(t.dataset.tab); beep([[523, 0, .08]]); }
   });
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('.tb-panel') && !Object.keys(PANELS).some(b => e.target.closest('#' + b))) closePanels('look'); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.tb-panel') && !Object.keys(PANELS).some(b => e.target.closest('#' + b))) closePanels(); });
 
   // ---- Save and Load: a small file you keep, so your game works on any device ----
   $('tbSaveFile').onclick = () => {
@@ -1944,14 +1928,8 @@
     rd.readAsText(f);
   };
 
-  // the doll button only shows your doll big (Mac, Jan 1, 2027); while dressing, the doll on the screen is already big, so it just sparkles (tbOnLook in dress-up.html)
-  function openLook(open) { const k = $('tbLook'); if (open) $('tbLookImg').src = data.avatar || ROOT + 'items/tut-doll.webp'; k.classList.toggle('open', open); k.setAttribute('aria-hidden', open ? 'false' : 'true'); }
-  $('tbMe').onclick = e => { e.stopPropagation(); if ((data.tour || closetDue()) && jobFirst()) return; if (window.tbOnLook && tbOnLook()) return;
-    const open = !$('tbLook').classList.contains('open'); closePanels(); $('tbSet').classList.remove('open'); openJobs(false); openTro(false); openHealth(false); openMon(false); openLook(open); beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]); };
-  $('tbLookX').onclick = () => { openLook(false); beep([[660, 0, .1], [440, .07, .15]]); };
-  $('tbLook').addEventListener('click', e => { if (!e.target.closest('.lk-box')) openLook(false); });
-  $('tbClosetBtn').onclick = () => { wiggle($('tbClosetBtn')); if (!closetDue() && jobFirst()) return; closePanels(); beep([[659, 0, .12], [988, .08, .2]]); if (window.tbOnMe && tbOnMe()) return;
-    // the wardrobe opens Dress Up from anywhere; All Done brings you back to this screen (the Boutique's wardrobe does not)
+  // the doll opens My Closet from anywhere (Mac, Jan 1, 2027: no closet button of its own, that made too many buttons); All Done brings you back to this screen
+  $('tbMe').onclick = () => { if (!closetDue() && jobFirst()) return; closePanels(); beep([[659, 0, .12], [988, .08, .2]]); if (window.tbOnMe && tbOnMe()) return;
     location.href = ROOT + 'dress-up/dress-up.html?back=' + encodeURIComponent(location.href); };
 
   // ---- games and puzzles (Mac, Nov 29, 2026): you play them only at the Arcade. There the pop-up says Play now;
@@ -2380,8 +2358,6 @@ document.addEventListener('click', function (e) {
 <style>
   /* the toolbar's own pop-ups open between the task bar and the toolbar, so nothing covers them */
   html body #tbSet, html body #tbJobs, html body #tbTro, html body #tbHealth, html body #tbMon { padding-top: var(--tbTop, 14px); padding-bottom: calc(var(--tbH, 108px) + 12px); }
-  html body #tbLook { padding-top: var(--tbTop, 14px); padding-bottom: calc(var(--tbH, 108px) + 36px); }   /* above the doll button, under the task bar, so its X is never covered */
-  @media (max-width: 600px) { html body #tbLook { padding-top: max(var(--tbTop, 14px), 78px); } }
   html body #tbSet > *, html body #tbHealth > *, html body #tbMon > * { max-height: 100%; overflow-y: auto; }
   #tbBldg { position: fixed; z-index: 131; margin: 0; border: none; box-sizing: border-box; display: flex; align-items: center; border-radius: var(--br); background: var(--shinew), #fff; cursor: pointer;
     box-shadow: var(--w3d); transition: transform .126s, box-shadow .126s; -webkit-tap-highlight-color: transparent; }

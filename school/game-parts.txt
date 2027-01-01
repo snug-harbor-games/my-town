@@ -1019,7 +1019,7 @@ async function askKeep() {
   document.getElementById('keepNo').onclick = () => { shut(); pay(); };
   document.getElementById('keepYes').onclick = () => {
     const t = window.tbData; if (t) { (t.art = t.art || {})[A.name] = small.toDataURL('image/jpeg', .9); tbSave(); }
-    const r = img.getBoundingClientRect(), me = document.getElementById('tbClosetBtn'), f = img.cloneNode(); shut(); f.removeAttribute('id'); f.className = 'fly-art'; Object.assign(f.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px' }); document.body.appendChild(f);   // it flies to the wardrobe: My Closet
+    const r = img.getBoundingClientRect(), me = document.getElementById('tbMe'), f = img.cloneNode(); shut(); f.removeAttribute('id'); f.className = 'fly-art'; Object.assign(f.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px' }); document.body.appendChild(f);   // it flies to your doll: My Closet
     const m = me ? me.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight, width: 0, height: 0 }; void f.offsetWidth;
     f.style.transform = `translate(${m.left + m.width / 2 - r.left - r.width / 2}px, ${m.top + m.height / 2 - r.top - r.height / 2}px) scale(.08)`; setTimeout(() => { f.remove(); beep([[784, 0, .1], [1047, .08, .2]]); pay(); }, 900);
   };
