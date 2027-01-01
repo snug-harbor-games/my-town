@@ -4665,7 +4665,7 @@ window.tbOnMe = window.tbOnLook = () => { sparkles(); return true; };
 
 /* ---------- My Closet room (Mac, Nov 29, 2026) ----------
    The toolbar doll opens this room. Drag things out of the backpack onto the bookshelf (saved in myTown.v1 as "shelf",
-   5 shelves with 4 places each); tap one on a shelf to put it back in the backpack. Tap the wardrobe (or the doll) and its
+   5 shelves with 4 places each); tap one on a shelf to put it back in the backpack. Tap the wardrobe and its
    doors open, then Dress Up comes up over the room, blurred behind it. Back and All Done close the wardrobe again. */
 const CLOSET = !SALON && !TUTORIAL;
 if (CLOSET) (function () {
@@ -5097,7 +5097,7 @@ if (CLOSET) (function () {
   clBack.classList.add('cl-back'); closet.appendChild(clBack);   // the room's Back goes to the town map like every Back
   back.querySelector('.back-ic')?.remove(); back.querySelector('.back-words').textContent = 'Back'; back.setAttribute('aria-label', 'Close the wardrobe');
   back.addEventListener('click', e => { e.preventDefault(); closetClose(); });
-  window.tbOnMe = () => { if (root.classList.contains('dressing')) sparkles(); else closetOpen(); return true; };
+  window.tbOnMe = () => { closePop(); if (root.classList.contains('dressing')) closetClose(); return true; };   // the My Closet button always brings you to the room, never into the wardrobe (Mac, Jan 1, 2027)
   window.tbOnLook = () => { if (!root.classList.contains('dressing')) return false; sparkles(); return true; };   // in the room the doll button shows your doll big (Mac, Jan 1, 2027)
 })();
 // before your first saved outfit: the same look as the doll that stands in on the toolbar (items/tut-doll.webp), so a new player is never bald (Mac, Dec 28, 2026)
