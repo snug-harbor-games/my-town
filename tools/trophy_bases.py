@@ -18,6 +18,7 @@ BASES = {
     'tn1': ('974827', 'a4552d', 'cc7849', .64), 'tn2': ('944828', 'a2542d', 'cc7849', .74), 'tn3': ('974726', 'a3552e', 'ce7b47', .80),
     'pd1': ('823b11', '9e4714', 'c45f1b', .725),   # the Police Badge (Dec 29, 2026)
     'am1': ('843c18', '984c20', 'c47034', .74),   # the arcade machines' grand prize (Dec 29, 2026)
+    'fs1': ('85360b', 'a7460e', 'cf5a13', .42), 'fs2': ('8a3f12', '964615', 'c0641b', .80),   # Food Share at the Community Cafe (Dec 31, 2026)
     'wr1': ('823710', '984817', 'c2611c', .60), 'wr2': ('7e340f', '954716', 'c2611c', .60), 'wr3': ('7f350e', '974716', 'c2611c', .44), 'wr4': ('803613', '994718', 'c46722', .74),   # the Waste and Recycling Center (Dec 28, 2026)
 }
 rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))

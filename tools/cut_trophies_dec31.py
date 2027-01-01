@@ -1,0 +1,21 @@
+"""Mac's two Food Share trophies (Dec 31, 2026) -> items/trophy-fs1.webp, trophy-fs2.webp. python3 tools/cut_trophies_dec31.py, then tools/trophy_bases.py fs1 fs2
+Cut with tennis/cut_art.py's soft white cut, exactly as drawn. The thin pale line is taken off at full size, like the arcade trophy
+(trophy_defringe.py makes dark notches on the crate and bread: do not run it on these)."""
+import sys; sys.path.insert(0, 'tennis')
+from multiprocessing import Pool
+from PIL import Image, ImageFilter
+from cut_art import off_white
+R = 4
+near = sorted(((x, y) for x in range(-R, R + 1) for y in range(-R, R + 1) if x or y), key=lambda d: d[0] ** 2 + d[1] ** 2)
+def cut(i):
+    t = off_white(Image.open(f'play-center-art/trophies/trophy-{i}.jpg'), 10, 44)
+    deep = t.getchannel('A').point(lambda v: 255 if v > 250 else 0).filter(ImageFilter.MinFilter(5)).load(); src = t.copy().load(); px = t.load()
+    for y in range(R, t.height - R):   # the outer few pixels take the color just inside them
+        for x in range(R, t.width - R):
+            if src[x, y][3] and not deep[x, y]:
+                q = next(((x + a, y + b) for a, b in near if deep[x + a, y + b]), None)
+                if q: px[x, y] = src[q][:3] + (src[x, y][3],)
+    t = t.crop(t.getchannel('A').point(lambda v: 255 if v > 90 else 0).getbbox()); t.thumbnail((480, 480), Image.LANCZOS)
+    p = Image.new('RGBA', (t.width + 12, t.height + 12)); p.paste(t, (6, 6)); p.save(f'items/trophy-{i}.webp', quality=92, method=6); return i, p.size
+if __name__ == '__main__':
+    with Pool(2) as P: print(P.map(cut, ('fs1', 'fs2')))

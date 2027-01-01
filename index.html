@@ -2299,6 +2299,7 @@
   const SCHOOL = { name: 'School', logo: 'logo-school', c: '#2f8ca3', e: '#226b7d' };
   const WASTE = { name: 'Waste and Recycling Center', logo: 'logo-waste-center', c: '#468a5e', e: '#356b48' };
   const POLICE = { name: 'Police Station', logo: 'logo-police', c: '#3d5278', e: '#283a5a' };
+  const CAFE = { name: 'Community Cafe', logo: 'logo-community-cafe', c: '#d38161', e: '#ad5f42' };
   const TROPHIES = [
     { id: 'bb1', name: 'Hoops Rookie', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 15 points in one basketball game.', did: 'You scored 15 points in one basketball game.' },
     { id: 'bb2', name: 'Hoops Star', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 30 points in one basketball game.', did: 'You scored 30 points in one basketball game.' },
@@ -2322,6 +2323,8 @@
     { id: 'wr2', name: 'Compost Star', game: 'Compost', pic: 1, thing: 'act-compost', at: WASTE, room: 'waste', how: 'Make compost at the Waste and Recycling Center.', did: 'You made compost at the Waste and Recycling Center.' },
     { id: 'wr3', name: 'Trash Star', game: 'Sorting trash', pic: 1, thing: 'act-trash', at: WASTE, room: 'waste', how: 'Sort trash at the Waste and Recycling Center.', did: 'You sorted trash at the Waste and Recycling Center.' },
     { id: 'wr4', name: 'Clean Town Hero', game: 'Waste and Recycling Center', pic: 1, thing: 'logo-waste-center', at: WASTE, room: 'waste', how: 'Recycle, make compost, and sort trash.', did: 'You recycled, made compost, and sorted trash.' },
+    { id: 'fs1', name: 'Food Share Helper', game: 'Food Share', pic: 1, thing: 'act-pack', at: CAFE, room: 'cafe', how: 'Pack a box of food at the Community Cafe.', did: 'You packed a box of food at the Community Cafe.' },   // Mac's trophies, Dec 31, 2026
+    { id: 'fs2', name: 'Food Share Hero', game: 'Food Share', pic: 1, thing: 'act-pack', at: CAFE, room: 'cafe', how: 'Pack 10 boxes of food at the Community Cafe.', did: 'You packed 10 boxes of food at the Community Cafe.' },
     { id: 'pd1', name: 'Police Badge', game: 'Police Station', pic: 1, thing: 'logo-police', at: POLICE, room: 'police', how: 'Finish Lost and Found, Find the Way, and Safe Crossing.', did: 'You finished Lost and Found, Find the Way, and Safe Crossing.' },   // Mac's trophy for all 3 police jobs, Dec 29, 2026
     { id: 'pn1', name: 'Piano Star', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play a piano song on the beat.', did: 'You played a piano song on the beat.' },   // then the piano has harder songs (school/game-parts.txt SONGS; Mac, Dec 18, 2026)
     { id: 'pn2', name: 'Master Pianist', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play all 4 piano songs on the beat.', did: 'You played all 4 piano songs on the beat.' },   // Mac, Dec 20, 2026
@@ -2791,6 +2794,7 @@
     if (/^trophy-/.test(id)) {   // back to gray until you win it again
       const t = id.slice(7); data.trophies = data.trophies.filter(x => x !== t);
       if (t === 'vt2') data.petHeroFrom = data.ledger.filter(l => l.a > 0 && /Vet Clinic/.test(l.p || l.w)).length;   // Pet Hero: 10 more animals
+      if (t === 'fs2') data.foodHeroFrom = data.ledger.filter(l => l.a > 0 && /^Packed food/.test(l.w || '')).length;   // Food Share Hero: 10 more boxes
     }
     tbSave(); closePlay(); renderBag(); if ($('tbTro').classList.contains('open')) renderTro();
     document.body.appendChild(fly); void fly.offsetWidth;

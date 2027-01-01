@@ -321,6 +321,7 @@ The piano (`school/school.html#piano`) is the model. Guitar and drums (Dec 22, 2
 ## 18. Trophies (Mac, Dec 22, 2026; a game rule)
 - **Every trophy base is the same brown**: the Hockey Champ base (front `#934917`, shaded side `#813b14`, top and rim `#b86123`). Only the color matches; each base keeps its own shape, and the trophy on top is never recolored.
 - **The Waste and Recycling Center** (Mac, Dec 28, 2026): one trophy for each job the first time you finish it (Recycling, Compost, Trash), and the big one for all three.
+- **Food Share at the Community Cafe** (Mac, Dec 31, 2026): Food Share Helper (`fs1`) for packing the first box, and Food Share Hero (`fs2`) for packing 10 boxes.
 - **Police Station** (Mac, Dec 29, 2026): the Police Badge (`pd1`) for finishing all 3 jobs (Lost and Found, Find the Way, Safe Crossing), on any day. No single police job has a trophy of its own (Mac, Dec 29, 2026).
 - **Arcade machines** (Mac, Dec 29, 2026): one grand prize trophy (`am1`) for finishing a garden in Bloom Bot, a wave in Comet Crew and a station in Clock Hop, on any day. It pops up on the machine's menu, never in the middle of a game.
 - Every new trophy: after cutting its picture, add its line to `BASES` in `tools/trophy_bases.py` and run it with the trophy's id. Say these colors in the Gemini prompt too.
