@@ -1523,7 +1523,7 @@
     if (on) { hlAim(); tbGuide(() => hlStep === 0 && !$('tbHealth').classList.contains('open') ? { k: 'health', from: b } : null); }
     else tbGuideOff();
   }
-  addEventListener('resize', () => { if (hlPtr.classList.contains('on')) hlAim(); });
+  setInterval(() => { if (hlPtr.classList.contains('on')) hlAim(); }, 250);   // the arrow follows its button, also while the toolbar is still sliding in
   // from the moment it appears until it is tapped, only the health button works (Mac, Dec 17, 2026). If something covers the button, nothing is blocked, so no one gets stuck
   const hlSeen = () => { const r = $('tbHealthBtn').getBoundingClientRect(), q = r.width > 4 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!q && $('tbHealthBtn').contains(q); };
   ['pointerdown', 'mousedown', 'touchstart', 'click', 'dblclick', 'keydown'].forEach(ev => addEventListener(ev, e => {
@@ -1827,7 +1827,7 @@
       if (p.left > 340) { const w = Math.min(r.width, p.left - 28); b.style.maxWidth = w + 'px'; b.style.left = p.left - 16 - w / 2 + 'px'; }
       else b.style.bottom = innerHeight - p.top + 14 + 'px';
     }
-    if (lit) { const l = lit.getBoundingClientRect(), m = l.left + l.width / 2, q = b.getBoundingClientRect(); hit = m > q.left - 48 && m < q.right + 48, x = m - 48 - q.width; if (hit && m > innerWidth / 2 && x >= 12) b.style.left = x + q.width / 2 + 'px'; else b.classList.toggle('up', hit); }   // a little to the left of the arrow; higher only when there is no room
+    if (lit) { const l = lit.getBoundingClientRect(), m = l.left + l.width / 2, q = b.getBoundingClientRect(), hit = m > q.left - 48 && m < q.right + 48, x = m - 48 - q.width; if (hit && m > innerWidth / 2 && x >= 12) b.style.left = x + q.width / 2 + 'px'; else b.classList.toggle('up', hit); }   // a little to the left of the arrow; higher only when there is no room
     H.style.setProperty('--tipH', b.offsetHeight + 44 + 'px');
   }
   addEventListener('resize', ftPlace);

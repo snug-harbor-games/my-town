@@ -12,9 +12,9 @@ CSS = """  /* pick your racket (Mac, Dec 24, 2026): the ones you bought at the D
   .gear { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-height: min(30vh, 210px); overflow-y: auto; padding: 5px; }
   .gear[hidden], .gear-say[hidden] { display: none; }
   .gear-say { margin: 0; font-size: clamp(16px, 2.6vw, 21px); color: #2b2340; }
-  .gear-b { width: 72px; height: 88px; padding: 6px; border: none; border-radius: var(--br); background: #f3edf8; box-shadow: 0 4px 0 #d9cfe6; cursor: pointer; }
+  .gear-b { width: 72px; height: 88px; padding: 6px; border: none; border-radius: var(--br); background: var(--shine), #f3edf8; box-shadow: var(--b3d), 0 4px 0 #d9cfe6; cursor: pointer; }
   .gear-b img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
-  .gear-b[aria-pressed="true"] { background: var(--shinepill), #ffc94d; box-shadow: 0 4px 0 #d9a531; }
+  .gear-b[aria-pressed="true"] { background: var(--shinepill), #ffc94d; box-shadow: var(--b3d), 0 4px 0 #d9a531; }
 """
 s = open(OUT).read() if os.path.exists(OUT) else ''
 if '// @@GAME@@' not in s:
