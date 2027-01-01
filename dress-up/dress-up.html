@@ -4091,17 +4091,19 @@ const OWN = new Set();
 PIECES.forEach(p => {
   if (p.cat === 'hair' || startAt(p) < STARTER.length) OWN.add(p.id);
 });
-OWN.delete('shoe_basketball_lightblue'); OWN.delete('shoe_basketball_navy');   // these come with their Basketball Uniform (Dec 20 and 29, 2026)
+OWN.delete('shoe_basketball_lightblue'); OWN.delete('shoe_basketball_navy'); OWN.delete('shoe_basketball');   // these come with their Basketball Uniform (Dec 20 and 29, 2026; the red pair Jan 1, 2027)
 ['shoe_blue_teal', 'shoe_blue_skyblue', 'shoe_blue_green', 'shoe_blue_nurse', 'shoe_blue_navy'].forEach(id => OWN.delete(id));   // the Veterinarian's, Doctor's, Surgeon's, Nurse's and Radiologist's: only the career dolls wear them
 OWN.delete('shoe_rain_orangenavy');   // these come with the Sanitation Worker Uniform (Mac, Dec 15, 2026)
 ((window.tbData || {}).closet || []).forEach(id => OWN.add(id));   // bought at the Department Store
-[['outfit_police', 'shoe_dress_police'], ['outfit_pilot', 'shoe_dress_pilot'], ['outfit_basketball', 'shoe_basketball_navy']].forEach(([o, s]) => { if (OWN.has(o)) OWN.add(s); });   // uniforms bought before they had their own shoes (Dec 26, 2026)
+[['outfit_police', 'shoe_dress_police'], ['outfit_pilot', 'shoe_dress_pilot'], ['outfit_basketball', 'shoe_basketball_navy'], ['outfit_basketball_black', 'shoe_basketball']].forEach(([o, s]) => { if (OWN.has(o)) OWN.add(s); });   // uniforms bought before they had their own shoes (Dec 26, 2026)
 // things to hold are yours while they are in your backpack, on your shelf, in a special place (the skateboard spot), or in your hands (Mac, Dec 3, 2026)
 (d => [...(d.backpack || []), ...(d.shelf || []), ...(window.tbSpotIds ? tbSpotIds() : [d.skate]), (d.outfit || {}).hold])(window.tbData || {}).forEach(id => { if (id && BY_ID[id] && BY_ID[id].cat === 'hold') OWN.add(id); });
 /* Choose an outfit never shows career outfits (Mac, Dec 17, 2026): you get them free by meeting each career, never at the store,
    so the locked note can't send you there. Pieces you already own stay. */
 if (TUTORIAL) [...(window.tbCareerPieces || []), 'hat_police'].forEach(id => { if (OWN.has(id)) return; const i = PIECES.findIndex(p => p.id === id); if (i >= 0) PIECES.splice(i, 1); });
 // Style Sneakers and Dress Shoes are only for the career dolls: never in My Closet, the opening Dress Up or the store (Mac, Dec 28, 2026). The Police and Pilot pairs still come with those uniforms.
+{ const o = (window.tbData || {}).outfit; if (o && o.shoes === 'shoe_basketball' && !OWN.has('shoe_basketball')) { o.shoes = 'shoe_basketball_royalblue'; tbSave(); } }   // anyone wearing the red pair without its uniform gets the Royal Blue pair
+if (TUTORIAL && !OWN.has('shoe_basketball')) { const i = PIECES.findIndex(p => p.id === 'shoe_basketball'); if (i >= 0) PIECES.splice(i, 1); }   // the red pair is not in the opening Dress Up at all
 const CAREER_ONLY = p => p.group === 'Style Sneakers' || p.group === 'Dress Shoes';
 PIECES.forEach(p => { if (CAREER_ONLY(p)) OWN.delete(p.id); });
 { const o = (window.tbData || {}).outfit, s = o && BY_ID[o.shoes]; if (s && CAREER_ONLY(s)) { o.shoes = 'shoe_canvas_navy'; tbSave(); } }   // anyone wearing a pair gets the Navy Canvas Sneakers

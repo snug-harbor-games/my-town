@@ -5447,7 +5447,7 @@ const OUTFIT_ORDER = [/^set_basketball/, /^set_football/, /^set_soccer/, /^dress
 const outfitAt = c => OUTFIT_ORDER.findIndex(r => r.test(c[0]));
 let clCat = 'top', clFilter = '';
 const clCap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const closet = () => { const L = window.tbData.closet = window.tbData.closet || []; [['outfit_police', 'shoe_dress_police'], ['outfit_pilot', 'shoe_dress_pilot'], ['outfit_basketball', 'shoe_basketball_navy']].forEach(([o, s]) => { if (L.includes(o) && !L.includes(s)) L.push(s); }); return L; };   // uniforms bought before they had their own shoes get them (Dec 26, 2026)
+const closet = () => { const L = window.tbData.closet = window.tbData.closet || []; [['outfit_police', 'shoe_dress_police'], ['outfit_pilot', 'shoe_dress_pilot'], ['outfit_basketball', 'shoe_basketball_navy'], ['outfit_basketball_black', 'shoe_basketball']].forEach(([o, s]) => { if (L.includes(o) && !L.includes(s)) L.push(s); }); return L; };   // uniforms bought before they had their own shoes get them (Dec 26, 2026)
 const clPieces = c => c[5] || [c[0]];   // a uniform comes with its shoes
 function renderClothes() {
   document.querySelectorAll('.sh-tab').forEach(b => b.classList.toggle('active', b.dataset.cat === clCat));
