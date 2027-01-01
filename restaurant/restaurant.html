@@ -362,7 +362,8 @@
   .tj-x { z-index: 5; }   /* the X is always on top: a pop-up's title or picture never covers it (Mac, Dec 22, 2026) */
   #tbJobs .tj-x:active, #tbTro .tj-x:active, #tbTroPop .tj-x:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
   #tbJobs .tj-x svg, #tbTro .tj-x svg, #tbTroPop .tj-x svg { width: 22px; height: 22px; display: block; margin: auto; }
-  #tbJobs .tj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 22px; }   /* three across, also in a smaller window (Mac, Jan 1, 2027) */
+  #tbJobs .tj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 22px; }
+  @media (min-width: 761px) { #tbJobs .tj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } } @media (min-width: 900px) { #tbJobs .tj-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } } @media (min-width: 900px) and (max-width: 1220px) { #tbJobs .tj-card.tj-card { padding: 12px 12px 18px; } html body #tbJobs .tj-name { max-width: 100%; box-sizing: border-box; white-space: normal; border-radius: 18px; font-size: 16px; padding-left: 10px; padding-right: 10px; text-align: center; } } @media (min-width: 1221px) { #tbJobs .tj-grid { gap: 22px; } }   /* always three across, also in a smaller window; two on a phone on its side (Mac, Jan 1, 2027) */
   #tbJobs .tj-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 16px 20px; border: none; border-radius: 26px; background: #fff; cursor: pointer;
     font-family: inherit; color: #2b2340; box-shadow: 0 0 0 3px #f3edf8, 0 5px 0 3px #e6dcef, 0 10px 22px rgba(74, 59, 92, .12); transition: transform .126s, box-shadow .126s; }
   #tbJobs .tj-card { cursor: default; }   /* a checklist: tapping a career does nothing (Mac, Dec 18, 2026) */
@@ -2352,6 +2353,9 @@ document.addEventListener('click', function (e) {
   /* the toolbar's own pop-ups open between the task bar and the toolbar, so nothing covers them */
   html body #tbSet, html body #tbJobs, html body #tbTro, html body #tbHealth, html body #tbMon { padding-top: var(--tbTop, 14px); padding-bottom: calc(var(--tbH, 108px) + 12px); }
   html body #tbSet > *, html body #tbHealth > *, html body #tbMon > * { max-height: 100%; overflow-y: auto; }
+  /* a pop-up always stays clear of the gear and full screen buttons, so its X is never under them: narrower in a smaller window, lower on a phone (Mac, Jan 1, 2027) */
+  @media (min-width: 761px) { html body :is(#tbSet, #tbJobs, #tbTro, #tbHealth, #tbMon) > * { max-width: calc(100% - 208px); } }
+  @media (max-width: 760px) { html body :is(#tbSet, #tbJobs, #tbTro, #tbHealth, #tbMon) { padding-top: max(var(--tbTop, 14px), 70px); } }
   #tbBldg { position: fixed; z-index: 131; margin: 0; border: none; box-sizing: border-box; display: flex; align-items: center; border-radius: var(--br); background: var(--shinew), #fff; cursor: pointer;
     box-shadow: var(--w3d); transition: transform .126s, box-shadow .126s; -webkit-tap-highlight-color: transparent; }
   #tbBldg[hidden] { display: none; }
