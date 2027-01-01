@@ -1,0 +1,644 @@
+@@CSS@@
+  /* ---------- Garden Center (built by garden/build.py; copies the Waste and Recycling Center's frame, task bar, guide and thanks card) ---------- */
+  body, #loading { background: linear-gradient(160deg, #fffcf3 0%, #fbf0d6 55%, #f3dfb0 100%) !important; }
+  #game { padding: 8px 12px 10px; }
+  header { max-width: none; }
+  .back.backtown { background: var(--shine), #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); }
+  .frame { flex: none; width: 100%; margin-top: 8px; display: flex; flex-direction: column; background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 30px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; }
+  .taskbar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #fff; border-bottom: 2px solid #f3edf8; }
+  /* the bar keeps one height whatever size its steps are: when it changed with them, the frame and the steps kept resizing each other and the whole screen blinked (Mac, Dec 22, 2026) */
+  .taskbar { box-sizing: border-box; min-height: 76px; }
+  @media (max-width: 760px) { .taskbar { min-height: 72px; } }
+  @media (max-height: 600px) { .taskbar { min-height: 56px; } }
+  .bldg { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
+  .bldg-logo { width: 54px; height: 54px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; padding: 6px;
+    box-shadow: 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; }
+  /* the task bar logo presses in like a button (Mac, Nov 29, 2026) */
+  .bldg-logo { cursor: pointer; transition: transform .126s, box-shadow .126s; }
+  .bldg-logo:active { transform: translateY(4px); box-shadow: 0 0 0 #d9cfe6, 0 3px 8px rgba(74, 59, 92, .12), 0 0 0 2px #f3edf8; }
+  .bldg-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .bldg-name { margin: 0; font-size: 24px; font-weight: bold; color: #4a3b5c; white-space: nowrap; }
+  .bar-div { flex: 0 0 auto; width: 4px; height: 44px; border-radius: 2px; background: #ece4f4; }
+  .play { position: relative; overflow: hidden; flex: none; width: 100%; max-width: none; aspect-ratio: 2000 / 1116; margin: 0; padding: 0; border-radius: 0; box-shadow: none; background: #fffaf5; container-type: inline-size; }
+  #room { width: 100%; height: 100%; display: block; touch-action: none; }
+  .tasks { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; animation: tasksIn .5s .3s ease-out backwards; }
+  @keyframes tasksIn { from { transform: translateX(-12px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .task { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 16px 0 6px; border-radius: 16px; background: #f3edf8; font-size: 16px; font-weight: bold; color: #6b5a80; transition: transform .1s, box-shadow .1s; }
+  .task svg { width: 36px; height: 36px; flex: 0 0 auto; background: #fff; border-radius: 50%; padding: 3px; }
+  .task.cur { height: 58px; padding: 0 20px 0 7px; background: var(--shinepill), #ffc94d; color: #4a3b5c; font-size: 21px; box-shadow: 0 4px 0 #d9a531; cursor: pointer; }
+  .task.cur svg { width: 44px; height: 44px; }
+  .task.done { background: #fff; color: #9b90a8; box-shadow: 0 0 0 3px #f3edf8 inset; }
+  .task.done svg { background: none; padding: 0; }
+  .task.pop { animation: popSoft .45s cubic-bezier(.3, 1.5, .5, 1); }
+  .task.blink { cursor: pointer; animation: blink 1.1s ease-in-out infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+  .trail { flex: 0 1 34px; min-width: 14px; height: 14px; background: radial-gradient(circle, #ddd0ec 3.5px, transparent 4px) 0 50% / 11px 11px repeat-x; }
+  .trail.done { background-image: radial-gradient(circle, #ffc94d 3.5px, transparent 4px); }
+  @keyframes popSoft { from { transform: scale(.85); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+  @media (max-width: 900px) { .bldg-name { display: none; } }
+  .tasks.tight .task:not(.cur) span { display: none; } .tasks.tight .task:not(.cur) { padding: 0 6px; }   /* five steps don't fit beside the full screen button: only the current one keeps its name */
+  @media (max-width: 760px) { .task:not(.cur) span { display: none; } .task:not(.cur) { padding: 0 6px; } .task.cur { font-size: 16px; } .taskbar { padding: 6px 8px; gap: 8px; } }
+  @media (max-height: 600px) {
+    #game { padding: 6px 8px; } header { display: none; }
+    .taskbar .backtown { flex: 0 0 auto; height: 44px; } .taskbar .backtown .back-words { display: none; }
+    .frame { margin-top: 0; } .taskbar { padding: 5px 10px; }
+    .bldg-logo { width: 42px; height: 42px; border-radius: 13px; } .bar-div { height: 34px; }
+    .task { height: 38px; font-size: 14px; } .task svg { width: 28px; height: 28px; }
+    .task.cur { height: 44px; font-size: 16px; } .task.cur svg { width: 34px; height: 34px; }
+  }
+  /* things you use: a glow that follows the thing's own outline shows when it is your turn to use it, or while you hover it */
+  .thing { outline: none; }
+  .thing .ring { opacity: 0; transition: opacity .15s; pointer-events: none; }
+  .thing.on .ring { opacity: 1; }
+  .thing.pick { cursor: grab; }
+  .thing.pick:hover .ring { opacity: .75; }
+  .thing.on:hover .ring { opacity: 1; }
+  .thing.hint .ring { opacity: 1; animation: blink .8s ease-in-out infinite; }
+  .thing.held, .thing.held .ring { cursor: grabbing; opacity: 1; }
+  .thing.held .ring { opacity: 0 !important; }
+  #room:has(.thing:hover) .thing.on:not(:hover) .ring { opacity: 0; }   /* hovering one thing lights only that thing */
+  .thing.point.on:not(:hover) .ring { opacity: 0; }   /* recycling: the things to sort and the bales glow only while you point at them (Mac, Dec 17, 2026) */
+  .thing.shake > .art { animation: shake .47s; transform-box: fill-box; transform-origin: center; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+  .gone { opacity: 0 !important; pointer-events: none; transition: opacity .35s; }
+  .arrow.shake { animation: shake .47s; transform-box: fill-box; transform-origin: center; }
+  .fade { transition: opacity .4s; }
+  /* the guide: one short line that says what to do next, at the bottom center like every room (activity-rules.md 1) */
+  .guide { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; background: #fffaf5; border-radius: 18px; box-shadow: 0 6px 16px rgba(74, 59, 92, .18);
+    padding: 10px 22px; font-size: clamp(14px, 2.2cqw, 24px); font-weight: bold; color: #4a3b5c; white-space: nowrap; transition: opacity .3s; pointer-events: none; }
+  .guide .keep-done { margin-left: 14px; min-height: 46px; padding: 0 22px; border: none; border-radius: var(--br); background: var(--shine), #c98a1f; box-shadow: var(--b3d), 0 4px 0 #9a6712; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; pointer-events: auto; vertical-align: middle; transition: transform .1s, box-shadow .1s; }
+  .guide .keep-done:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #9a6712; }
+  .guide.hide .keep-done { pointer-events: none; }
+  .guide.big { font-size: clamp(18px, 3.4cqw, 38px); padding: 14px 30px; color: #9a6712; }
+  .guide.hide, body:has(.overlay.open) .guide { opacity: 0; }
+  .guide.nudge { animation: nudge .45s ease-out; }
+  @keyframes nudge { 0%, 100% { transform: translateX(-50%) scale(1); } 40% { transform: translateX(-50%) scale(1.12); } }
+  .readout { opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .readout.show { opacity: 1; }
+  .burst polygon { transform-box: fill-box; transform-origin: center; animation: burst .8s ease-out forwards; }
+  @keyframes burst { 0% { opacity: 0; transform: translate(0, 0) scale(.3); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(1); } }
+  #toast { position: fixed; z-index: 60; left: 50%; top: 14px; transform: translate(-50%, -30px); background: #fff; border-radius: 14px; box-shadow: 0 6px 16px rgba(74, 59, 92, .18); padding: 10px 18px;
+    font-size: clamp(13px, 2.6vw, 18px); font-weight: bold; opacity: 0; pointer-events: none; transition: opacity .26s, transform .26s; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  /* the thanks card: the Vet Clinic's, with the chef (Mac, Nov 26, 2026: every payout looks the same) */
+  .overlay { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-start; justify-content: center; padding-top: 2%; background: rgba(43, 35, 64, .08); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .panel { background: #fff; border-radius: 28px; box-shadow: 0 12px 34px rgba(74, 59, 92, .25); display: flex; transform: scale(.94); transition: transform .25s ease-out; }
+  .overlay.open .panel { transform: none; }
+  .ok { min-width: 140px; height: 54px; padding: 0 30px; border: none; border-radius: var(--br); background: var(--shine), #c98a1f; color: #fff; font-size: 20px; font-weight: bold; box-shadow: var(--b3d), 0 4px 0 #9a6712; }
+  .ok:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #9a6712; }
+  #allDone { align-items: safe flex-end; padding-bottom: 28.4%; }   /* its bottom where the Vet Clinic's sits, just above the tallest pet (Mac, Nov 26) */
+  #allDone .done-panel { width: min(94%, 640px); flex-direction: row; align-items: center; gap: 18px; padding: 18px 22px; }
+  .ad-doll { flex: 0 0 auto; height: min(34vh, 250px); border-radius: 22px; background: #f3edf8; padding: 8px 5px 3px; }
+  .ad-body { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+  .ad-career { padding: 6px 18px; border-radius: 999px; background: #fbeccb; color: #7a5210; font-size: clamp(16px, 2.4vw, 21px); font-weight: bold; letter-spacing: .5px; }
+  #adTitle { margin: 0; font-size: clamp(24px, 4vw, 38px); line-height: 1.1; color: #5fae7a; text-shadow: 0 3px 0 rgba(0, 0, 0, .08); }
+  .ad-say { margin: 0; font-size: clamp(14px, 2vw, 18px); line-height: 1.4; color: #2b2340; }
+  .ad-slot { display: grid; place-items: center; margin-top: 4px; }
+  .ad-slot > * { grid-area: 1 / 1; }
+  .ad-money { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; padding: 0 30px; border-radius: 16px; background: #e6f4ea; font: bold clamp(24px, 4vw, 36px) Verdana, Geneva, sans-serif; color: #3e6e4b; transition: opacity .3s, transform .3s; }
+  #allDone.paid .ad-money { opacity: 0; transform: scale(.9); pointer-events: none; }
+  .ad-money svg { width: 2.2em; height: 1.25em; animation: paySpin 1.2s ease-in-out infinite; }
+  #adAgain { min-height: 64px; visibility: hidden; opacity: 0; transform: scale(.9); transition: opacity .3s .15s, transform .3s .15s, visibility 0s .45s; }
+  #allDone.paid #adAgain { visibility: visible; opacity: 1; transform: none; }
+  .ad-btns { display: flex; gap: 10px; justify-content: center; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
+  #allDone.paid .ad-btns { visibility: visible; opacity: 1; transform: none; transition: opacity .35s .5s, transform .35s .5s; }
+  .ok.ad-town { background: var(--shine), #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a; }
+  @media (max-width: 560px) { #allDone .done-panel { flex-direction: column; gap: 8px; padding: 14px; } .ad-doll { height: min(22vh, 160px); } }
+  /* the thanks card is bigger with more white space, over a clear room (Mac, Nov 29, 2026; activity-rules.md 5) */
+  #allDone .done-panel { width: min(94%, 780px); gap: 30px; padding: 34px 42px; }
+  #allDone .ad-doll { height: min(40vh, 310px); padding: 14px 12px 6px; box-sizing: border-box; }
+  #allDone .ad-body { gap: 20px; }
+  #allDone h3 { font-size: clamp(28px, 4.8vw, 46px) !important; }
+  #allDone .ad-career { font-size: clamp(17px, 2.6vw, 23px); padding: 7px 22px; }
+  #allDone .ad-money { min-height: 72px; font-size: clamp(26px, 4.4vw, 40px); }
+  #allDone .ok { min-height: 58px; font-size: 22px; }
+  @media (max-width: 560px) { #allDone .done-panel { flex-direction: column; gap: 10px; padding: 18px; } #allDone .ad-doll { height: min(22vh, 170px); } }
+  @keyframes paySpin { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-3px); } }
+  .pay-coin { position: fixed; z-index: 96; width: 58px; height: 33px; margin: -16px 0 0 -29px; pointer-events: none; transition: left .75s cubic-bezier(.5, 0, .7, 1), top .75s cubic-bezier(.3, -.6, .7, 1), transform .75s; }
+  #allDone { align-items: center; padding: 0; }   /* no pet under it: the card sits in the middle of the room */
+  /* on a phone the card uses the whole screen above the toolbar, so nothing is cut off (Jan 1, 2027) */
+  #allDone.full { position: fixed; inset: 0 0 92px; z-index: 60; }
+  @media (max-height: 600px) { #allDone.full .done-panel { padding: 10px 24px 14px; gap: 22px; } #allDone.full .ad-body { gap: 7px; } #allDone.full .ad-career { display: none; } #allDone.full h3 { font-size: 24px !important; } #allDone.full p { font-size: 15px; margin: 0; line-height: 1.3; }
+    #allDone.full .ad-doll { height: min(44vh, 190px); } #allDone.full .ok { min-height: 42px; height: 42px; font-size: 16px; } #allDone.full .ad-btns { gap: 10px; } #allDone.full .ad-money { min-height: 42px; font-size: 24px; } }
+  .bldg-name { font-size: 20px; }
+  .popIn { animation: popIn .9s cubic-bezier(.3, 1.5, .5, 1) backwards; transform-box: fill-box; transform-origin: center bottom; } @keyframes popIn { from { transform: scale(.2); opacity: 0; } }
+  .tasks.none { visibility: hidden; }
+  /* the Buy button for seeds: the Department Store's green, with the money card (Mac, Dec 4, 2026) */
+  .buy-at { position: absolute; z-index: 3; left: 84.25%; bottom: 10.6%; transform: translateX(-50%); } .buy-at[hidden] { display: none; }
+  .ok.buy { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-width: 0; height: auto; white-space: nowrap; padding: clamp(5px, .7cqw, 12px) clamp(10px, 1.6cqw, 30px); font-size: clamp(12px, 1.5cqw, 26px); background: var(--shine), #5fae7a; box-shadow: var(--b3d), 0 4px 0 #468a5e; }
+  @container (max-width: 520px) { .ok.buy .buy-ic { display: none; } }   /* a phone: the button fits its card */
+  .ok.buy:active { box-shadow: var(--b3d), 0 1px 0 #468a5e; }
+  .ok.buy .buy-ic svg, .ok.buy .buy-ic .tb-cardic { width: 2em; height: 1.34em; display: block; object-fit: contain; }
+
+@@HTML@@
+  <div class="frame" id="frame">
+  <div class="taskbar">
+    <div class="bldg"><span class="bldg-logo" id="bldgLogo"></span><h1 class="bldg-name">Garden Center</h1></div>
+    <i class="bar-div"></i>
+    <div class="tasks" id="tasks" aria-label="Things to do"></div>
+  </div>
+  <div class="play" id="play">
+    <svg id="room" viewBox="0 0 2000 1116" preserveAspectRatio="xMidYMid meet" aria-label="Planting boxes in the greenhouse"></svg>
+    <div class="guide hide" id="guide"></div>
+    <div class="buy-at" id="buyAt" hidden><button class="ok buy" id="buyGo"><span class="buy-ic"></span>Buy $2</button></div>
+    <div class="overlay" id="allDone" aria-hidden="true">
+      <div class="panel done-panel" role="dialog" aria-labelledby="adTitle">
+        <img class="ad-doll" id="adDoll" alt="The gardener">
+        <div class="ad-body">
+          <div class="ad-career">Gardener</div>
+          <h3 id="adTitle">Thanks for your help!</h3>
+          <p class="ad-say" id="adSay"></p>
+          <div class="ad-slot"><div class="ad-money" id="adMoney"></div><button class="ok" id="adAgain"></button></div>
+          <div class="ad-btns"><button class="ok ad-town" id="adTown">Back to town</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div id="toast"></div>
+@@JS@@
+// The Garden Center's Grow job (Mac, Jan 1, 2027): Seed, Plant, Water, Sun in one of the greenhouse's three planting boxes, then the plant grows while you help around town.
+// Units are the picture's pixels (2000 x 1116). Timing and dragging follow activity-rules.md; the helpers are the Waste and Recycling Center's.
+// how wide a label has to be: its words measured in the real letters, plus the same clear space on both sides, so no word ever sits close to the edge (Mac, Dec 29, 2026)
+const tbWide = (text, size, pad = size) => { const c = tbWide.c = tbWide.c || document.createElement('canvas').getContext('2d'); c.font = 'bold 100px Verdana, Geneva, sans-serif'; return Math.ceil(c.measureText(text).width * size / 100 + pad * 2); };
+const NS = 'http://www.w3.org/2000/svg';
+const room = document.getElementById('room'), guideEl = document.getElementById('guide'), play = document.getElementById('play');
+const beep = (n, t) => { if (window.tbBeep) tbBeep(n, t); };
+const SAD = [[330, 0, .15], [262, .12, .2]], GOOD = [[523, 0, .12], [659, .1, .12], [784, .2, .2]], TICK = [[880, 0, .06]];
+GOOD.snd = 'good';   // a step done or a right answer: Mac's sound (Dec 28, 2026)
+const RUB_MIN = 2000;   // a tool step lasts at least 2 s and ends when you let go (activity-rules.md 3)
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let busy = false;
+
+function svgPt(e) { const p = room.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(room.getScreenCTM().inverse()); }
+function add(markup, parent) { (parent || room).insertAdjacentHTML('beforeend', markup); return (parent || room).lastElementChild; }
+// a picture standing on (cx, bottom), h tall
+function picBox(key, cx, bottom, h) { const [W, H] = SIZE[key], w = h * W / H; return { x: cx - w / 2, y: bottom - h, w, h }; }
+function pic(key, cx, bottom, h, extra) { const b = picBox(key, cx, bottom, h); return `<image href="${ART[key]}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" ${extra || ''}/>`; }
+// something you can use: the art, plus a glow that follows its own outline (the same art, grown and turned glow yellow)
+function thing(id, art, cls) {
+  return add(`<g class="thing ${cls || ''}" data-id="${id}"><g class="ring" filter="url(#glowF)">${art}</g><g class="art">${art}</g></g>`, document.getElementById('things'));
+}
+const T = id => room.querySelector(`.thing[data-id="${id}"]`);
+function shakeIt(g) { if (!g) return; g.classList.remove('shake'); void g.getBBox(); g.classList.add('shake'); setTimeout(() => g.classList.remove('shake'), 500); }
+function moveTo(g, dx, dy, ms, scale) {
+  g.style.transition = ms ? `transform ${ms}ms ease-in-out` : 'none';
+  g.style.transformBox = 'view-box';
+  g.style.transform = `translate(${dx}px, ${dy}px)${scale ? ` scale(${scale})` : ''}`;
+  return wait(ms || 0);
+}
+
+// ---------- guide line and toast ----------
+function guide(text, big, onDone) {   // onDone: a Done button on the line (keep going, or tap Done; Mac, Nov 29, 2026)
+  guideEl.classList.add('hide');
+  setTimeout(() => { guideEl.textContent = text; guideEl.classList.toggle('big', !!big); guideEl.classList.remove('hide');
+    if (onDone) { const b = document.createElement('button'); b.className = 'keep-done'; b.textContent = 'Done'; b.onclick = () => { b.remove(); quiet(); onDone(); }; guideEl.appendChild(b); } }, guideEl.textContent ? 250 : 0);
+}
+function quiet() { guideEl.classList.add('hide'); }
+function nudge() { guideEl.classList.remove('nudge'); void guideEl.offsetWidth; guideEl.classList.add('nudge'); beep(SAD, 'sine'); }
+let toastTimer;
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), tbReadMs(msg)); }
+
+
+const tag = (cx, y, text, color, size = 28) => { const w = tbWide(text, size, size * .95); return `<g class="tag" pointer-events="none"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="${size * 1.75}" rx="${size * .87}" fill="${color}" stroke="#fff" stroke-width="4"/><text x="${cx}" y="${y + size * 1.23}" text-anchor="middle" font-size="${size}" font-weight="bold" fill="#fff">${text}</text></g>`; };
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+function animate(ms, f) { return new Promise(res => { const t0 = performance.now(); const go = now => { const k = Math.min(1, Math.max(0, (now - t0) / ms)); f(k); k < 1 ? requestAnimationFrame(go) : res(); }; requestAnimationFrame(go); }); }
+
+// ---------- the swipe hint (Mac, Dec 6, 2026): a finger shows how to flick, so you don't need to read. Shared by Soccer and Basketball ----------
+// swipeHint(parent, x, y, dx, dy, size): a white glove finger presses on (x, y) and flicks by (dx, dy), over and over, with a fading trail.
+// swipeHintOff() takes it away (on the first flick). Copied into each game's game.js by its build (keep the two the same).
+const SWIPE_HAND = 'M-10 62 V9 a10 10 0 0 1 20 0 V44 a9 9 0 0 1 18 0 V48 a9 9 0 0 1 18 0 V54 a8.5 8.5 0 0 1 17 0 V80 C63 100 50 112 30 112 H14 C0 112 -8 106 -16 95 L-37 66 C-44 55 -30 46 -21 54 Z M10 44 V60 M28 48 V62 M46 54 V64';
+let swipeG = null, swipeRaf = 0;
+function swipeHint(parent, x, y, dx, dy, size) {
+  swipeHintOff(); lastSwipe = [x, y, dx, dy]; if (window.tbGuideOff) tbGuideOff();
+  const NSs = 'http://www.w3.org/2000/svg', mk = (t, a, p) => { const e = document.createElementNS(NSs, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  swipeG = mk('g', { 'pointer-events': 'none' }, parent);
+  const shade = mk('line', { x1: x, y1: y, x2: x, y2: y, stroke: '#3d3354', 'stroke-width': 20 * size, 'stroke-linecap': 'round', opacity: 0 }, swipeG);   // a soft dark edge, so the swipe shows on light pictures too
+  const trail = mk('line', { x1: x, y1: y, x2: x, y2: y, stroke: '#fff', 'stroke-width': 14 * size, 'stroke-linecap': 'round', opacity: 0 }, swipeG);
+  const ring = mk('circle', { cx: x, cy: y, r: 30 * size, fill: 'none', stroke: '#fff', 'stroke-width': 6 * size, opacity: 0 }, swipeG);
+  const hand = mk('g', {}, swipeG);
+  mk('path', { d: SWIPE_HAND, fill: '#000', opacity: .18, transform: 'translate(6 8)' }, hand);
+  mk('path', { d: SWIPE_HAND, fill: '#fff', stroke: '#3d3354', 'stroke-width': 5, 'stroke-linejoin': 'round' }, hand);
+  const t0 = performance.now(), ease = k => 1 - Math.pow(1 - k, 3);
+  const frame = t => {
+    if (!swipeG) return;
+    const c = ((t - t0) / 1000) % 1.9;   // press .3 s, flick .45 s, fade .35 s, rest
+    const press = Math.min(1, c / .3), go = ease(Math.min(1, Math.max(0, (c - .3) / .45))), fade = Math.max(0, Math.min(1, (c - .75) / .35));
+    const hx = x + dx * go, hy = y + dy * go, a = Math.min(press * 1.5, 1) * (1 - fade);
+    hand.setAttribute('transform', `translate(${hx} ${hy}) scale(${size * (c < .3 ? 1.1 - .1 * press : 1)})`);
+    hand.setAttribute('opacity', a);
+    ring.setAttribute('r', 30 * size * (1 + press * .4)); ring.setAttribute('opacity', c < .3 ? .9 * (1 - press * .6) : 0);
+    [shade, trail].forEach((l, i) => { l.setAttribute('x2', hx); l.setAttribute('y2', hy); l.setAttribute('opacity', c > .3 ? (i ? .75 : .16) * (1 - fade) : 0); });
+    swipeRaf = requestAnimationFrame(frame);
+  };
+  swipeRaf = requestAnimationFrame(frame);
+}
+function swipeHintOff() { if (swipeG) { swipeG.remove(); swipeG = null; cancelAnimationFrame(swipeRaf); } }
+
+
+// ---------- the garden: three boxes, saved as garden.boxes ({ food, stage, left }); stage 0 sprout, 1 young, 2 grown ----------
+// A plant grows one stage for each finished job or game anywhere in town (gardenGrow in tools/toolbar.html), never by the clock, and it never dies.
+// Finishing the compost job gives one scoop (garden.scoops); a scoop skips a stage. h: how tall it is when grown, y: young, in the room's own units; soil: how wide the soil around its stem is.
+// GARDEN_FOODS in index.html draws the same plants in the greenhouse room: keep the two the same.
+const FOODS = {
+  carrot: { name: 'Carrot', many: 'carrots', h: 190, y: 72, soil: 1.15, tag: '#e07a1f' }, broccoli: { name: 'Broccoli', many: 'broccoli', h: 215, y: 90, soil: 1, tag: '#4c8a45' },
+  strawberry: { name: 'Strawberry', many: 'strawberries', h: 160, y: 72, soil: .8, tag: '#d9434f' }, eggplant: { name: 'Eggplant', many: 'eggplants', h: 310, y: 112, soil: .8, tag: '#7a4a9c' },
+  tomato: { name: 'Tomato', many: 'tomatoes', h: 380, y: 130, soil: .8, tag: '#d9482f' }, corn: { name: 'Corn', many: 'corn', h: 440, y: 150, soil: .8, tag: '#b9860f' },
+};
+const SPROUT = 44, SOIL_Y = 758, BOX_X = [703, 1000, 1296], VIEW_X = [188, 500, 812], VIEW_Y = 440;   // the middle of each box's soil, and where the close view of each box starts (twice as big)
+const boxes = () => { const b = SAVE.get('boxes', []); return [0, 1, 2].map(i => b[i] || null); }, setBox = (i, v) => { const b = boxes(); b[i] = v; SAVE.set('boxes', b); };
+const scoops = () => SAVE.get('scoops', 0);
+const plantKey = b => b.stage ? (b.stage > 1 ? 'grown-' : 'young-') + b.food : 'sprout', plantH = b => b.stage > 1 ? FOODS[b.food].h : b.stage ? FOODS[b.food].y : SPROUT;
+const mound = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-36 8 Q-30 -5 -16 -6 Q0 -11 17 -6 Q31 -4 36 8 Q18 15 0 14 Q-20 15 -36 8 Z" fill="#6b4630"/><path transform="translate(${x} ${y}) scale(${k})" d="M-30 5 Q-24 -3 -14 -3 Q0 -7 14 -3 Q4 2 -8 1 Q-20 1 -30 5 Z" fill="#7f5539"/>`;
+// the plant stands in the soil: its flat stem end is a little under the soil's top
+function plantArt(b, x, y = SOIL_Y) { return pic(plantKey(b), x, y + 7, plantH(b)) + mound(x, y + 2, b.stage > 1 ? FOODS[b.food].soil : b.stage ? .7 : .5); }
+const plants = skip => { G('plants').innerHTML = boxes().map((b, i) => b && i !== skip ? `<g data-box="${i}">${plantArt(b, BOX_X[i])}</g>` : '').join(''); };
+
+// ---------- the room ----------
+const G = id => document.getElementById(id);
+let view = { k: 1, x: 0, y: 0 }, at = 0, food = '', planting = false, lastSwipe = null;
+window.tbBusy = () => planting;   // nothing else pops up in the middle of the job
+const setView = v => { view = v; G('world').setAttribute('transform', `translate(${-v.x * v.k} ${-v.y * v.k}) scale(${v.k})`); };
+const glideTo = (to, ms = 900) => { const f = view; return animate(ms, k => { const e = ease(k), m = a => f[a] + (to[a] - f[a]) * e; setView({ k: m('k'), x: m('x'), y: m('y') }); }); };
+const onScreen = (x, y) => [(x - view.x) * view.k, (y - view.y) * view.k];   // a place in the room -> in the view
+function scene() {
+  swipeHintOff(); lastSwipe = null;
+  room.innerHTML = `<defs>
+    <filter id="glowF" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="11.6" result="out"/><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="in"/>
+      <feComposite in="out" in2="in" operator="out" result="ring0"/><feGaussianBlur in="ring0" stdDeviation="1.3" result="ring"/>
+      <feFlood flood-color="#ffe970" flood-opacity=".82"/><feComposite in2="ring" operator="in" result="r"/>
+      <feFlood flood-color="#ffe970" flood-opacity=".25"/><feComposite in2="in" operator="in" result="f"/>
+      <feMerge><feMergeNode in="f"/><feMergeNode in="r"/></feMerge>
+    </filter>
+    <radialGradient id="sunG"><stop offset="0" stop-color="#fffbe0"/><stop offset=".55" stop-color="#ffefa0"/><stop offset=".8" stop-color="#ffe66e" stop-opacity=".75"/><stop offset="1" stop-color="#ffe66e" stop-opacity="0"/></radialGradient>
+    <radialGradient id="warmG"><stop offset="0" stop-color="#fff6c0" stop-opacity=".62"/><stop offset=".6" stop-color="#ffefa0" stop-opacity=".34"/><stop offset="1" stop-color="#ffe66e" stop-opacity="0"/></radialGradient>
+    <linearGradient id="beamG" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0" stop-opacity=".55"/><stop offset="1" stop-color="#fff3b0" stop-opacity=".12"/></linearGradient>
+    <mask id="soilM"><image href="${ART.soil}" x="0" y="0" width="2000" height="1116" preserveAspectRatio="none"/></mask>
+  </defs><g id="world"><image href="${ART.bg}" x="0" y="0" width="2000" height="1116" preserveAspectRatio="none"/><image href="${ART.bgNear}" x="${NEAR[0]}" y="${NEAR[1]}" width="${NEAR[2]}" height="${NEAR[3]}" preserveAspectRatio="none"/>
+    <g mask="url(#soilM)"><g id="soak"></g></g><g id="plants"></g><g id="plot"></g></g><g id="front"></g><g id="things"></g><g id="fx"></g>`;
+  setView({ k: 1, x: 0, y: 0 });
+}
+addEventListener('load', () => tbUnsure('#play', () => {   // the guided hand comes back when a player seems unsure: the same move again
+  if (busy || drag || !lastSwipe) return null;
+  const [x, y, dx, dy] = lastSwipe; return { k: lastSwipe.join(), from: tbAt(room, x, y), to: tbAt(room, x + dx, y + dy) };
+}));
+room.addEventListener('pointerdown', () => swipeHintOff());
+
+// Walking up to the boxes: pick what is grown, use compost, or plant in an empty box. With nothing to pick or feed, it goes straight to planting.
+async function home() {
+  planting = false; step = 0; busy = false; scene(); plants(); play.style.cursor = '';
+  const B = boxes(), ripe = B.findIndex(b => b && b.stage > 1), empty = B.findIndex(b => !b), feed = scoops() > 0 && B.some(b => b && b.stage < 2);
+  document.getElementById('tasks').classList.toggle('none', empty < 0 || ripe >= 0 || feed); drawTasks();
+  if (ripe < 0 && !feed && empty >= 0) { busy = true; quiet(); await wait(900); return plant(empty); }
+  B.forEach((b, i) => {
+    if (b && b.stage > 1) {   // grown: it glows, and a tap picks it
+      const g = thing('pick-' + i, pic(plantKey(b), BOX_X[i], SOIL_Y + 7, plantH(b)), 'on'); g.style.cursor = 'pointer'; add(mound(BOX_X[i], SOIL_Y + 2, FOODS[b.food].soil), g);
+      const el = G('plants').querySelector(`[data-box="${i}"]`); if (el) el.remove();
+      if (b.left && b.left < 3) add(tag(BOX_X[i], SOIL_Y + 60, `${b.left} left`, FOODS[b.food].tag, 26), g);
+    } else if (!b) {
+      const [x, y, w, h] = BOX_AT[i], g = thing('box-' + i, `<image href="${ART['box' + i]}" x="${x}" y="${y}" width="${w}" height="${h}"/>`, ripe < 0 ? 'on' : ''); g.querySelector('.art').style.opacity = 0; g.style.cursor = 'pointer'; G('things').prepend(g);
+    }
+  });
+  HANDLERS['pick-*'] = { tap: g => pickIt(+g.dataset.id.slice(5), g) };
+  HANDLERS['box-*'] = { tap: g => { beep(TICK); plant(+g.dataset.id.slice(4)); } };
+  if (feed) compostTool();
+  guide(ripe >= 0 ? `Pick your ${FOODS[B[ripe].food].many}!` : feed ? 'Use your compost to help a plant grow.' : 'Help around town, then come back to see your plants grow.');
+  if (ripe < 0 && feed) { const i = B.findIndex(b => b && b.stage < 2); swipe(262, 690, BOX_X[i] - 210, -60); } else if (ripe >= 0) { const b = B[ripe]; lastSwipe = [BOX_X[ripe], SOIL_Y - plantH(b) * .45, 0, 12]; }
+}
+const swipe = (x, y, dx, dy) => { swipeHint(G('fx'), x, y, dx, dy, 1); lastSwipe = [x, y, dx, dy]; };
+
+// ---------- pick: three of the same food go into the backpack ----------
+async function pickIt(i, g) {
+  const b = boxes()[i], f = FOODS[b.food], id = 'food-' + b.food, P = pic(plantKey(b), BOX_X[i], SOIL_Y + 7, plantH(b)); let left = b.left || 3;
+  if (tbBagFull()) { shakeIt(g); beep(SAD, 'bad'); showToast('Your backpack is full. Eat something or throw something away first.'); return; }
+  busy = true; quiet(); g.classList.remove('on'); beep(TICK);
+  const r = g.querySelector('.art').getBoundingClientRect(), u = play.getBoundingClientRect().width / 2000, size = 84 * u, flies = [];
+  for (let n = 0; n < left; n++) {
+    const im = new Image(), x = r.left + r.width * PICK_AT[b.food][n][0], y = r.top + r.height * PICK_AT[b.food][n][1]; im.src = tbItemPic(id);
+    im.style.cssText = `position: fixed; z-index: 95; left: ${x - size / 2}px; top: ${y - size / 2}px; width: ${size}px; height: ${size}px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(74, 59, 92, .3));`;
+    document.body.appendChild(im); flies.push({ im, x, y }); im.up = im.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: `translateY(${-60 * u}px) scale(1.5)`, opacity: 1 }], { duration: 480, delay: n * 140, easing: 'cubic-bezier(.3, 1.4, .5, 1)', fill: 'both' });
+  }
+  setTimeout(() => { g.style.transition = 'opacity .5s'; g.style.opacity = 0; }, 250);
+  await wait(1250);
+  for (const { im, x, y } of flies) {
+    if (tbBagFull()) { im.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).finished.then(() => im.remove()); continue; }
+    const t = tbBagButton().getBoundingClientRect(); beep([], 'whoosh');
+    await im.animate([{ transform: `translateY(${-60 * u}px) scale(1.5)` }, { transform: `translate(${t.left + t.width / 2 - x}px, ${t.top + t.height / 2 - y}px) scale(${Math.min(.7, 44 / size)})`, opacity: .9 }], { duration: 560, easing: 'cubic-bezier(.5, 0, .6, 1)', fill: 'forwards' }).finished;
+    im.remove(); if (tbAddItem(id)) { left--; setBox(i, left ? { ...b, left } : null); } beep([], 'pop');
+  }
+  if (left) { showToast(`Your backpack is full. Eat something, then pick the rest.`); await wait(600); return home(); }
+  const grown = SAVE.get('grown', []); if (!grown.includes(b.food)) { grown.push(b.food); SAVE.set('grown', grown); }
+  await wait(500); tbTrophy(['gd1', Object.keys(FOODS).every(k => grown.includes(k)) ? 'gd2' : '']);
+  if (boxes().some(x => x && x.stage > 1) || (scoops() && boxes().some(x => x))) return home();
+  busy = false; home2();   // an empty box again: it glows, and a tap plants something new
+}
+function home2() {
+  const B = boxes(); document.getElementById('tasks').classList.remove('none'); step = 0; drawTasks(); G('things').innerHTML = '';
+  B.forEach((b, i) => { if (b) return; const [x, y, w, h] = BOX_AT[i], g = thing('box-' + i, `<image href="${ART['box' + i]}" x="${x}" y="${y}" width="${w}" height="${h}"/>`, 'on'); g.querySelector('.art').style.opacity = 0; g.style.cursor = 'pointer'; });
+  const e = B.findIndex(b => !b); lastSwipe = [BOX_X[e], 860, 0, 12]; guide('Tap a box to plant more.');
+}
+// where the food hangs on each grown plant's picture
+const PICK_AT = { carrot: [[.5, .9], [.3, .55], [.7, .55]], broccoli: [[.5, .45], [.28, .5], [.72, .5]], strawberry: [[.3, .82], [.67, .8], [.7, .56]], eggplant: [[.27, .48], [.7, .44], [.63, .78]], tomato: [[.32, .5], [.63, .34], [.7, .7]], corn: [[.34, .46], [.63, .3], [.66, .6]] };
+
+// ---------- compost: one scoop from the compost job skips a stage ----------
+const TROWEL = h => [['trowel', .025, .985], ['trowel-full', .025, .985]].map(([k, fx, fy], i) => { const [W, H] = SIZE[k], w = h * W / H; return `<image class="${i ? 'scoop' : 'noscoop'}" href="${ART[k]}" x="${-w * fx}" y="${-h * fy}" width="${w}" height="${h}" opacity="${i ? 0 : 1}"/>`; }).join('');   // its tip is at 0, 0
+const load = (g, v) => { g.querySelectorAll('.scoop').forEach(s => s.setAttribute('opacity', v)); g.querySelectorAll('.noscoop').forEach(s => s.setAttribute('opacity', 1 - v)); };
+const turn = (g, deg) => g.querySelectorAll('.turn').forEach(t => { t.style.transform = deg ? `rotate(${deg}deg)` : ''; });
+const holder = (x, y, art) => `<g transform="translate(${x} ${y})"><g class="turn" style="transition: transform .25s">${art}</g></g>`;
+function grains(x, y, tx, ty, n, colors, r = 6) {   // dry things fall as lots of small grains
+  for (let i = 0; i < n; i++) { const sx = x + (Math.random() - .5) * 46, sy = y + Math.random() * 20, ex = tx + (Math.random() - .5) * 90, p = add(`<circle cx="${sx}" cy="${sy}" r="${r * (.7 + Math.random() * .6)}" fill="${rnd(colors)}"/>`, G('fx'));
+    p.animate([{ transform: 'none' }, { transform: `translate(${ex - sx}px, ${ty - sy}px)` }], { duration: 320 + i * 14, easing: 'ease-in' }).onfinish = () => p.remove(); }
+}
+const DIRT = ['#553319', '#6b4325', '#452913'];
+function compostTool() {
+  const X = 190, Y = 748, n = scoops(); add(tag(250, 566, n > 1 ? `Compost: ${n}` : 'Compost', '#8a5a34', 26), G('front'));
+  const g = thing('feed', holder(X, Y, TROWEL(128)), 'pick on'); g.at = [X, Y]; load(g, 1); let pouring = false;
+  HANDLERS.feed = {
+    move(d) {
+      if (pouring) return; const x = X + d.x - d.x0, y = Y + d.y - d.y0, i = BOX_X.findIndex(v => Math.abs(v - x) < 100), b = boxes()[i];
+      if (i < 0 || !b || b.stage > 1 || y > 800 || y < 260) return;
+      pouring = true; busy = true; turn(g, -75); SAVE.set('scoops', scoops() - 1); setBox(i, { ...b, stage: b.stage + 1 });
+      setTimeout(() => { load(g, 0); grains(BOX_X[i], Math.min(y, SOIL_Y - 90), BOX_X[i], SOIL_Y, 22, DIRT, 4); }, 260);
+      setTimeout(() => { letGo(); turn(g, 0); plants(); const el = G('plants').querySelector(`[data-box="${i}"] image`); if (el) el.classList.add('popIn'); beep(GOOD, 'good'); starBurst(BOX_X[i], SOIL_Y - 130); guide(`Your ${FOODS[b.food].many} grew!`); }, 800);
+      setTimeout(home, 2900);
+    },
+    drop() { return false; },
+  };
+}
+
+// ========================================================================================
+// Planting: Seed, Plant, Water, Sun, in one box seen up close
+// ========================================================================================
+const SX = () => (BOX_X[at] - VIEW_X[at]) * 2, SY = (SOIL_Y - VIEW_Y) * 2;   // the middle of the soil on the screen
+const tray = (x, w, y = 560) => `<rect x="${x}" y="${y + 8}" width="${w}" height="${1030 - y}" rx="36" fill="rgba(74,59,92,.18)"/><rect x="${x}" y="${y}" width="${w}" height="${1030 - y}" rx="36" fill="#fffaf6"/>`;
+const white = (cx, y, text, s = 22, pad = s * .8) => { const w = tbWide(text, s, pad); return `<g pointer-events="none"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="${s * 1.7}" rx="${s * .85}" fill="#fff" stroke="#4a3b5c" stroke-width="3"/><text x="${cx}" y="${y + s * 1.2}" text-anchor="middle" font-size="${s}" font-weight="bold" fill="#4a3b5c">${text}</text></g>`; };
+function nextStep(f) { setTimeout(() => { step++; drawTasks(true); busy = false; f(); }, 1100); }
+const stars = () => { beep(GOOD, 'good'); starBurst(SX(), SY - 60); };
+function tool(id, art, x, y, name, color) {   // a tool on the right tray with its name above it
+  G('things').innerHTML = ''; G('front').innerHTML = tray(1420, 530) + tag(1685, 582, name, color, 30);
+  const g = thing(id, holder(x, y, art), 'pick on'); g.at = [x, y]; return g;
+}
+async function plant(i) {
+  at = i; busy = true; planting = true; quiet(); swipeHintOff(); G('things').innerHTML = ''; G('front').innerHTML = ''; document.getElementById('tasks').classList.remove('none'); step = 0; drawTasks();
+  await glideTo({ k: 2, x: VIEW_X[i], y: VIEW_Y }); G('plot').setAttribute('transform', `translate(${BOX_X[i]} ${SOIL_Y}) scale(.5)`); busy = false; seeds();
+}
+function seeds() {   // the first packet is free, then $2; with less than $2 it is free too, so nobody is ever stuck
+  const free = !SAVE.get('seeds', 0) || tbMoney() < 2, buy = G('buyAt'); G('front').innerHTML = tray(50, 530, 480);
+  Object.keys(FOODS).forEach((k, n) => { const x = 145 + n % 3 * 170, y = 690 + Math.floor(n / 3) * 255, g = thing('seed-' + k, pic('seeds-' + k, x, y, 180), 'point on'); g.style.cursor = 'pointer'; add(white(x, y + 8, FOODS[k].name, 21, 13), g); });
+  guide('Pick seeds.'); lastSwipe = [315, 610, 0, 12];
+  const go = () => { buy.hidden = true; busy = true; quiet(); SAVE.set('seeds', SAVE.get('seeds', 0) + 1); G('things').querySelectorAll('.thing').forEach(g => { if (g.dataset.id !== 'seed-' + food) g.classList.add('gone'); }); beep(GOOD, 'good'); nextStep(dig); };
+  HANDLERS['seed-*'] = { tap(g) {
+    food = g.dataset.id.slice(5); if (free) return go(); beep(TICK);
+    G('front').innerHTML = tray(50, 530, 480) + `<g class="popIn" style="animation-duration:.4s">${tray(1420, 530, 480)}${pic('seeds-' + food, 1685, 840, 300)}</g>`; buy.hidden = false; lastSwipe = [1685, 925, 0, 12];
+  } };
+  G('buyGo').onclick = () => { if (busy || !food) return; if (!tbSpend(2, `Bought ${FOODS[food].name.toLowerCase()} seeds`, { p: 'the Garden Center' })) return; go(); };
+}
+// the hole, the seeds and the soil on top are drawn around the middle of the box's soil
+function dig() {
+  const g = tool('trowel', TROWEL(300), 1552, 1002, 'Trowel', '#c9822f'); let k = 0, t = 0, last = 0, lx = 0, ly = 0;
+  G('plot').innerHTML = `<g id="hole" transform="scale(0)"><ellipse rx="118" ry="42" fill="#3f2616"/><ellipse cy="5" rx="100" ry="32" fill="#2f1b0e"/></g><g id="sown"></g><g id="heap"></g>`;
+  guide('Dig a hole.'); swipe(1590, 940, SX() - 1590, SY - 940);
+  HANDLERS.trowel = {
+    grab() { last = performance.now(); lx = ly = 0; },
+    move(d) {
+      const x = g.at[0] + d.x - d.x0, y = g.at[1] + d.y - d.y0, now = performance.now(), dt = Math.min(80, now - last); last = now;
+      if (Math.abs(x - SX()) < 240 && y > SY - 110 && y < SY + 120) {
+        t += dt; if (lx) k += Math.hypot(x - lx, y - ly) / 1500; lx = x; ly = y; G('hole').setAttribute('transform', `scale(${Math.min(1, .25 + k * .75)})`); if (k >= .4) load(g, 1);
+        if (Math.random() < .25) { const p = add(`<circle cx="${SX() + (Math.random() - .5) * 120}" cy="${SY}" r="${4 + Math.random() * 5}" fill="${rnd(DIRT)}"/>`, G('fx')), dx = (Math.random() - .5) * 190; p.animate([{ transform: 'none' }, { transform: `translate(${dx * .6}px, -60px)`, offset: .45 }, { transform: `translate(${dx}px, 20px)`, opacity: .7 }], { duration: 520 }).onfinish = () => p.remove(); }
+      } else lx = 0;
+    },
+    drop() {
+      if (k < .4 || t < RUB_MIN) return false;
+      busy = true; quiet(); g.classList.remove('on', 'pick'); const k0 = Math.min(1, .25 + k * .75); animate(300, v => G('hole').setAttribute('transform', `scale(${k0 + (1 - k0) * v})`)); beep(GOOD, 'good');
+      setTimeout(() => { busy = false; sow(); }, 1000); return false;
+    },
+  };
+}
+function sow() {   // held above the hole, the packet turns over and the seeds fall out by themselves
+  const f = FOODS[food], H = 290, W = H * SIZE['seeds-' + food][0] / SIZE['seeds-' + food][1], X = 1685, Y = 830;
+  const g = tool('packet', `<image href="${ART['seeds-' + food]}" x="${-W / 2}" y="${-H / 2}" width="${W}" height="${H}"/>`, X, Y, 'Seeds', f.tag); let done = false;
+  guide('Pour the seeds in the hole.'); swipe(X, Y, SX() + 60 - X, 360 - Y);
+  HANDLERS.packet = {
+    move(d) {
+      const x = X + d.x - d.x0, y = Y + d.y - d.y0; if (done || Math.abs(x - SX() - 60) > 170 || y > SY - 110 || y < 120) return;
+      done = true; turn(g, -140);
+      const SEED = [[-52, 2], [-22, 12], [8, -2], [34, 12], [58, 2], [-4, 20]];
+      SEED.forEach(([a, b], n) => setTimeout(() => {
+        const r = g.querySelector('.art .turn').getBoundingClientRect(), m = room.getScreenCTM().inverse(), q = new DOMPoint(r.left + r.width * .3, r.bottom - r.height * .12).matrixTransform(m), c = '#e6c687';
+        const p = add(`<ellipse cx="${q.x}" cy="${q.y}" rx="11" ry="7" fill="${c}"/>`, G('fx')), ex = SX() + a, ey = SY + b;
+        p.animate([{ transform: 'none' }, { transform: `translate(${ex - q.x}px, ${ey - q.y}px)` }], { duration: 380, easing: 'ease-in' }).onfinish = () => { p.remove(); add(`<g><ellipse cx="${a}" cy="${b}" rx="11" ry="7" fill="${c}"/><ellipse cx="${a - 2}" cy="${b - 2}" rx="6" ry="3" fill="#f3dcaa"/></g>`, G('sown')); };
+      }, 320 + n * 170));
+      setTimeout(() => { turn(g, 0); g.classList.remove('on'); busy = true; quiet(); beep(GOOD, 'good'); }, 320 + 6 * 170 + 420);
+      setTimeout(() => { letGo(); g.classList.remove('pick'); }, 2500); setTimeout(() => { busy = false; cover(); }, 3100);
+    },
+    drop() { if (!done) turn(g, 0); return false; },
+  };
+}
+function cover() {
+  const g = tool('trowel2', TROWEL(300), 1552, 1002, 'Trowel', '#c9822f'); load(g, 1); let done = false;
+  guide('Cover the seeds with soil.'); swipe(1590, 900, SX() - 1590, 440 - 900);
+  HANDLERS.trowel2 = {
+    move(d) {
+      const x = g.at[0] + d.x - d.x0, y = g.at[1] + d.y - d.y0; if (done || Math.abs(x - SX()) > 180 || y > SY + 40 || y < 200) return;   // above the hole: it tips and pours by itself, and stays in your hand
+      done = true; turn(g, -75);
+      setTimeout(() => { load(g, 0); grains(x, Math.min(y, SY - 130), SX(), SY, 34, DIRT, 9); G('heap').innerHTML = `<g id="heapIn" transform="scale(0)">${mound(0, 0, 3.5)}</g>`; }, 260);
+      setTimeout(() => animate(450, v => { G('heapIn').setAttribute('transform', `scale(${ease(v)})`); if (v === 1) { G('hole').remove(); G('sown').remove(); } }), 520);
+      setTimeout(() => { turn(g, 0); busy = true; quiet(); g.classList.remove('on'); stars(); }, 1100);
+      setTimeout(() => { letGo(); g.classList.remove('pick'); }, 1700); setTimeout(() => nextStep(water), 1100);
+    },
+    drop() { if (!done) turn(g, 0); return false; },
+  };
+}
+function water() {   // the Waste and Recycling Center's watering can: rain on the whole top of the soil, 40% and 2 seconds, ends when you let go
+  const [cw, ch] = SIZE.can, h = 236, w = h * cw / ch, g = tool('can', `<image href="${ART.can}" x="${-w / 2}" y="${-h}" width="${w}" height="${h}"/>`, 1700, 965, 'Water', '#3f86c9'); let t = 0, last = 0, on = false, loop = 0, hx = 0, hy = 0;
+  const DEEP = [-76, 62], N = 48, cells = new Set();   // the soil from back to front, in 8 by 6 cells
+  G('soak').innerHTML = `<g id="wetIn" transform="translate(${BOX_X[at]} ${SOIL_Y}) scale(.5)"></g>`;
+  guide('Water the seeds.'); swipe(1690, 870, SX() + 210 - 1690, 430 - 870);
+  const pour = now => {
+    if (!on) { loop = 0; return; } const dt = Math.min(150, now - last); t += dt; last = now;
+    for (let n = 0; n < Math.max(1, Math.round(dt / 8)); n++) {   // as much rain on a slow screen as on a fast one
+      const x = hx - 218 + Math.random() * 46, y = hy - 30, v = Math.random(), gy = DEEP[0] + v * (DEEP[1] - DEEP[0]), half = 170 + v * 70, gx = Math.max(-half, Math.min(half, x - SX() + (Math.random() - .5) * 190));
+      const p = add(`<ellipse cx="${x}" cy="${y}" rx="6" ry="13" fill="#7cc4f0"/>`, G('fx')); p.animate([{ transform: 'none' }, { transform: `translate(${SX() + gx - x}px, ${SY + gy - y}px)`, opacity: .9 }], { duration: 380, easing: 'ease-in' }).onfinish = () => p.remove();
+      const c = Math.floor((gx + half) / (2 * half + 1) * 8) + '-' + Math.floor(v * 6);
+      if (cells.size < N && !cells.has(c)) { cells.add(c); add(`<ellipse cx="${gx}" cy="${gy}" rx="${46 + v * 18}" ry="${15 + v * 7}" fill="#3a2212" opacity=".42" class="fade"/>`, G('wetIn')); }
+    }
+    loop = requestAnimationFrame(pour);
+  };
+  HANDLERS.can = {
+    move(d) { hx = g.at[0] + d.x - d.x0; hy = g.at[1] - 76 + d.y - d.y0; const ok = Math.abs(hx - 200 - SX()) < 270 && hy < SY - 20; if (ok !== on) { on = ok; turn(g, on ? -34 : 0); if (on && !loop) { last = performance.now(); loop = requestAnimationFrame(pour); } } },
+    drop() {
+      on = false; turn(g, 0); if (t < RUB_MIN || cells.size < N * .4) return false;
+      busy = true; quiet(); g.classList.remove('on', 'pick'); stars(); nextStep(sun); return false;
+    },
+  };
+}
+function sun() {   // a soft round light you move over the soil: the seeds get warm and a sprout comes up
+  const X = 1685, Y = 840, g = tool('light', `<circle r="118" fill="url(#sunG)"/>`, X, Y, 'Sunlight', '#d99a12'); let t = 0, last = 0, raf = 0, hx = X, hy = Y, over = false;
+  const beam = add('<g pointer-events="none" opacity="0" class="fade"><path fill="url(#beamG)"/><ellipse rx="300" ry="190" fill="url(#warmG)"/></g>', G('front')); G('fx').prepend(beam);
+  G('plants').insertAdjacentHTML('beforeend', '<g id="newOne"></g>');
+  guide('Move the sunlight over the seeds.'); swipe(X, Y, SX() - X, SY - 120 - Y);
+  const grow = () => { const k = Math.max(0, Math.min(1, (t - 700) / 1500)), y = SOIL_Y; if (!k) return;   // it comes up out of the soil
+    if (!G('newIn')) { G('newOne').innerHTML = `<clipPath id="upC"><rect x="${BOX_X[at] - 200}" y="0" width="400" height="${y + 7}"/></clipPath><g clip-path="url(#upC)"><g id="newIn">${pic('sprout', BOX_X[at], y + 7, SPROUT)}</g></g>${mound(BOX_X[at], y + 2, .9)}`; G('heap').style.transition = 'opacity .5s'; G('heap').style.opacity = 0; }
+    G('newIn').setAttribute('transform', `translate(0 ${(SPROUT + 4) * (1 - ease(k))})`); };
+  const tick = now => { if (!drag) { raf = 0; return; } const dt = Math.min(150, now - last); last = now; if (over) { t += dt; grow(); } raf = requestAnimationFrame(tick); };
+  HANDLERS.light = {
+    grab() { last = performance.now(); raf = requestAnimationFrame(tick); },
+    move(d) {
+      hx = X + d.x - d.x0; hy = Y + d.y - d.y0; over = Math.abs(hx - SX()) < 260 && Math.abs(hy - SY + 60) < 260; beam.setAttribute('opacity', over ? 1 : 0);
+      beam.firstElementChild.setAttribute('d', `M${SX() + 300} -20 H${SX() + 560} L${hx + 92} ${hy} L${hx - 92} ${hy - 20} Z`); beam.lastElementChild.setAttribute('transform', `translate(${hx} ${Math.max(hy + 40, SY - 40)})`);
+    },
+    drop() {
+      beam.setAttribute('opacity', 0); over = false; if (t < 2200) return false;
+      busy = true; quiet(); g.classList.remove('on', 'pick'); setBox(at, { food, stage: 0, fresh: 1 });   // fresh: its own job doesn't make it grow
+      step = STEPS.length; drawTasks(); stars(); guide('A sprout came up!');
+      setTimeout(() => { G('front').innerHTML = ''; G('things').innerHTML = ''; glideTo({ k: 1, x: 0, y: 0 }); quiet(); }, 1600); setTimeout(paid, 2900); return false;
+    },
+  };
+}
+function paid() {
+  const f = FOODS[food], room2 = boxes().some(b => !b);
+  payMe(10, `Planted ${f.many} at the Garden Center`, `Seeds need soil, water, and sunlight to grow. Help around town, then come back and pick your ${f.many}!`, room2 ? 'Plant more' : 'See my plants');
+}
+
+// ---------- task bar ----------
+const fit = (k, s) => { const [W, H] = SIZE[k], q = s / Math.max(W, H); return `<image href="${ART[k]}" x="${-W * q / 2}" y="${-H * q / 2}" width="${W * q}" height="${H * q}"/>`; };
+const ICON = {
+  seed: fit('seeds-tomato', 40), plant: fit('trowel', 40), water: fit('can', 40), sun: '<radialGradient id="sunI"><stop offset=".5" stop-color="#ffd34d"/><stop offset=".72" stop-color="#ffe27d"/><stop offset="1" stop-color="#ffe27d" stop-opacity="0"/></radialGradient><circle r="23" fill="url(#sunI)"/>',
+  check: `<circle r="20" fill="#5fae7a"/><path d="M-9 0 L-3 7 L10 -7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+};
+const STEPS = [['seed', 'Seed'], ['plant', 'Plant'], ['water', 'Water'], ['sun', 'Sun']];
+const icon = k => `<svg viewBox="-24 -24 48 48">${ICON[k]}</svg>`;
+
+let step = 0, ready = false;   // ready: this step is done and the next one waits for you (its pill blinks)
+function fitTasks() { const t = document.getElementById('tasks'); t.classList.remove('tight'); t.classList.toggle('tight', t.scrollWidth > t.clientWidth || t.lastElementChild.getBoundingClientRect().right > t.getBoundingClientRect().right - 56); }
+window.addEventListener('resize', () => fitTasks());
+function drawTasks(pop) {
+  document.getElementById('tasks').innerHTML = STEPS.map(([k, name], i) => {
+    const done = i < step || (i === step && ready && false), cur = i === step && !ready, next = ready && i === step + 1;
+    const cls = (i < step || (ready && i === step)) ? ' done' : cur ? ' cur' + (pop ? ' pop' : '') : next ? ' cur blink' : '';
+    return (i ? `<i class="trail${i <= step ? ' done' : ''}"></i>` : '') + `<div class="task${cls}" data-i="${i}">${icon(i < step || (ready && i === step) ? 'check' : k)}<span>${name}</span></div>`;
+  }).join('');
+  fitTasks();
+}
+// ---------- dragging: press on a thing, carry it, let go ----------
+let drag = null;
+const HANDLERS = {};   // id -> { pick(d) -> true to allow, move(d), drop(d) }
+function handlerFor(id) { return HANDLERS[id] || HANDLERS[id.split('-')[0] + '-*']; }
+room.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.thing'); if (!g || busy || drag) return;
+  const id = g.dataset.id, h = handlerFor(id);
+  if (!h) return;
+  if (h.tap) { e.preventDefault(); h.tap(g); return; }
+  if (!g.classList.contains('pick') || (h.pick && !h.pick(g))) { shakeIt(g); return; }
+  e.preventDefault(); try { room.setPointerCapture(e.pointerId); } catch (err) {}
+  const p = svgPt(e);
+  drag = { g, id, h, x0: p.x, y0: p.y, x: p.x, y: p.y, base: g.style.transform || '' };
+  g.classList.add('held'); g.parentNode.appendChild(g); g.style.transition = 'none';
+  if (h.grab) h.grab(drag);
+});
+room.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = svgPt(e); drag.x = p.x; drag.y = p.y;
+  drag.g.style.transform = `translate(${p.x - drag.x0}px, ${p.y - drag.y0}px)`;
+  if (drag.h.move) drag.h.move(drag);
+});
+function letGo() {
+  if (!drag) return; const d = drag; drag = null;
+  d.g.classList.remove('held');
+  if (d.h.drop && d.h.drop(d)) return;   // used: the drop handler moves it on
+  goBack(d.g);
+}
+room.addEventListener('pointerup', letGo); room.addEventListener('pointercancel', letGo);
+function goBack(g) { g.style.transition = 'transform .3s ease-out'; g.style.transform = ''; }
+const near = (d, box, pad) => { const p = pad ?? 45, w = box.w ?? box.width, h = box.h ?? box.height; return d.x > box.x - p && d.x < box.x + w + p && d.y > box.y - p && d.y < box.y + h + p; };
+
+
+function starPts(cx, cy, R, r) { let s = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; s += `${(cx + Math.cos(a) * q).toFixed(1)},${(cy + Math.sin(a) * q).toFixed(1)} `; } return s; }
+function starBurst(cx, cy) {
+  let stars = ''; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; stars += `<polygon points="${starPts(cx, cy, 22, 9)}" fill="#ffd34d" style="--bx:${Math.cos(a) * 190}px;--by:${Math.sin(a) * 150}px"/>`; }
+  const g = add(`<g class="burst">${stars}</g>`, document.getElementById('fx')); setTimeout(() => g.remove(), 1000);
+}
+function readout(x, y, text) {   // a little white bubble with a word or number
+  let g = document.getElementById('readout');
+  if (!g) g = add(`<g id="readout" class="readout"><rect rx="26" height="64" fill="rgba(74,59,92,.16)"/><rect rx="26" height="64" fill="#fffaf5"/><text text-anchor="middle" font-size="38" font-weight="bold" fill="#4a3b5c"></text></g>`, document.getElementById('fx'));
+  const w = tbWide(String(text), 38, 34), [sh, bg] = g.querySelectorAll('rect');
+  sh.setAttribute('x', x - w / 2); sh.setAttribute('y', y - 28); sh.setAttribute('width', w);
+  bg.setAttribute('x', x - w / 2); bg.setAttribute('y', y - 32); bg.setAttribute('width', w);
+  const t = g.querySelector('text'); t.setAttribute('x', x); t.setAttribute('y', y + 13); t.textContent = text;
+  g.classList.add('show');
+}
+const hideReadout = () => { const g = document.getElementById('readout'); if (g) g.classList.remove('show'); };
+
+
+// ---------- Getting paid: the Vet Clinic thanks card, with the gardener ----------
+const COIN = '<svg viewBox="0 0 64 36"><rect x="1" y="3" width="62" height="32" rx="5" fill="#468a5e"/><rect x="1" y="1" width="62" height="32" rx="5" fill="#8fd1a4"/>' +
+  '<rect x="5" y="5" width="54" height="24" rx="3" fill="none" stroke="#5fae7a" stroke-width="2.4"/><ellipse cx="32" cy="17" rx="10" ry="10" fill="#e6f8ee"/>' +
+  '<circle cx="12" cy="17" r="3" fill="#5fae7a"/><circle cx="52" cy="17" r="3" fill="#5fae7a"/>' +
+  '<text x="32" y="23.5" text-anchor="middle" font-family="Verdana, Geneva, sans-serif" font-size="17" font-weight="bold" fill="#3e6e4b">$</text></svg>';
+function payMe(amount, words, say, again) {
+  if (innerWidth <= 760 || innerHeight <= 600) { const d = document.getElementById('allDone'); d.classList.add('full'); document.body.appendChild(d); }
+  quiet(); busy = true;
+  const ad = document.getElementById('allDone'), m = document.getElementById('adMoney');
+  document.getElementById('adDoll').src = ART.gardener;
+  document.getElementById('adSay').textContent = say; document.getElementById('adAgain').textContent = again;
+  m.innerHTML = `${COIN}<span>+$${amount}</span>`;
+  ad.classList.remove('paid'); ad.classList.add('open'); ad.setAttribute('aria-hidden', 'false');
+  beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]]);
+  setTimeout(() => {
+    const to = document.getElementById('tbCard'), c = m.querySelector('svg').getBoundingClientRect();
+    const t = to ? to.getBoundingClientRect() : { left: innerWidth - 80, top: innerHeight - 60, width: 60, height: 40 };
+    for (let i = 0; i < 6; i++) setTimeout(() => {
+      const coin = document.createElement('div'); coin.className = 'pay-coin'; coin.innerHTML = COIN;
+      coin.style.left = (c.left + c.width / 2 + i * 6) + 'px'; coin.style.top = (c.top + c.height / 2) + 'px';
+      document.body.appendChild(coin); void coin.offsetWidth;
+      coin.style.left = (t.left + t.width / 2) + 'px'; coin.style.top = (t.top + t.height / 2) + 'px'; coin.style.transform = 'scale(.6) rotate(200deg)';
+      setTimeout(() => { coin.remove(); beep([[1319 + i * 60, 0, .08]]); }, 760);
+    }, i * 110);
+    setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); planting = false; }, 6 * 110 + 760);
+  }, 1400);
+}
+document.getElementById('tasks').addEventListener('click', e => { if (e.target.closest('.task.cur') && !busy) nudge(); });
+document.getElementById('adAgain').addEventListener('click', () => location.reload());
+document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });
+
+// ---------- frame: as big as the screen allows (the room keeps its shape) ----------
+const frame = document.getElementById('frame');
+const short = matchMedia('(max-height: 600px)'), backBtn = document.querySelector('header .backtown');
+function placeBack() { if (window.tbTakeBack) tbTakeBack(backBtn); fitFrame(); }   // Back to town sits at the toolbar's far left (Mac, Dec 3, 2026)
+// the frame stops above the toolbar, so the toolbar never covers the room, its directions or its pop-ups (iPad check, Mac, Dec 1, 2026);
+// short screens (a phone on its side) keep the full size
+// the toolbar's doll button stands taller than the bar: when the frame would reach down to it, the (centered) frame
+// stays short or narrow enough to end before it, whichever keeps the room bigger
+function tbW(g, fr, barH, k) {
+  const tb = document.getElementById('tb'), me = document.getElementById('tbMe');
+  if (!tb || !me || !me.offsetWidth) return Infinity;
+  const ts = getComputedStyle(tb), t = tb.getBoundingClientRect(), m = me.getBoundingClientRect(), gr = g.getBoundingClientRect();
+  const meLeft = innerWidth - (parseFloat(ts.right) || 0) - (t.right - m.left), meTop = innerHeight - (parseFloat(ts.bottom) || 0) - (t.bottom - m.top);
+  const free = meTop - 8 - fr.getBoundingClientRect().top - barH;   // room height that still ends above the doll button
+  return Math.max(280, free * k);   // the toolbar is one bar across the bottom (Dec 3, 2026): the frame always ends above it
+}
+function tbRoom(g, refit) {
+  const tb = document.getElementById('tb'); if (!tb) return 0;
+  if (!tb.tbFit) { tb.tbFit = 1; new ResizeObserver(() => refit()).observe(tb); }
+  if (!tb.offsetHeight) return 0;
+  const gb = g.getBoundingClientRect().bottom - parseFloat(getComputedStyle(g).paddingBottom);   // how far the space reaches into the toolbar
+  return Math.max(0, gb - (innerHeight - tb.offsetHeight - (parseFloat(getComputedStyle(tb).bottom) || 0)) + 8);
+}
+function fitFrame() {
+  const g = document.getElementById('game'), cs = getComputedStyle(g), hd = document.querySelector('header');
+  const w = g.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const top = 0;   // no row above the frame: Back to town is in the toolbar
+  const h = g.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - top - document.querySelector('.taskbar').offsetHeight - tbRoom(g, fitFrame);
+  frame.style.width = Math.max(280, Math.min(w, tbW(g, frame, document.querySelector('.taskbar').offsetHeight, 2000 / 1116), h * 2000 / 1116)) + 'px';
+}
+short.addEventListener('change', placeBack); addEventListener('resize', fitFrame);
+new ResizeObserver(fitFrame).observe(document.querySelector('.taskbar'));
+document.getElementById('bldgLogo').innerHTML = `<img src="${ART.logo}" alt="Garden Center logo">`;
+{ const ic = document.querySelector('#tbCard .tb-plain'); if (ic) document.querySelector('#buyGo .buy-ic').innerHTML = ic.outerHTML; }   // the money card on the Buy button
+placeBack(); drawTasks(); home();
+// the logo goes back to the building's first room, with no welcome pop-up (Mac, Dec 6, 2026)
+function toRoom() { try { sessionStorage.setItem('myTown.noCard', '1'); } catch (e) {} location.href = '../index.html#garden'; }
+{ const l = document.getElementById('bldgLogo'); l.style.cursor = 'pointer'; l.setAttribute('role', 'link'); l.setAttribute('aria-label', 'Back to the start of the building'); l.addEventListener('click', toRoom); }

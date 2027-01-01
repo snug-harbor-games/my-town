@@ -933,16 +933,16 @@
     { id: 'food-cheesecake', name: 'Cheesecake', kind: 'food', at: 'restaurant', diet: 'dessert', price: 4, about: 'A slice of cheesecake with strawberry sauce from the Restaurant. Yum!' },
     { id: 'food-chocolatecake', name: 'Chocolate Cake', kind: 'food', at: 'restaurant', diet: 'dessert', price: 4, about: 'A slice of chocolate cake with a cherry from the Restaurant. Yum!' },
     { id: 'food-icecream', name: 'Ice Cream', kind: 'food', at: 'restaurant', diet: 'dessert', price: 3, about: 'Two scoops of ice cream from the Restaurant. Yum!' },
-    // what you grow at the Waste and Recycling Center's compost job (Mac, Dec 16, 2026; no price: won, not sold). crumb: the color of the bites
-    { id: 'food-apple', name: 'Apple', kind: 'food', diet: 'fruit', crumb: '#f7e3a8', about: 'An apple you grew with compost. Yum!' },
-    { id: 'food-carrot', name: 'Carrot', kind: 'food', diet: 'veg', crumb: '#f08a2c', about: 'A carrot you grew with compost. Yum!' },
-    { id: 'food-banana', name: 'Banana', kind: 'food', diet: 'fruit', crumb: '#fbe9a0', about: 'A banana you grew with compost. Yum!' },
-    { id: 'food-broccoli', name: 'Broccoli', kind: 'food', diet: 'veg', crumb: '#5f9f4c', about: 'Broccoli you grew with compost. Yum!' },
-    { id: 'food-strawberry', name: 'Strawberry', kind: 'food', diet: 'fruit', crumb: '#e8463f', about: 'A strawberry you grew with compost. Yum!' },
-    { id: 'food-eggplant', name: 'Eggplant', kind: 'food', diet: 'veg', crumb: '#efe6c8', about: 'An eggplant you grew with compost. Yum!' },
-    { id: 'food-orange', name: 'Orange', kind: 'food', diet: 'fruit', crumb: '#f79a2c', about: 'An orange you grew with compost. Yum!' },
-    { id: 'food-tomato', name: 'Tomato', kind: 'food', diet: 'veg', crumb: '#e8463f', about: 'A tomato you grew with compost. Yum!' },
-    { id: 'food-corn', name: 'Corn', kind: 'food', diet: 'veg', crumb: '#f7cf4a', about: 'Corn you grew with compost. Yum!' },
+    // what you grow at the Waste and Recycling Center's compost job and in the Garden Center's planting boxes (no price: won, not sold). crumb: the color of the bites
+    { id: 'food-apple', name: 'Apple', kind: 'food', diet: 'fruit', crumb: '#f7e3a8', about: 'An apple you grew. Yum!' },
+    { id: 'food-carrot', name: 'Carrot', kind: 'food', diet: 'veg', crumb: '#f08a2c', about: 'A carrot you grew. Yum!' },
+    { id: 'food-banana', name: 'Banana', kind: 'food', diet: 'fruit', crumb: '#fbe9a0', about: 'A banana you grew. Yum!' },
+    { id: 'food-broccoli', name: 'Broccoli', kind: 'food', diet: 'veg', crumb: '#5f9f4c', about: 'Broccoli you grew. Yum!' },
+    { id: 'food-strawberry', name: 'Strawberry', kind: 'food', diet: 'fruit', crumb: '#e8463f', about: 'A strawberry you grew. Yum!' },
+    { id: 'food-eggplant', name: 'Eggplant', kind: 'food', diet: 'veg', crumb: '#efe6c8', about: 'An eggplant you grew. Yum!' },
+    { id: 'food-orange', name: 'Orange', kind: 'food', diet: 'fruit', crumb: '#f79a2c', about: 'An orange you grew. Yum!' },
+    { id: 'food-tomato', name: 'Tomato', kind: 'food', diet: 'veg', crumb: '#e8463f', about: 'A tomato you grew. Yum!' },
+    { id: 'food-corn', name: 'Corn', kind: 'food', diet: 'veg', crumb: '#f7cf4a', about: 'Corn you grew. Yum!' },
     { id: 'banana-peel', name: 'Banana Peel', kind: 'peel', about: 'Banana peels go in the trash.' },   // left where you ate a banana; the trash takes it with no pop-up, and you can have more than one
     // small things the recycling machine makes (Mac, Dec 16, 2026; no price: won, not sold)
     { id: 'junk-water-bottle', name: 'Plastic Water Bottle', kind: 'junk', about: 'The recycling machine made this from old bottles.' },
@@ -1031,8 +1031,8 @@
     const given = l => /^(Starting|Test) money$/.test(l.w || ''), sum = f => data.ledger.filter(f).reduce((n, l) => n + Math.abs(l.a), 0);
     const got = sum(l => l.a > 0 && !given(l)), out = sum(l => l.a < 0);
     $('tbMonStart').textContent = '$' + (data.money - got + out); $('tbMonIn').textContent = '$' + got; $('tbMonOut').textContent = '$' + out;
-    const where = l => { const p = (moneyGroup(l) || {}).p || ''; return /Cafe|Restaurant/.test(p) ? 0 : /Arcade/.test(p) || /crane game/.test(l.w) ? 2 : /Hair/.test(p + l.w) ? 3 : 1; };
-    $('tbMonWhere').innerHTML = [['Food', 'food-apple'], ['Shopping', 'logo-department-store'], ['Arcade', 'logo-play-center'], ['Hair', 'logo-hair-salon']].map(([name, pic], i) => { const n = sum(l => l.a < 0 && where(l) === i);
+    const where = l => { const p = (moneyGroup(l) || {}).p || ''; return /Cafe|Restaurant/.test(p) ? 0 : /Arcade/.test(p) || /crane game/.test(l.w) ? 2 : /Hair/.test(p + l.w) ? 3 : /Garden/.test(p) ? 4 : 1; };
+    $('tbMonWhere').innerHTML = [['Food', 'food-apple'], ['Shopping', 'logo-department-store'], ['Arcade', 'logo-play-center'], ['Hair', 'logo-hair-salon'], ['Garden', 'logo-garden-center']].map(([name, pic], i) => { const n = sum(l => l.a < 0 && where(l) === i);
       return `<div class="mo-row"><img src="${ROOT}items/${pic}.webp" alt=""><span>${name}</span><b>$${n}</b><div class="mo-bar"><i style="width:${out ? n / out * 100 : 0}%"></i></div></div>`; }).join('');
     // lines in a row from the same place are grouped (Mac, Nov 25, 2026): "Bought 3 items at the Department Store", "Helped 2 animals at the Vet Clinic"
     const rows = [];
@@ -1192,12 +1192,13 @@
   };
   // one of each thing (Mac, Dec 7, 2026): you can't buy or win something you already have (backpack, closet shelf, its special place, worn or games)
   window.tbOwns = id => data.backpack.includes(id) || (data.shelf || []).includes(id) || tbSpotIds().includes(id) || (data.outfit || {}).hold === id || data.games.includes(id);
+  const many = id => id === PEEL || /^(fruit|veg)$/.test((ITEMS.find(i => i.id === id) || {}).diet);   // you can have more than one: a grown plant gives 3 of the same food (Mac, Jan 1, 2027)
   { const seen = new Set([...tbSpotIds(), (data.outfit || {}).hold].filter(Boolean)); let ch = 0;   // old saves: extra copies go away
-    if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => { if (id === PEEL) return id; if (id && seen.has(id)) { ch = 1; return null; } if (id) seen.add(id); return id; });
-    data.backpack = data.backpack.filter(id => { if (id === PEEL) return true; if (seen.has(id)) { ch = 1; return false; } seen.add(id); return true; });
+    if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => { if (many(id)) return id; if (id && seen.has(id)) { ch = 1; return null; } if (id) seen.add(id); return id; });
+    data.backpack = data.backpack.filter(id => { if (many(id)) return true; if (seen.has(id)) { ch = 1; return false; } seen.add(id); return true; });
     if (ch) tbSave(); }
   window.tbAddItem = id => {
-    if (tbOwns(id) && id !== PEEL) return false;
+    if (tbOwns(id) && !many(id)) return false;
     if (data.backpack.length >= 6) {
       const k = oldestToMove(); if (k < 0) return false;
       const old = data.backpack.splice(k, 1)[0]; if (spotOf(old)) spotList(spotOf(old))[spotFree(spotOf(old))] = old; else data.shelf[shelfFree()] = old;
@@ -1370,6 +1371,7 @@
     { id: 'chef', name: 'Chef', c: '#d6343a', e: '#a6262b', room: 'restaurantKitchen', done: /at the Restaurant/i, text: 'Chefs cook meals for people to enjoy at the restaurant.' },
     { id: 'sanitation', name: 'Sanitation Worker', c: '#468a5e', e: '#356b48', room: 'waste', done: /Waste and Recycling/i, text: 'Sanitation workers pick up our trash and recycling. They help keep our town clean and healthy.' },
     { id: 'police', name: 'Police Officer', c: '#3d5278', e: '#283a5a', room: 'police', done: /at the Police Station/i, text: 'Police officers help people and keep our town safe.' },   // Lost and Found (Mac, Dec 29, 2026)
+    { id: 'gardener', name: 'Gardener', c: '#c98a1f', e: '#9a6712', room: 'gardenGreen', done: /^Planted .+ at the Garden Center/i, text: 'Gardeners plant seeds and take care of plants. They grow food and flowers.' },   // the Grow job (Mac, Jan 1, 2027)
     { id: 'scientist', name: 'Scientist', c: '#2f8ca3', e: '#226b7d', room: 'schoolScience', done: /Science Lab at the School/i, text: 'Scientists study the natural world. They ask questions and test things to find answers.' },   // the School (Mac, Dec 18, 2026)
     // the School's other careers (Mac, Dec 18, 2026): on the dashboard now, not checked off until their own jobs are built (then done matches the job's pay words)
     { id: 'teacher', name: 'Teacher', c: '#2f8ca3', e: '#226b7d', room: 'schoolHomeroom', done: /Homeroom at the School/i, text: 'Teachers help people learn new things.' },
@@ -1400,6 +1402,7 @@
     schoolEngineering: ['Engineer Outfit', 'set_engineer', ['outfit_engineer', 'shoe_work']], schoolRobots: ['Mechatronics Engineer Outfit', 'set_mechatronics', ['outfit_mechatronics', 'shoe_chelsea_charcoal']],
     landfill: ['Environmental Engineer Outfit', 'set_environmental', ['outfit_environmental', 'shoe_work']],   // comes with fixing the landfill in the Engineering Lab (Mac, Dec 22, 2026); not a room, only this career's key
     schoolMusic: ['Musician Outfit', 'set_musician', ['outfit_musician', 'shoe_coral_blackgray']], schoolArt: ['Artist Outfit', 'set_artist', ['outfit_artist', 'shoe_chelsea']],
+    gardenGreen: ['Gardener Outfit', 'set_gardener', ['outfit_gardener', 'shoe_work']],   // (Mac, Jan 1, 2027)
     police: ['Police Uniform', 'set_police', ['outfit_police', 'shoe_dress_police']],   // out of the store (Mac, Dec 29, 2026); earned with a job at the Police Station
   };
   const giveUniform = room => { const L = data.closet = data.closet || []; ((UNIFORMS[room] || [])[2] || []).forEach(p => { if (!/^shoe_/.test(p) && !L.includes(p)) L.push(p); }); };   // the outfit only: its shoes are not earned (Mac, Dec 28, 2026)
@@ -1452,6 +1455,7 @@
     gokart: { name: 'Go-karts', fit: 1, pic: 'vehicle-kart' }, pack: { name: 'Packing food', fit: 1, pic: 'logo-food-share', w: /^Packed food/ },
     cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'logo-restaurant', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ }, scan: { name: 'Hospital scan', w: /^Read scans at the Hospital/ }, pt: { name: 'Physical therapy', w: /^Helped patients move at the Rec Center/ },
     vet: { name: 'Vet Clinic', pic: 'logo-vet-clinic', w: /^Helped .+ at the Vet Clinic/ }, recycle: { name: 'Recycling', w: /^Recycled at/ }, trash: { name: 'Sorting trash', w: /^Sorted trash/ }, compost: { name: 'Compost', w: /^Made compost/ }, engineer: { name: 'Engineering', w: /Engineering Lab at the School/ }, robots: { name: 'Robotics', w: /Robot Course at the School/ }, science: { name: 'Science lab', w: /Science Lab at the School/ }, piano: { name: 'Playing piano', pic: 'trophy-thing-piano', w: /piano at the School/ }, guitar: { name: 'Playing guitar', pic: 'trophy-thing-guitar', w: /guitar at the School/ }, drums: { name: 'Playing drums', w: /drums at the School/ }, art: { name: 'Painting', w: /Art Room at the School/ },
+    garden: { name: 'Gardening', fit: 1, pic: 'logo-garden-center', w: /^Planted .+ at the Garden Center/ },
     lostfound: { name: 'Lost and Found', pic: 'junk-umbrella', w: /Lost and Found at the Police Station/ }, findway: { name: 'Find the Way', pic: 'logo-police', w: /find the way home at the Police Station/ }, crossing: { name: 'Safe Crossing', pic: 'logo-police', w: /cross the street at the Police Station/ },
     teacher: { name: 'Teaching', pic: 'first-teacher', w: /Homeroom at the School/ }, crane: { name: 'Crane game', pic: 'logo-play-center', w: /crane game/ }, arcade: { name: 'Arcade games', w: /^Played an arcade game/ }, four: { name: '4 in a Row', pic: 'game-four-in-a-row' }, checkers: { name: 'Checkers', pic: 'game-checkers' }, blocks: { name: 'Block Tower', pic: 'game-block-tower' }, candy: { name: 'Candy Puzzle', pic: 'puzzle-candy' }, park: { name: 'Park Puzzle', pic: 'puzzle-park' },
     shopping: { name: 'Shopping', pic: 'logo-department-store', p: 'the Department Store' }, hair: { name: 'Hair Salon', pic: 'logo-hair-salon', p: 'the Hair Salon' },
@@ -1490,7 +1494,7 @@
   function healthTip(f, a) {   // one short idea for whatever is holding the rating back the most
     const meals = ITEMS.some(i => i.diet === 'meal-healthy'), L = [
       // says where fruits and vegetables come from, with a button that goes there (Mac, Dec 28, 2026)
-      [PLANTS - f.plants, `Make compost to grow a ${!f.fruit && !f.veg ? 'healthy fruit or vegetable' : !f.veg ? 'healthy vegetable' : !f.fruit ? 'healthy fruit' : f.kinds < 3 ? 'different fruit or vegetable' : 'healthy fruit or vegetable'}!`],
+      [PLANTS - f.plants, `Make compost or plant seeds to grow a ${!f.fruit && !f.veg ? 'healthy fruit or vegetable' : !f.veg ? 'healthy vegetable' : !f.fruit ? 'healthy fruit' : f.kinds < 3 ? 'different fruit or vegetable' : 'healthy fruit or vegetable'}!`],
       [f.sweets, 'Eat fewer sweets to be healthier!'],
       [2.4 - a.act, !a.fit ? 'Play a sport to be healthier!' : a.fit === 1 ? 'Play one more sport to be healthier!' : 'Try a different sport too!'],
       [meals && !f.meal ? 1.8 : 0, 'Eat a healthy meal at the restaurant!'] ];
@@ -1500,8 +1504,16 @@
   const pinTurn = h => 180 * (h.n >= 9 ? .95 : Math.max(.03, (h.score - 1) / 9));   // the pointer follows the real score across the nine hidden sections
   const healthPin = () => { $('tbHealthPin').style.transform = `rotate(${pinTurn(health())}deg)`; };
   function ate(id) { if (!dietOf(id)) return; data.health.foods = data.health.foods.concat(id).slice(-5); tbSave(); healthPin(); }
+  // the Garden Center's plants (Mac, Jan 1, 2027): one stage for each finished job or game anywhere in town, also the same one again; never by the clock, and nothing dies.
+  // data.garden: boxes ({ food, stage: 0 sprout, 1 young, 2 grown; fresh: just planted, so its own job doesn't count }), scoops (one for each compost job).
+  function gardenGrow(id) {
+    if (/^(shopping|hair)$/.test(id)) return;
+    const g = data.garden = data.garden || {}, now = []; if (id === 'compost') g.scoops = (g.scoops || 0) + 1;
+    (g.boxes || []).forEach(b => { if (!b) return; if (b.fresh) { delete b.fresh; return; } if (b.stage < 2 && ++b.stage === 2) now.push(b.food); }); tbSave();
+    if (now.length) setTimeout(() => tbToast(`Your ${{ strawberry: 'strawberries', tomato: 'tomatoes', carrot: 'carrots', eggplant: 'eggplants' }[now[0]] || now[0]} ${/^(broccoli|corn)$/.test(now[0]) ? 'is' : 'are'} ready to pick at the Garden Center!`), 2600);
+  }
   window.tbActivity = id => {   // the same activity again, with nothing in between, is still one activity
-    const L = data.health.acts; if (!ACTS[id] || L[L.length - 1] === id) return;
+    const L = data.health.acts; if (!ACTS[id]) return; gardenGrow(id); if (L[L.length - 1] === id) return;
     data.health.acts = L.concat(id).slice(-5); tbSave(); healthPin(); if (ROOT) hlNow = true;   // a game's round just ended
   };
   const actByMoney = (words, place) => { const k = Object.keys(ACTS).find(k => (ACTS[k].w && ACTS[k].w.test(words || '')) || (ACTS[k].p && place && ACTS[k].p === place.p)); if (k) tbActivity(k); };
@@ -1607,6 +1619,7 @@
   const POLICE = { name: 'Police Station', logo: 'logo-police', c: '#3d5278', e: '#283a5a' };
   const RESTAURANT = { name: 'Restaurant', logo: 'logo-restaurant', c: '#d6343a', e: '#a92429' };
   const CAFE = { name: 'Community Cafe', logo: 'logo-community-cafe', c: '#d38161', e: '#ad5f42' };
+  const GARDEN = { name: 'Garden Center', logo: 'logo-garden-center', c: '#c98a1f', e: '#9a6712' };
   const TROPHIES = [
     { id: 'bb1', name: 'Hoops Rookie', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 15 points in one basketball game.', did: 'You scored 15 points in one basketball game.' },
     { id: 'bb2', name: 'Hoops Star', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 30 points in one basketball game.', did: 'You scored 30 points in one basketball game.' },
@@ -1636,6 +1649,8 @@
     { id: 'rs1', name: "Chef's Helper", game: 'Restaurant', pic: 2, thing: 'logo-restaurant', at: RESTAURANT, room: 'restaurant', how: 'Help the chef make a meal at the Restaurant.', did: 'You helped the chef make a meal at the Restaurant.' },   // Mac's trophies, Dec 31, 2026
     { id: 'rs2', name: 'Master Chef', game: 'Restaurant', pic: 2, thing: 'logo-restaurant', at: RESTAURANT, room: 'restaurant', how: 'Help the chef make 10 meals at the Restaurant.', did: 'You helped the chef make 10 meals at the Restaurant.' },
     { id: 'pd1', name: 'Police Badge', game: 'Police Station', pic: 1, thing: 'logo-police', at: POLICE, room: 'police', how: 'Finish Lost and Found, Find the Way, and Safe Crossing.', did: 'You finished Lost and Found, Find the Way, and Safe Crossing.' },   // Mac's trophy for all 3 police jobs, Dec 29, 2026
+    { id: 'gd1', name: 'Green Thumb', game: 'Garden Center', pic: null, thing: 'logo-garden-center', at: GARDEN, room: 'gardenGreen', how: 'Grow a plant and pick its food at the Garden Center.', did: 'You grew a plant and picked its food at the Garden Center.' },   // the standard cup until Mac's pictures come (Jan 1, 2027)
+    { id: 'gd2', name: 'Master Gardener', game: 'Garden Center', pic: null, thing: 'logo-garden-center', at: GARDEN, room: 'gardenGreen', how: 'Grow all 6 foods at the Garden Center.', did: 'You grew all 6 foods at the Garden Center.' },
     { id: 'pn1', name: 'Piano Star', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play a piano song on the beat.', did: 'You played a piano song on the beat.' },   // then the piano has harder songs (school/game-parts.txt SONGS; Mac, Dec 18, 2026)
     { id: 'pn2', name: 'Master Pianist', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play all 4 piano songs on the beat.', did: 'You played all 4 piano songs on the beat.' },   // Mac, Dec 20, 2026
     { id: 'gt1', name: 'Guitar Star', game: 'Guitar', pic: 1, thing: 'trophy-thing-guitar', at: SCHOOL, room: 'schoolMusic', how: 'Play a guitar song on the beat.', did: 'You played a guitar song on the beat.' },   // Mac's trophies, Dec 22, 2026

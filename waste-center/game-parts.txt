@@ -790,7 +790,7 @@ function grow() {
     else if (P.top) G('plant').innerHTML = grows(`${frame('leafy')}<g transform="translate(${PX} ${PY - 330})">${img}</g>`);
     else G('plant').innerHTML = grows(`${frame('leafy')}<g transform="translate(${PX + 30} ${PY - 400})">${img}</g>`);   // it hangs in the leaves
     beep([[523, 0, .15], [659, .15, .15], [784, .3, .15], [1047, .45, .4]]); setTimeout(() => starBurst(PX, PY - 450), 800);
-    const pay = () => payMe(10, 'Made compost at the Waste and Recycling Center', 'Food scraps and leaves slowly turn into compost. Compost is soil that helps plants grow!', 'Pick another job');
+    const pay = () => payMe(10, 'Made compost at the Waste and Recycling Center', 'Food scraps and leaves slowly turn into compost. Compost is soil that helps plants grow! You also earned a scoop of compost for the Garden Center.', 'Pick another job');
     setTimeout(() => guide(`You grew ${P ? P.say : named(id)}!`, true), 900);
     setTimeout(async () => { await winIt(id, G('grown')); await wait(900); pay(); }, 2900);
   }
