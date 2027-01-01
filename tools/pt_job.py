@@ -1,6 +1,6 @@
 """The physical therapist's job at the Rec Center (Mac, Dec 31, 2026): the patients and tools, all from pictures the game already has.
 Each patient is a Dress Up doll in layers that move: leg, body, arm, top (tank top and hair), plus the whole doll and its glow for the room.
-The towels and bands are Mac's sheet, rec-center-art/pt-objects.jpg. Writes items/pt/*.webp.   python3 tools/pt_job.py   (add band: only the towels and band)"""
+The bands are Mac's sheet, rec-center-art/pt-objects.jpg. Writes items/pt/*.webp.   python3 tools/pt_job.py   (add band: only the bands)"""
 import os, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R); sys.path.insert(0, 'dress-up/tools')
@@ -51,7 +51,7 @@ if __name__ == '__main__':
         m = Image.new('L', (w.width + 32, w.height + 32)); m.paste(w.getchannel('A').point(lambda v: 255 if v > 100 else 0), (16, 16))
         inner, outer = m.filter(ImageFilter.MaxFilter(5)), m.filter(ImageFilter.MaxFilter(17)); ring = ImageChops.subtract(outer, inner).filter(ImageFilter.GaussianBlur(1.2)).point(lambda v: round(v * .82))
         g = Image.new('RGBA', m.size, (255, 246, 176, 0)); g.putalpha(ring); g.save(f'items/pt/{i}-glow.webp', 'WEBP', lossless=True)
-    # Mac's sheet of towels and bands (rec-center-art/pt-objects.jpg): cut off the white, exactly as drawn
+    # the bands from Mac's sheet (rec-center-art/pt-objects.jpg): cut off the white, exactly as drawn
     sh = Image.open('rec-center-art/pt-objects.jpg').convert('RGB'); K = sh.width / 1400
     def cut(box, name, big, crop=None):
         c = sh.crop([round(v * K) for v in box])
@@ -61,5 +61,5 @@ if __name__ == '__main__':
         c = Image.composite(c, f, solid).convert('RGBA'); c.putalpha(a); c = c.crop(a.point(lambda v: 255 if v > 40 else 0).getbbox())
         if crop: c = c.crop((0, round(c.height * crop[0]), c.width, round(c.height * crop[1]))); c = c.crop(c.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
         c.thumbnail((big, big), Image.LANCZOS); c.save(f'items/pt/{name}.webp', 'WEBP', quality=94, method=6); print(name, c.size)
-    cut((60, 300, 430, 490), 'towel', 500); cut((490, 220, 765, 570), 'drape', 460); cut((850, 90, 1060, 700), 'band', 700)
+    cut((850, 90, 1060, 700), 'band', 700)
     cut((1180, 90, 1280, 700), 'grip', 300, (0, .2245)); cut((1180, 90, 1280, 700), 'strand', 420, (.25, .97))
