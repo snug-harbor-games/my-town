@@ -526,9 +526,9 @@ const wayHint = () => {
 // ---------- Safe Crossing (Mac, Dec 31, 2026; ideas/police-station-plan.md): three crossings. Put on the vest, look left, right, and left, hold up the paddle so the cars stop, help everyone cross ----------
 // Nobody is ever hit: people only leave the sidewalk when the cars have stopped. Farther up the picture is farther away, so everything is drawn smaller there: near(y) is 1 on our sidewalk.
 const near = y => (306 + (y - 470) * .721) / 695;
-const TALL = 420, OFF = { x: 300, y: 1012 }, MID = { x: 1000, y: 706 }, FAR_Y = 468, KIT = { x: 1650, y: 1076 };   // how tall people are on our sidewalk; the officer's place, and in the road; the far sidewalk; where the vest and the paddle wait
+const TALL = 420, OFF = { x: 300, y: 1012 }, MID = { x: 1000, y: 706 }, FAR_Y = 468, KIT = { x: 1320, y: 980 };   // how tall people are on our sidewalk; the officer's place, and in the road; the far sidewalk; where the vest and the paddle wait, just above the directions (closer to the officer, Mac, Jan 1, 2027)
 const LANES = { left: { y: 884, dir: 1, line: 452, go: 560 }, right: { y: 640, dir: -1, line: 1392, go: 400 } };   // cars from the left drive in the near lane, cars from the right in the far lane. line: where the front stops
-const CAR_LONG = { red: 470, blue: 530, taxi: 540, pickup: 570, van: 600, garbage: 690, bus: 820 };   // real sizes next to each other
+const CAR_LONG = { red: 517, blue: 583, taxi: 594, pickup: 627, van: 660, garbage: 759, bus: 902 };   // real sizes next to each other; 10% bigger (Mac, Jan 1, 2027)
 const CAR_IDS = Object.keys(ART).filter(k => k.startsWith('car-')).map(k => k.slice(4));
 const CW = { people: [], looks: 0, queue: [], cars: [], walkers: [], over: 0, officer: null, wait: false };
 const LOOKS = ['left', 'right', 'left'], TRAFFIC = [['left', 'left'], ['left', 'right', 'left'], ['left', 'right', 'left', 'right', 'right']], WALKERS = [2, 3, 4];
@@ -640,7 +640,7 @@ async function paddleUp(g) {
   const sides = turn ? ['left', 'right'] : ['left'], cars = sides.map(s => addCar(s, LANES[s].line)); traffic();
   for (let n = 0; n < 80 && cars.some(c => c.x !== c.stop); n++) await wait(100);
   await walk(o, MID.x, MID.y, 1900); const k = G('kitBox'); if (k) k.remove();
-  step = 3; drawTasks(true); CW.walkers.forEach(w => w.classList.add('pick', 'on')); busy = false; if (!turn) guide('Help everyone cross the street.');
+  step = 3; drawTasks(true); CW.walkers.forEach(w => w.classList.add('pick', 'on')); busy = false; padShow(true); if (!turn) guide('Help everyone cross the street.');
 }
 // ---------- Cross: lead each person over the crosswalk to our sidewalk ----------
 const half = y => y < 505 ? 330 : y > 930 ? 440 : (336 + (y - 512) * .721) / 2;   // they stay on the crosswalk
@@ -652,11 +652,30 @@ const CROSS_DRAG = {
 async function arrive(g) {
   g.classList.remove('pick', 'on'); const spots = [700, 1300, 540, 1460], x = spots.filter(s => !CW.walkers.some(w => w.spot === s)).sort((a, b) => Math.abs(a - g.x) - Math.abs(b - g.x))[0]; g.spot = x;
   await walk(g, x, 1000, 250 + Math.hypot(x - g.x, 1000 - g.y) * 2.6); beep(TICK); if (++CW.over < CW.walkers.length) return;
-  busy = true; quiet(); beep(GOOD); starBurst(1000, 830); step = 4; drawTasks(); await wait(700);
+  busy = true; quiet(); padShow(false); beep(GOOD); starBurst(1000, 830); step = 4; drawTasks(); await wait(700);
   await walk(CW.officer, OFF.x, OFF.y, 2000); dressOfficer(true, false); CW.cars.forEach(c => { c.stop = 0; c.v = 0; }); traffic(); await wait(1500);   // everyone is on the sidewalk, so the paddle comes down and the cars go on
   if (++turn < COUNT) return nextCrossing();
   SAVE.set('cross', SAVE.get('cross', 0) + 1); CW.running = false;
   payMe(10, 'Helped people cross the street at the Police Station', 'You stopped the cars and helped 9 people cross safely.', 'Help more people');
+}
+// the arrow keys (Mac, Jan 1, 2027): left and right look both ways; then they walk one person at a time over the crosswalk, and the next one glows
+function keyWho() { let g = CW.keyed; if (!g || !g.isConnected || !g.classList.contains('pick')) g = CW.keyed = CW.walkers.find(w => w.classList.contains('pick')); return g; }
+function keyCross(k) {
+  if (busy || drag || document.querySelector('.overlay.open')) return;
+  if (step === 1) { if (k === 'left' || k === 'right') look(k); return; }
+  if (step !== 3) return; if (window.tbGuideOff) tbGuideOff(); quiet(); keyMoved = true; if (CW.keying) return;
+  CW.keying = true; let was = performance.now();
+  const go = now => {
+    const on = n => KEYS[n] || pad.held[n] ? 1 : 0, a = on('right') - on('left'), b = on('down') - on('up'), g = keyWho(), dt = Math.min(.05, (now - was) / 1000); was = now;
+    if (step !== 3 || busy || !g) { CW.keying = false; return; }
+    CW.walkers.forEach(w => w.classList.toggle('on', w === g));
+    if (!on('left') && !on('right') && !on('up') && !on('down')) { place(g, g.x, g.y); CW.keying = false; return; }
+    if (!drag && (a || b)) {
+      const v = 360 * near(g.y) * dt / Math.hypot(a, b), y = Math.max(FAR_Y, g.y + b * v), h = half(y);
+      place(g, Math.max(1000 - h, Math.min(1000 + h, g.x + a * v)), y, Math.sin(now / 83) * 2); layers(); if (y > 930) arrive(g);
+    }
+    requestAnimationFrame(go);
+  }; requestAnimationFrame(go);
 }
 const crossHandler = id => step === 3 && id.startsWith('walker') ? CROSS_DRAG : (step === 0 && id === 'vest') || (step === 2 && id === 'paddle') ? KIT_DRAG : null;
 function crossHint() {
@@ -670,8 +689,8 @@ function crossHint() {
 let drag = null;
 // the arrow keys (Mac, Dec 29, 2026): the same ones as the go-karts and arcade machines (tools/keypad.js). One press walks one block.
 @@KEYPAD@@
-const pad = WAY ? makeKeypad({ down: true }) : null, KEYS = {}; let keyMoved = false, showKey = '';
-function padLight() { const on = {}; for (const k in WAYS) on[k] = !!(KEYS[k] || pad.held[k]); pad.light(on, !keyMoved ? { up: 1, down: 1, left: 1, right: 1 } : showKey ? { [showKey]: 1 } : null); }
+const pad = WAY || CROSS ? makeKeypad({ down: true }) : null, KEYS = {}; let keyMoved = false, showKey = '';
+function padLight() { const on = {}; for (const k in WAYS) on[k] = !!(KEYS[k] || pad.held[k]); if (CROSS) return pad.light(on, keyMoved ? null : { down: 1 }); pad.light(on, !keyMoved ? { up: 1, down: 1, left: 1, right: 1 } : showKey ? { [showKey]: 1 } : null); }
 function padShow(on) { pad.show(on); document.body.classList.toggle('walking', on); for (const k in KEYS) KEYS[k] = 0; showKey = ''; padLight(); }
 function keyWalk(k) {
   if (busy || drag || (step !== 1 && step !== 2) || document.querySelector('.overlay.open')) return;
@@ -681,11 +700,12 @@ function keyWalk(k) {
   nudgePet(cx, cy, a, b); missWay();
 }
 function nudgePet(x, y, a, b) { petAt(x + a * 50 * MAP.k, y + b * 50 * MAP.k, 110); const i = W.i, w = W; setTimeout(() => { if (W === w && W.i === i && !busy && !drag) petAt(x, y, 140); }, 130); }   // a little step the wrong way and back
-if (WAY) {
+if (pad) {
+  const press = CROSS ? keyCross : keyWalk;
   const NAMES = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
-  addEventListener('keydown', e => { const k = NAMES[e.key]; if (!k || e.metaKey || e.ctrlKey || e.altKey || pad.el.hidden) return; e.preventDefault(); if (e.repeat) return; KEYS[k] = 1; keyWalk(k); padLight(); });
+  addEventListener('keydown', e => { const k = NAMES[e.key]; if (!k || e.metaKey || e.ctrlKey || e.altKey || (pad.el.hidden && !(CROSS && step === 1))) return; e.preventDefault(); if (e.repeat) return; KEYS[k] = 1; press(k); padLight(); });
   addEventListener('keyup', e => { const k = NAMES[e.key]; if (k) { KEYS[k] = 0; padLight(); } }); addEventListener('blur', () => { for (const k in KEYS) KEYS[k] = 0; padLight(); });
-  pad.el.addEventListener('pointerdown', e => { const b = e.target.closest('.kp'); if (b) { keyWalk(b.dataset.k); padLight(); } });
+  pad.el.addEventListener('pointerdown', e => { const b = e.target.closest('.kp'); if (b) { press(b.dataset.k); padLight(); } });
   ['pointerup', 'pointercancel', 'pointermove'].forEach(n => addEventListener(n, () => { if (!pad.el.hidden) padLight(); }));
 }
 const handlerFor = id => CROSS ? crossHandler(id) : WAY ? (step ? HANDLERS_WAY : null) : step === 1 ? HANDLERS_FIND : null;   // each: { grab(d), drop(d) }
