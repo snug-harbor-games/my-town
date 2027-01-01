@@ -514,8 +514,8 @@
   #tbHealth .hl-go:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #468a5e; }
   /* The health button waits until your first food (Mac, Dec 17, 2026) or 3 activities (Mac, Dec 28, 2026): then it pops into the toolbar with sparkles, a glow and the arrow,
      the hand presses it, and My health shows what its two rows mean with sideways arrows, then how to get healthier */
-  #tb #tbHealthBtn.tb-off { display: none; }
-  #tb #tbHealthBtn.tb-new { animation: hlPop .7s cubic-bezier(.3, 1.6, .5, 1) both; }
+  #tb :is(#tbHealthBtn, #tbTroBtn).tb-off { display: none; }
+  #tb :is(#tbHealthBtn, #tbTroBtn).tb-new { animation: hlPop .7s cubic-bezier(.3, 1.6, .5, 1) both; }
   @keyframes hlPop { 0% { transform: scale(0); } 100% { transform: none; } }
   #tb #tbHealthBtn.hl-lit { box-shadow: var(--b3d), 0 4px 0 var(--e), 0 0 0 5px #fff1c2, 0 0 22px 9px rgba(255, 201, 77, .85); animation: hlGlow 1.2s ease-in-out infinite; }
   #tb #tbHealthBtn.tb-new.hl-lit { animation: hlPop .7s cubic-bezier(.3, 1.6, .5, 1) both, hlGlow 1.2s ease-in-out .7s infinite; }
@@ -543,7 +543,7 @@
   #tbHealth .hl-row.hl-on { border-radius: 18px; box-shadow: 0 0 0 6px #fff1c2, 0 0 18px 8px rgba(255, 201, 77, .8); }
   #tbHealth .hl-box.hl-tut .tj-x { visibility: hidden; }   /* no X until the tutorial is finished (Mac, Dec 20, 2026) */
   #tbHealth .hl-box.hl-tut .hl-side { opacity: .15; transition: opacity .3s; }
-  @media (prefers-reduced-motion: reduce) { #tb #tbHealthBtn.tb-new, #tb #tbHealthBtn.hl-lit, #tbHlPtr.on, #tbHealth .hl-coach .hl-ar { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #tb :is(#tbHealthBtn, #tbTroBtn).tb-new, #tb #tbHealthBtn.hl-lit, #tbHlPtr.on, #tbHealth .hl-coach .hl-ar { animation: none; } }
   @media (max-width: 600px) { #tbHealth { padding: 12px 12px 96px; } #tbHealth .hl-box { padding: 18px; } #tbHealth h3 { font-size: 24px; } #tbHealth .hl-main { grid-template-columns: 1fr; gap: 14px; } #tbHealth .hl-side { order: -1; display: flex; align-items: center; justify-content: center; gap: 14px; }
     #tbHealth .hl-badge { width: 76px; height: 76px; margin: 0; } #tbHealth .hl-row { gap: 8px; } #tbHealth .hl-meter { width: 190px; margin-bottom: 8px; } #tbHealth .hl-idea { flex-direction: column; margin-top: 12px; } #tbHealth .hl-tip { font-size: 16px; } }
   @media (max-height: 500px) and (min-width: 541px) {   /* a phone on its side: the meter on the left, the boxes beside it, nothing to scroll */
@@ -567,7 +567,6 @@
   #tbFirst .ft-room { position: relative; width: min(100%, calc((100vh - 390px) * 1.733)); min-width: min(100%, 230px); aspect-ratio: 1000 / 577; margin: 0 auto 14px; border-radius: 18px; overflow: hidden; }
   #tbFirst .ft-room > img { position: absolute; display: block; pointer-events: none; }
   #tbFirst .ft-bg { inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  #tbFirst .ft-shut { opacity: 0; transition: opacity .35s; } #tbFirst .ft-shut.on { opacity: 1; }
   #tbFirst .ft-thing { transform: translate(-50%, -50%); transition: left .8s cubic-bezier(.5, -.1, .4, 1), top .8s cubic-bezier(.5, -.1, .4, 1), height .8s ease, opacity .25s; filter: drop-shadow(0 3px 3px rgba(74, 59, 92, .3)); }
   .ft-say { margin: 0 0 16px; font-size: 21px; font-weight: bold; line-height: 1.35; color: #4a3b5c; }
   #tbFtTipBox { position: fixed; z-index: 128; left: 50%; bottom: calc(var(--ftB, 100px) + 22px); transform: translateX(-50%); width: max-content; max-width: min(640px, calc(100% - 24px)); box-sizing: border-box; padding: 20px 28px; background: #fff; border-radius: 22px; text-align: center; font-family: Verdana, Geneva, sans-serif;
@@ -1022,7 +1021,7 @@
   if (typeof data.money !== 'number') { data.money = 20; data.ledger = [{ w: 'Starting money', a: 20 }]; tbSave(); }
   data.ledger = data.ledger || [];
   data.backpack = (data.backpack || []).slice(0, 6);
-  const GONE = /^(dog-disc|toy-car-(classic|bat|red|race)|sport-boxing-gloves|cat-tunnel|trophy-lf1|trophy-fw1)$/;   // taken out of town: the flying disc and the model cars (Mac, Dec 7, 2026), the boxing gloves (Dec 22, 2026), the Cat Tunnel (Dec 28, 2026), the magnifying glass and Map Reader trophies (Dec 29, 2026)
+  const GONE = /^(dog-disc|toy-car-(classic|bat|red|race)|sport-boxing-gloves|cat-tunnel|trophy-lf1|trophy-fw1|trophy-vt1)$/;   // taken out of town: the flying disc and the model cars (Mac, Dec 7, 2026), the boxing gloves (Dec 22, 2026), the Cat Tunnel (Dec 28, 2026), the magnifying glass and Map Reader trophies (Dec 29, 2026), the Animal Helper trophy (Jan 1, 2027)
   if (data.outfit && GONE.test(data.outfit.hold || '')) { data.outfit.hold = null; tbSave(); }
   const SWAP = { 'cat-zoom-ball': 'cat-balls', 'cat-bell-ball': 'cat-mouse', 'cat-yarn-ball': 'cat-mouse', 'cat-feather-ball': 'cat-mouse', 'cat-feather-wand': 'cat-mouse' };   // old cat toys turn into the new ones (Mac, Dec 17, 2026)
   if ((data.closet || []).includes('hoodie_pullover')) { data.closet = [...new Set(data.closet.map(p => p === 'hoodie_pullover' ? 'hoodie_pocket_charcoalgray' : p))]; tbSave(); }   // the Pullover Hoodie's new id (Dec 25, 2026)
@@ -1652,20 +1651,19 @@
     { id: 'tn3', name: 'Tennis Master', game: 'Tennis', pic: 1, thing: 'act-tennis', at: REC, room: 'recCourts', how: 'Win 5 games of tennis.', did: 'You won 5 games of tennis.' },
     { id: 'ah1', name: 'Hockey Champ', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Win a game of air hockey.', did: 'You won a game of air hockey.' },
     { id: 'ah2', name: 'Hockey Master', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Win 5 games of air hockey.', did: 'You won 5 games of air hockey.' },
-    { id: 'vt1', name: 'Animal Helper', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help an animal at the Vet Clinic.', did: 'You helped an animal at the Vet Clinic.' },   // any animal, so the first career always wins a trophy (Mac, Dec 29, 2026)
     { id: 'vt2', name: 'Pet Hero', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help 10 animals at the Vet Clinic.', did: 'You helped 10 animals at the Vet Clinic.' },
     { id: 'wr1', name: 'Recycling Star', game: 'Recycling', pic: 1, thing: 'act-recycle', at: WASTE, room: 'waste', how: 'Recycle at the Waste and Recycling Center.', did: 'You recycled at the Waste and Recycling Center.' },   // Mac's trophies, Dec 28, 2026
     { id: 'wr2', name: 'Compost Star', game: 'Compost', pic: 1, thing: 'act-compost', at: WASTE, room: 'waste', how: 'Make compost at the Waste and Recycling Center.', did: 'You made compost at the Waste and Recycling Center.' },
     { id: 'wr3', name: 'Trash Star', game: 'Sorting trash', pic: 1, thing: 'act-trash', at: WASTE, room: 'waste', how: 'Sort trash at the Waste and Recycling Center.', did: 'You sorted trash at the Waste and Recycling Center.' },
     { id: 'wr4', name: 'Clean Town Hero', game: 'Waste and Recycling Center', pic: 1, thing: 'logo-waste-center', at: WASTE, room: 'waste', how: 'Recycle, make compost, and sort trash.', did: 'You recycled, made compost, and sorted trash.' },
-    { id: 'pt1', name: 'Therapy Hero', game: 'Physical therapy', pic: 1, thing: 'act-pt', at: REC, room: 'recPT', how: 'Help 10 patients with physical therapy at the Rec Center.', did: 'You helped 10 patients with physical therapy at the Rec Center.' },   // Mac's trophy, Dec 31, 2026; each job helps 2 patients
+    { id: 'pt1', name: 'Movement Hero', game: 'Physical therapy', pic: 1, thing: 'act-pt', at: REC, room: 'recPT', how: 'Help 10 patients with physical therapy at the Rec Center.', did: 'You helped 10 patients with physical therapy at the Rec Center.' },   // Mac's trophy, Dec 31, 2026; each job helps 2 patients
     { id: 'fs1', name: 'Food Share Helper', game: 'Food Share', pic: 1, thing: 'logo-food-share', at: CAFE, room: 'cafe', how: 'Pack a box of food at the Community Cafe.', did: 'You packed a box of food at the Community Cafe.' },   // Mac's trophies, Dec 31, 2026
     { id: 'fs2', name: 'Food Share Hero', game: 'Food Share', pic: 1, thing: 'logo-food-share', at: CAFE, room: 'cafe', how: 'Pack 10 boxes of food at the Community Cafe.', did: 'You packed 10 boxes of food at the Community Cafe.' },
     { id: 'rs1', name: "Chef's Helper", game: 'Restaurant', pic: 2, thing: 'logo-restaurant', at: RESTAURANT, room: 'restaurant', how: 'Help the chef make a meal at the Restaurant.', did: 'You helped the chef make a meal at the Restaurant.' },   // Mac's trophies, Dec 31, 2026
     { id: 'rs2', name: 'Master Chef', game: 'Restaurant', pic: 2, thing: 'logo-restaurant', at: RESTAURANT, room: 'restaurant', how: 'Help the chef make 10 meals at the Restaurant.', did: 'You helped the chef make 10 meals at the Restaurant.' },
     { id: 'pd1', name: 'Police Badge', game: 'Police Station', pic: 1, thing: 'logo-police', at: POLICE, room: 'police', how: 'Finish Lost and Found, Find the Way, and Safe Crossing.', did: 'You finished Lost and Found, Find the Way, and Safe Crossing.' },   // Mac's trophy for all 3 police jobs, Dec 29, 2026
     { id: 'gd1', name: 'Green Thumb', game: 'Garden Center', pic: null, thing: 'logo-garden-center', at: GARDEN, room: 'gardenGreen', how: 'Grow a plant and pick its food at the Garden Center.', did: 'You grew a plant and picked its food at the Garden Center.' },   // the standard cup until Mac's pictures come (Jan 1, 2027)
-    { id: 'gd2', name: 'Master Gardener', game: 'Garden Center', pic: null, thing: 'logo-garden-center', at: GARDEN, room: 'gardenGreen', how: 'Grow all 6 foods at the Garden Center.', did: 'You grew all 6 foods at the Garden Center.' },
+    { id: 'gd2', name: 'Master Gardener', game: 'Garden Center', pic: 1, thing: 'logo-garden-center', at: GARDEN, room: 'gardenGreen', how: 'Grow all 6 foods at the Garden Center.', did: 'You grew all 6 foods at the Garden Center.' },   // Mac's trophy, Jan 1, 2027
     { id: 'pn1', name: 'Piano Star', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play a piano song on the beat.', did: 'You played a piano song on the beat.' },   // then the piano has harder songs (school/game-parts.txt SONGS; Mac, Dec 18, 2026)
     { id: 'pn2', name: 'Master Pianist', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play all 4 piano songs on the beat.', did: 'You played all 4 piano songs on the beat.' },   // Mac, Dec 20, 2026
     { id: 'gt1', name: 'Guitar Star', game: 'Guitar', pic: 1, thing: 'trophy-thing-guitar', at: SCHOOL, room: 'schoolMusic', how: 'Play a guitar song on the beat.', did: 'You played a guitar song on the beat.' },   // Mac's trophies, Dec 22, 2026
@@ -1683,13 +1681,14 @@
   const TROPHY_STD = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240"><ellipse cx="100" cy="226" rx="86" ry="11" fill="#e3d6c8"/><path d="M28 196h144v16q0 12-12 12H40q-12 0-12-12z" fill="#934917"/><rect x="38" y="168" width="124" height="32" rx="7" fill="#b86123"/><rect x="72" y="178" width="56" height="13" rx="3" fill="#e9c48a"/><path d="M64 170q0-16 36-16t36 16z" fill="#e7a91c"/><rect x="88" y="124" width="24" height="34" fill="#e7a91c"/><path d="M52 40H28q-6 40 34 56" fill="none" stroke="#e7a91c" stroke-width="11" stroke-linecap="round"/><path d="M148 40h24q6 40-34 56" fill="none" stroke="#e7a91c" stroke-width="11" stroke-linecap="round"/><path d="M48 24h104v34q0 66-52 74q-52-8-52-74z" fill="#f6c445"/><path d="M62 34h12v30q0 34 18 52q-30-10-30-52z" fill="#fde49a" opacity=".8"/><rect x="42" y="18" width="116" height="14" rx="7" fill="#e7a91c"/><polygon points="100,52 108,69 127,71 113,84 117,103 100,93 83,103 87,84 73,71 92,69" fill="#fff3c4"/></svg>`);
   const troPic = t => t.pic ? ROOT + 'items/trophy-' + t.id + (t.pic > 1 ? '.webp?v=' + t.pic : '.webp') : TROPHY_STD;
   if (!Array.isArray(data.trophies)) data.trophies = [];
-  ['lf1', 'fw1'].forEach(o => { if (data.trophies.includes(o)) { data.trophies = data.trophies.filter(id => id !== o); if (data.troTut === o) data.troTut = 'done'; tbSave(); } });   // no trophy for a single police job, only the Police Badge for all of them (Mac, Dec 29, 2026)
+  ['lf1', 'fw1', 'vt1'].forEach(o => { if (data.trophies.includes(o)) { data.trophies = data.trophies.filter(id => id !== o); if (!data.trophies.length) delete data.troTut; else if (data.troTut === o) data.troTut = 'done'; tbSave(); } });   // no trophy for a single police job, only the Police Badge for all of them (Mac, Dec 29, 2026)
   const has = id => data.trophies.includes(id);
   window.tbTrophies = TROPHIES;
   // a trophy you win also goes in your backpack, to put on your closet shelf (Mac, Dec 7, 2026); item id trophy-<id>
   TROPHIES.forEach(t => ITEMS.push({ id: 'trophy-' + t.id, name: t.name, kind: 'trophy', about: t.did + ' Put it on your closet shelf.' }));
   window.tbTrophyPic = id => { const t = TROPHIES.find(x => x.id === id); return t ? troPic(t) : null; };
   if (!data.troTut && data.trophies.length) { data.troTut = 'done'; tbSave(); }   // won one before the tutorial came (Dec 24, 2026): skip it
+  $('tbTroBtn').classList.toggle('tb-off', !data.troTut);   // like the health button: hidden until you win your first trophy, then it pops in with its tutorial (Mac, Jan 1, 2027)
   if (!data.trophyItems) { data.trophies.forEach(id => { if (shelfFree() >= 0 || data.backpack.length < 6) putAway('trophy-' + id); }); data.trophyItems = 1; tbSave(); }   // trophies won before this: onto the shelf (else the backpack)
   function renderTro() {
     $('tbTroCount').textContent = `${TROPHIES.filter(t => has(t.id)).length} of ${TROPHIES.length}`;
@@ -1759,6 +1758,7 @@
   };
   // Yay!: the trophy flies into the Trophies button (Mac, Dec 17, 2026; it used to fly into the backpack)
   function troFly() {
+    const first = $('tbTroBtn'); if (first.classList.contains('tb-off')) { first.classList.remove('tb-off'); first.classList.add('tb-new'); setTimeout(() => first.classList.remove('tb-new'), 1500); }   // the first trophy: the button pops in
     const img = $('tbWonPic'), bag = $('tbTroBtn'); if (!img || !bag || !img.src) return;
     const a = img.getBoundingClientRect(), b = bag.getBoundingClientRect(); if (!a.width || !b.width) return;
     const fly = img.cloneNode(); fly.removeAttribute('id'); fly.className = 'tb-fly';
@@ -1770,8 +1770,7 @@
   $('tbWonOk').onclick = () => { beep([[659, 0, .08], [784, .07, .12]]); troFly(); showWon(); if (data.troTut !== 'done') ftNow.tro = true; };
 
   // ---- The first career and the first trophy (Mac, Dec 24, 2026; activity-rules.md 14). Each shows once.
-  // Career: you tap Careers, its check pops on, the page rolls by and you hear to find the rest; last, its outfit goes into your closet and your doll (My Closet) is
-  // lit, ready to tap (Mac, Dec 28, 2026: trophy first, then the career dashboard, then the outfit).
+  // Career: you tap Careers, its check pops on, the page rolls by and you hear to find the rest. In the opening tutorial this comes before the thanks card and the pay (Mac, Jan 1, 2027; tbFirstCareer).
   // Trophy: you tap Trophies and see it there, then it lands on your closet shelf. Saved as careerTut and troTut: the id while it waits, then 'done'.
   // Right after earning it, it shows at once. If you left before that, it waits for a quiet moment in the town.
   const ftPtr = hlPtr.cloneNode(true); ftPtr.id = 'tbFtPtr'; document.body.appendChild(ftPtr);
@@ -1791,16 +1790,11 @@
   function ftTip(words, last, then) {   // the bubble just above the toolbar
     document.documentElement.style.setProperty('--ftB', $('tb').offsetHeight + 'px'); $('tbFtTip').textContent = words; ftBtn($('tbFtTipOk'), last, then); $('tbFtTipBox').classList.add('on'); }
   // the closet card: the thing starts big in the middle of the room, then goes to its place, over and over
-  function ftCloset(open, pic, big, to, words, last, then) {
-    $('tbFtRoom').innerHTML = `<img class="ft-bg" src="${ROOT}items/first-closet${open ? '-open' : ''}.webp" alt=""><img class="ft-thing" src="${pic}" alt="">` + (open ? `<img class="ft-bg ft-shut" src="${ROOT}items/first-closet.webp" alt="">` : '');
+  function ftCloset(pic, big, to, words, last, then) {
+    $('tbFtRoom').innerHTML = `<img class="ft-bg" src="${ROOT}items/first-closet.webp" alt=""><img class="ft-thing" src="${pic}" alt="">`;
     const im = $('tbFtRoom').querySelector('.ft-thing'), put = p => Object.assign(im.style, { left: p[0] + '%', top: p[1] + '%', height: p[2] + '%' });
     $('tbFtWords').textContent = words; $('tbFtOk').style.display = ''; ftBtn($('tbFtOk'), last, then); $('tbFirst').classList.add('open'); $('tbFirst').setAttribute('aria-hidden', 'false'); ftLight($('tbMe'));
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { put(to); return; }
-    if (open) {   // an outfit goes into the wardrobe once, then the wardrobe closes and stays closed (Mac, Dec 28, 2026)
-      im.style.transition = 'none'; put(big); void im.offsetWidth; im.style.transition = '';
-      ftLater(() => put(to), 1300); ftLater(() => tbSparkle(im, 10), 2150);
-      ftLater(() => { $('tbFtRoom').querySelector('.ft-shut').classList.add('on'); beep([[440, 0, .05], [294, .05, .1]]); }, 3000); return;
-    }
     (function loop() {
       im.style.transition = 'none'; put(big); im.style.opacity = 0; void im.offsetWidth; im.style.transition = ''; im.style.opacity = 1;
       ftLater(() => put(to), 1300); ftLater(() => tbSparkle(im, 10), 2150); ftLater(loop, 5600);
@@ -1812,33 +1806,34 @@
   function ftDone(kind) { ftClear(); data[kind === 'job' ? 'careerTut' : 'troTut'] = 'done'; tbSave(); ftKind = null; ftNow[kind] = false; ftQuiet = 0; document.documentElement.classList.remove('tb-first'); openJobs(false); openTro(false); }
   function ftStart(kind) {
     const id = data[kind === 'job' ? 'careerTut' : 'troTut'], j = CAREERS.find(c => c.id === id), t = TROPHIES.find(x => x.id === id);
-    if (data.firstJob && !data.payTut) {   // the first pay: why there is more money now, before anything else (Mac, Dec 29, 2026)
-      closePanels(); tbTour({ words: 'You earned money by helping! You can use it to buy things.', lit: $('tbCard'), next: 'next', then: () => { tbTour(); data.payTut = true; tbSave(); ftStart(kind); } }); return;
-    }
     ftKind = kind; if (!(kind === 'job' ? j : t)) { ftDone(kind); return; }
     closePanels(); document.documentElement.classList.add('tb-first');
     ftTap = $(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn'); ftLight(ftTap, true);
-    ftWhy(kind === 'job' ? 'You finished a career! Tap here to see it.' : 'You won a trophy! Tap here to see it.');
+    ftWhy(kind === 'job' ? 'You finished a career! Tap to see it here.' : 'You won a trophy! Tap here to see it.');
   }
-  function ftOutfit() {   // the last card: the outfit goes into the closet. After the first job, Next goes on to Back to town (ftLeave)
-    const u = UNIFORMS[CAREERS.find(c => c.id === data.careerTut).room]; ftClear(); openJobs(false);
-    ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp?v=1237`, [50, 50, 88], [68.5, 35, 34], `You earned the ${u[0]}! It is in your closet now.`, !jobDone(), () => { ftDone('job'); if (jobDone()) ftLeave(); });
-    if (!jobDone()) ftTap = $('tbMe');
-  }
+  // the first job (Mac, Jan 1, 2027): its career is shown before the thanks card. A game calls tbFirstCareer('vet', then) when the work is done; then() opens the thanks card and pays.
+  // false: not the first job, so the game goes straight on. The outfit in the closet is not shown: players find it themselves.
+  let ftThen = null;
+  window.tbFirstCareer = (id, then) => {
+    if (!data.firstJob || data.careerTut === 'done' || !CAREERS.some(c => c.id === id)) return false;
+    data.careerTut = id; ftThen = then; ftStart('job'); return true;
+  };
   // after the first job (Mac, Jan 1, 2027): Back to town is the only way on, to buy a toy. The thanks card keeps its buttons hidden (first-job stays until the page changes)
   function ftLeave() {
+    if (!data.payTut) {   // the first pay: why there is more money now (Mac, Dec 29, 2026)
+      closePanels(); tbTour({ words: 'You earned money by helping! You can use it to buy things.', lit: $('tbCard'), next: 'next', then: () => { tbTour(); data.payTut = true; tbSave(); ftLeave(); } }); return;
+    }
     delete data.firstJob; data.tour = 'store'; tbSave(); closePanels();
     if (!ROOT) { history.replaceState(null, '', '#town'); location.reload(); return; }
     const back = () => document.querySelector('#tb .backtown'); document.documentElement.classList.add('tour', 'tour-back');
-    tbTour({ words: "Let's go spend the money you earned! Tap Back to town.", on: () => [back(), $('tbBldg')], hand: back, lit: back() });
+    tbTour({ words: "Let's go spend the money you earned! Go back to town.", on: () => [back(), $('tbBldg')], hand: back, lit: back() });
   }
-  $('tbMe').addEventListener('click', () => { if (ftKind === 'job' && ftTap === $('tbMe')) ftDone('job'); }, true);
   function ftJobs() {   // Careers is open: the check pops onto the career you finished
     ftClear(); const box = $('tbJobs').querySelector('.tj-box'), n = CAREERS.findIndex(c => c.id === data.careerTut), card = $('tbJobsGrid').children[n];
     card.querySelector('.tj-check').outerHTML = CHECK_OFF; card.classList.add('ft-on'); ftBring(box, card);
     ftLater(() => { card.querySelector('.tj-check').outerHTML = CHECK_ON; const c = card.querySelector('.tj-check'); c.classList.add('ft-pop'); beep(0, 'good'); tbSparkle(c, 18); }, 900);   // the check has its own sound (Mac, Dec 29, 2026)
     ftLater(() => ftTip('You finished this career, so it gets a check!', false, () => {
-      ftClear(); ftTip('Find all of the careers around town!', false, ftOutfit);
+      ftClear(); ftTip('Find all of the careers around town!', !ftThen && !jobDone(), () => { const then = ftThen; ftThen = null; ftDone('job'); if (then) then(); else if (jobDone()) ftLeave(); });
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) { box.scrollTop = 0; return; }
       const from = box.scrollTop, end = box.scrollHeight - box.clientHeight, up = Math.min(900, from * 1.2), down = Math.max(2500, end * 2.2), t0 = performance.now();   // back to the top, then slowly down past every career
       const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
@@ -1852,7 +1847,7 @@
     card.classList.add('ft-on'); ftBring($('tbTro').querySelector('.tr-box'), card); ftLater(() => tbSparkle(card, 20), 450);
     ftLater(() => ftTip('Your new trophy is here!', at < 0, at < 0 ? () => ftDone('tro') : () => {
       ftClear(); openTro(false); const k = at % 20, x = [178, 295, 412, 529][k & 3] / 14.7, floor = ([408, 537, 665, 789, 900][k >> 2] - 188) / 8.48;   // its real place on the shelf (FLOORS and XS in dress-up.html)
-      ftCloset(false, tbTrophyPic(id), [50, 50, 80], [x, floor - 5.6, 11.2], 'It is on your closet shelf, too!', true, () => ftDone('tro'));
+      ftCloset(tbTrophyPic(id), [50, 50, 80], [x, floor - 5.6, 11.2], 'It is on your closet shelf, too!', true, () => ftDone('tro'));
     }), 900);
   }
   $('tbJobsBtn').addEventListener('click', () => { if (ftKind === 'job' && ftTap && $('tbJobs').classList.contains('open')) ftJobs(); });
@@ -1905,7 +1900,7 @@
     const due = k => { const v = data[k === 'job' ? 'careerTut' : 'troTut']; return v && v !== 'done'; };
     const kind = due('tro') ? 'tro' : due('job') ? 'job' : jobDone() ? 'leave' : hlDue ? 'health' : null; if (!kind) return;   // a first trophy or career goes before health
     const up = [...document.querySelectorAll('[aria-hidden="false"]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > innerWidth * .4 && r.height > innerHeight * .4 && getComputedStyle(e).pointerEvents !== 'none'; });
-    const mine = up.some(e => /^tb/.test(e.id)), ok = !document.hidden && !(window.tbBusy && tbBusy()) && !ftDown && hlStep < 0 && !document.documentElement.classList.contains('tutoring') && !mine && ftSeen($('tbMe')) && (kind === 'health' || ftSeen($(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn')))
+    const mine = up.some(e => /^tb/.test(e.id)), ok = !document.hidden && !(window.tbBusy && tbBusy()) && !ftDown && hlStep < 0 && !document.documentElement.classList.contains('tutoring') && !mine && ftSeen($('tbMe')) && (kind === 'health' || kind === 'leave' || ftSeen($(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn')))
       && ((kind === 'health' ? hlNow : ftNow[kind]) || jobDone() || (!ROOT && !up.length));   // just earned: over the thanks card or the end card; later: only in the town, with nothing open
     ftQuiet = ok ? ftQuiet + 1 : 0; if (ftQuiet >= 4) { ftQuiet = 0; if (kind === 'health') { data.healthOn = true; tbSave(); healthIntro(); } else if (kind === 'leave') ftLeave(); else ftStart(kind); }
   }, 350);
@@ -2158,7 +2153,7 @@
       if (t === 'rs2') data.chefHeroFrom = data.ledger.filter(l => l.a > 0 && /^Cooked .+ at the Restaurant/.test(l.w || '')).length;   // Master Chef: 10 more meals
       const wins = { pb3: ['tennis', 'pickleballWon'], tn3: ['tennis', 'tennisWon'], ah2: ['airHockey', 'won'] }[t];   // the Master trophies: 5 more wins
       if (wins) data[t + 'From'] = (data[wins[0]] || {})[wins[1]] || 0;
-      if (t === 'pt1') data.ptHeroFrom = data.ledger.filter(l => l.a > 0 && /^Helped patients move/.test(l.w || '')).length;   // Therapy Hero: 10 more patients
+      if (t === 'pt1') data.ptHeroFrom = data.ledger.filter(l => l.a > 0 && /^Helped patients move/.test(l.w || '')).length;   // Movement Hero: 10 more patients
     }
     tbSave(); closePlay(); renderBag(); if ($('tbTro').classList.contains('open')) renderTro();
     document.body.appendChild(fly); void fly.offsetWidth;

@@ -6,9 +6,9 @@ SRC = 'play-center-art/trophies/trophies-sheet-3.jpg'   # Mac's head-on versions
 COLS, ROWS = [(0, 620), (620, 1330), (1330, 2000)], [(0, 670), (670, 1340), (1340, 2000)]
 NAMES = [['bb1', 'bb2', 'bb3'], ['sc1', 'sc2', 'sc3'], ['tt1', 'tt2', 'ah2']]
 im = Image.open(SRC).convert('RGB')
-SHEET_B, B = 'play-center-art/trophies/trophies-sheet-3b.jpg', {'ah1': (0, 690), 'vt2': (690, 1305), 'vt1': (1305, 2000)}   # the mallet, pets and bone, head on (Dec 15, 2026)
+SHEET_B, B = 'play-center-art/trophies/trophies-sheet-3b.jpg', {'ah1': (0, 690), 'vt2': (690, 1305)}   # the mallet, pets and bone, head on (Dec 15, 2026)
 BALLS = {'sc1': (349, 1061 - 670, 101), 'sc2': (1004 - 620, 903 - 670, 67), 'sc3': (1634 - 1330, 803 - 670, 95)}   # soccer balls: middle and radius in their cell
-ONLY = sys.argv[1:]   # python3 tools/cut_trophies.py ah1 vt1: cut only these
+ONLY = sys.argv[1:]   # python3 tools/cut_trophies.py ah1 vt2: cut only these
 jobs = [(NAMES[r][c], im.crop((x0, y0, x1, y1))) for r, (y0, y1) in enumerate(ROWS) for c, (x0, x1) in enumerate(COLS)]
 sb = Image.open(SHEET_B).convert('RGB'); jobs += [(k, sb.crop((x0, 0, x1, sb.height))) for k, (x0, x1) in B.items()]
 for name, cell in jobs:
