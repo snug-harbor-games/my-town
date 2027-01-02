@@ -341,11 +341,8 @@
   .cc-go { min-height: 64px; padding: 0 36px; font-size: 25px; border-radius: var(--br); }
   .cc-choice { width: min(32vw, 196px); }
   @media (max-width: 560px) { .cc-card { flex-direction: column; gap: 10px; padding: 18px; } .cc-doll { height: min(30vh, 240px); padding: 14px 14px 6px; } }
-  /* three people to help (Mac, Jan 1, 2027): three buttons side by side, a smaller logo; long: a label of three lines */
-  .cc-card.three { width: min(840px, 100%); } .cc-card.three .cc-doll { max-width: 170px; } .cc-card.three .cc-body { flex: 1; min-width: 0; } .cc-card.three .cc-title { font-size: clamp(30px, 5.4vw, 46px); }
-  .cc-card.three .cc-choices { flex-wrap: nowrap; gap: 12px; } .cc-card.three .cc-choice { width: auto; flex: 1 1 0; min-width: 0; aspect-ratio: 5 / 6; padding-left: 6px; padding-right: 6px; font-size: clamp(12px, 2vw, 17px); }
+  /* long: a button label of three lines (Help the physical therapist; Mac, Jan 1, 2027) */
   .cc-card.long .cc-choice { aspect-ratio: 8 / 9; } .cc-card.long .cc-choice span { height: 3.5em; }
-  @media (max-width: 560px) { .cc-card.three .cc-doll { height: min(18vh, 130px); } .cc-card.three .cc-choices { align-self: stretch; gap: 8px; } }
   .cc-card { position: relative; } .cc-card:has(.cc-x:not([hidden])) .cc-title { font-size: clamp(28px, 4.4vw, 42px); } .cc-card .cc-x { position: absolute; right: 16px; top: 16px; z-index: 5; } .cc-x[hidden] { display: none; }
   .guide-say { transition: opacity .4s; transform-box: fill-box; transform-origin: center; }
   .guide-say.nudge { animation: nudgeSay .45s ease-out; }
@@ -3532,8 +3529,6 @@ const gardenCrate = id => {
     <clipPath id="gCrate"><path transform="translate(${X} ${Y}) scale(${w} ${h})" d="M0 .42 L.05 .43 L.43 .71 L.96 .285 L1 .285 V1.1 H0 Z"/></clipPath><g clip-path="url(#gCrate)">${art}</g></g>` + roomLabel(`Your ${GARDEN_FOODS[c.food][3]}`, x, y + 42);
 };
 const gardenGuide = () => { const B = gardenBoxes(), r = B.find(b => b.stage > 1);
-  if (roomPick === 'beekeeper') return { spots: ['garden'], text: 'Go to the flower garden.', x: 1527, y: 195, up: 62, free: true, steady: true, over: true };
-  if (roomPick === 'gardener' && !r) return { spots: ['boxes'], text: 'Go to the planting boxes.', x: 1000, y: 560, noArrow: !!B.length, up: 62, free: true, steady: true };
   return { spots: r ? ['boxes'] : ['garden', 'boxes'], text: r ? `Your ${r.f[3]} ${/^(broccoli|corn)$/.test(r.food) ? 'is' : 'are'} ready to pick! Tap the boxes.` : 'Pick a job.', x: 0, y: 0, noArrow: true, up: 62 }; };
 const ROOMS = {
   // The Garden Center (Mac, Jan 1, 2027): the flower shop, and the greenhouse through its glass doors. Three jobs: the flower shop (garden/flowers.html), growing food in the boxes, and the bees in the flower garden (garden/bees.html)
@@ -3541,11 +3536,6 @@ const ROOMS = {
     name: 'Garden Center', view: [2000, 1116], img: GARDEN_SHOP,
     bar: { logo: 'items/logo-garden-center.webp', bg: 'linear-gradient(160deg, #fffcf3 0%, #fbf0d6 55%, #f3dfb0 100%)' },
     card: 'gardenWelcome',
-    paths: {   // who you picked on the welcome card: the way to them glows
-      florist: { spots: ['flowers'], text: 'Go to the flowers.', x: 230, y: 330, up: 62, free: true, steady: true, over: true },
-      gardener: { spots: ['doors'], text: 'Go to the greenhouse.', x: 1349, y: 142, up: 62, free: true, steady: true, over: true },
-      beekeeper: { spots: ['doors'], text: 'Go to the greenhouse.', x: 1349, y: 142, up: 62, free: true, steady: true, over: true },
-    },
     guide: { spots: ['flowers', 'doors'], text: 'Make bouquets or visit the greenhouse.', x: 0, y: 0, noArrow: true, up: 62 },   // a name tag on each job, like the Waste and Recycling Center (Mac, Jan 1, 2027)
     spots: [gardenSpot('flowers', 'Make bouquets', { link: 'garden/flowers.html', meet: 'garden', label: [205, 400] }), gardenSpot('doors', 'Greenhouse', { room: 'gardenGreen', label: [1349, 190] })],
   },
@@ -3729,11 +3719,6 @@ const ROOMS = {
     home: 'hospital',
     name: 'Hospital', view: [2000, 1116], img: HOSP_HALL,
     bar: { logo: HOSP_LOGO, bg: 'linear-gradient(160deg, #fdf8f2 0%, #f9e9da 55%, #f1d6c0 100%)' },
-    paths: {   // who you picked on the lobby's welcome card
-      doctor: { spots: ['exam'], text: 'Go to the exam room.', x: 1713, y: 198, free: true, steady: true, over: true },
-      surgeon: { spots: ['or'], text: 'Go to the operating room.', x: 323, y: 172, free: true, steady: true, over: true },
-      radiologist: { spots: ['rad'], text: 'Go to radiology.', x: 806, y: 258, free: true, steady: true, over: true },
-    },
     guide: { spots: ['or', 'rad', 'exam'], text: 'Pick a room.', x: 0, y: 0, noArrow: true, free: true },
     spots: [Object.assign(hallDoor('or', 'Operating room', 'hospitalOR', [323, 226]), { card: true }),   // the surgeon's card meets you (Mac, Dec 17, 2026)
       Object.assign(hallDoor('rad', 'Radiology', 'hospitalRad', [806, 314]), { card: true }), Object.assign(hallDoor('exam', 'Exam room', 'hospitalExam', [1713, 254]), { card: true }),   // the radiologist's card meets you (Mac, Dec 31, 2026)
@@ -4116,7 +4101,7 @@ function drawRoom(id) {
       <text x="${lx}" y="${ly + 13}" text-anchor="middle" font-size="38" font-weight="bold" fill="#4a3b5c">${g.text}</text></g>
       <g class="guide-arrow"><g class="pick-arrow"><g transform="translate(${g.x} ${g.y + 62}) scale(.693)">${ARROW_SVG}</g></g></g>`;
   });
-  r.spots.forEach(sp => { if (sp.label && !(r.guide && r.guide.over && r.guide.spots.includes(sp.id))) s += roomLabel(sp.name, ...sp.label); });   // a name on each door or machine
+  r.spots.forEach(sp => { if (sp.label) s += roomLabel(sp.name, ...sp.label); });   // a name on each door or machine
   if (r.tools) s += hospToolsSvg(r);
   if (r.or) s += orSvg();
   s += gardenCrate(id);
@@ -4183,11 +4168,9 @@ const CAREERS = {
   schoolMusic: { title: 'Musician', kicker: 'MEET A', color: '#2f8ca3', shadow: '#226b7d', go: "Let's play!", img: 'items/career-musician.webp?v=1237', text: 'Musicians play instruments or sing to make music for people to enjoy.' },
   schoolArt: { title: 'Artist', kicker: 'MEET AN', color: '#2f8ca3', shadow: '#226b7d', go: "Let's paint!", img: 'items/career-artist.webp?v=1228', text: 'Artists use colors and shapes to share ideas. Their art can make a whole town brighter.' },
   // the doctor (the doll in Dress Up's Doctor Scrubs) meets you in the lobby (Mac, Nov 29, 2026)
-  // many careers (Mac, Jan 1, 2027): the welcome card asks who you want to help, then the way to them glows; each meets you where they work
-  hospitalWelcome: { title: 'Hospital', kicker: 'WELCOME TO THE', color: '#2f8f86', shadow: '#22706a', logo: true, img: HOSP_LOGO, text: 'We help people who are sick or hurt. Who do you want to help?',
-         choices: [{ label: 'Help the doctor', pic: HOSP_DOCTOR, pick: 'doctor' }, { label: 'Help the surgeon', pic: HOSP_SURGEON, pick: 'surgeon' }, { label: 'Help the radiologist', pic: 'items/career-radiologist.webp?v=3', pick: 'radiologist' }] },
-  gardenWelcome: { title: 'Garden Center', kicker: 'WELCOME TO THE', color: '#c98a1f', shadow: '#9a6712', logo: true, img: 'items/logo-garden-center.webp', text: 'We grow flowers and food. Who do you want to help?',
-         choices: [{ label: 'Help the florist', pic: 'items/career-florist.webp', pick: 'florist' }, { label: 'Help the gardener', pic: 'items/career-gardener.webp?v=4', pick: 'gardener' }, { label: 'Help the beekeeper', pic: 'items/career-beekeeper.webp', pick: 'beekeeper' }] },
+  // more than two careers (Mac, Jan 1, 2027): a plain welcome like the School's; name tags show the rooms and jobs, and you discover each career where they work
+  hospitalWelcome: { title: 'Hospital', kicker: 'WELCOME TO THE', color: '#2f8f86', shadow: '#22706a', go: "Let's go!", logo: true, img: HOSP_LOGO, text: 'We help people who are sick or hurt. Pick a room and see how you can help!' },
+  gardenWelcome: { title: 'Garden Center', kicker: 'WELCOME TO THE', color: '#c98a1f', shadow: '#9a6712', go: "Let's go!", logo: true, img: 'items/logo-garden-center.webp', text: 'We grow flowers and food. Look around and see how you can help!' },
   hospital: { title: 'Doctor', kicker: 'MEET A', color: '#2f8f86', shadow: '#22706a', go: "Let's help!", img: HOSP_DOCTOR,
          text: 'Doctors help people who are sick or hurt get better. Help the doctor with a checkup!' },
   // the nurse in the hallway, the radiologist in radiology, and the physical therapist upstairs at the Rec Center (Mac, Dec 31, 2026)
@@ -4225,7 +4208,7 @@ function showCareer(id) {
   document.getElementById('ccText').hidden = !c.text;
   document.getElementById('ccX').hidden = !c.x;
   const ch = document.getElementById('ccChoices'), cd = el.querySelector('.cc-card').classList; ch.hidden = !c.choices;
-  cd.toggle('three', (c.choices || []).length > 2); cd.toggle('long', (c.choices || []).some(o => o.label.length > 22));
+  cd.toggle('long', (c.choices || []).some(o => o.label.length > 22));
   ch.innerHTML = (c.choices || []).map((o, i) => `<button class="cc-choice" data-i="${i}"><img src="${o.pic}" alt=""><span>${o.label}</span></button>`).join('');
   roomSvg.classList.add('carding');   // the first thing to do lights up after the card
   el.classList.remove('leave');
