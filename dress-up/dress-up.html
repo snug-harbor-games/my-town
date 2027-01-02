@@ -328,14 +328,14 @@
 <div id="loading" role="status" aria-live="polite">
   <style>
     #loading { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-      background: linear-gradient(160deg, #fbf7e8 0%, #eef0da 50%, #dfe5c6 100%); font-family: Verdana, Geneva, sans-serif; transition: opacity .404s; }
+      background: linear-gradient(160deg, #fff4e6 0%, #ffe3ef 50%, #e3f2ff 100%); font-family: Verdana, Geneva, sans-serif; transition: opacity .404s; }
     #loading.done { opacity: 0; pointer-events: none; }
     #loading .ld-dots { display: flex; gap: 12px; }
     #loading .ld-dots i { width: 18px; height: 18px; border-radius: 50%; animation: ldHop .945s ease-in-out infinite; }
-    #loading .ld-dots i:nth-child(1) { background: #8a9a5b; }
+    #loading .ld-dots i:nth-child(1) { background: #e0457b; }
     #loading .ld-dots i:nth-child(2) { background: #ffc94d; animation-delay: .158s; }
-    #loading .ld-dots i:nth-child(3) { background: #e88a3a; animation-delay: .315s; }
-    #loading .ld-words { margin: 0; font-size: 22px; font-weight: bold; color: #5f6e3c; }
+    #loading .ld-dots i:nth-child(3) { background: #7b5cd6; animation-delay: .315s; }
+    #loading .ld-words { margin: 0; font-size: 22px; font-weight: bold; color: #e0457b; }
     @keyframes ldHop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-16px); } }
     @media (prefers-reduced-motion: reduce) { #loading .ld-dots i { animation: none; } }
   </style>
@@ -2918,28 +2918,10 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   .by-go svg, .by-go .tb-cardic { width: 48px; height: 32px; display: block; object-fit: contain; }
   @media (max-width: 600px) { html.salon .items { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); grid-auto-rows: 140px; } }
 
-  /* My Closet and Choose an outfit wear the green of the closet's rug, the doll's box too, not pink: pink is Back to town's (Mac, Jan 1, 2027). The Hair Salon keeps its own colors. */
-  :where(html:not(.salon)) body { background: linear-gradient(160deg, #fbf7e8 0%, #eef0da 50%, #dfe5c6 100%); }
-  :where(html:not(.salon)) header h2, :where(html:not(.salon)) .card h3 { color: #5f6e3c; }
-  :where(html:not(.salon)) .tab, :where(html:not(.salon)) .filter { background: #f0f2e2; color: #55613a; }
-  :where(html:not(.salon)) .tab.active { background: #6f7d45; color: #fff; }
-  :where(html:not(.salon)) .filter.active { background: #7f8d52; color: #fff; }
-  :where(html:not(.salon)) .thumb { background: #fbfbf4; border-color: #e6ead2; }
-  :where(html:not(.salon)) .thumb:hover { border-color: #b9c195; }
-  :where(html:not(.salon)) .thumb.wearing { border-color: #5fae7a; background: #e6f8ee; }
-  :where(html:not(.salon)) .thumb.open { border-color: #6f7d45; }
-  :where(html:not(.salon)) .swatches { background: #f0f2e2; } :where(html:not(.salon)) .swatches .lbl { color: #55613a; }
-
-  /* Back and the worn tile are the closet green; trash, undo, dice, All Done, the gear, and full screen keep their own colors (Mac, Jan 1, 2027) */
-  html:not(.salon) #game .tool.town.back { background: var(--shine), #6f7d45; box-shadow: var(--b3d), 0 4px 0 #55613a; }
-  html:not(.salon) #game .tool.town.back:active { box-shadow: var(--b3d), 0 1px 0 #55613a; }
-  html:not(.salon) #game .thumb.wearing { border-color: #6f7d45; background: #eef0da; }
-  html:not(.salon) #game .thumb.wearing::after { border-color: #6f7d45; }
-  html:not(.salon) #game .closet-empty { color: #55613a; }
-  html:not(.salon) #stage { background: linear-gradient(#f5f6e8, #d9dfbd); }
-  html:not(.salon) .floor { background: #b9c195; }
-  html.closet #tb .tb-me { --e: #b9c195; background: linear-gradient(#fff 35%, #d9dfbd); box-shadow: var(--b3d), 0 4px 0 #b9c195; }   /* the toolbar doll matches the closet while you are in it; sky blue everywhere else */
-  html:not(.salon) #game .big-btn { background: var(--shine), #6f7d45; box-shadow: var(--b3d), 0 6px 0 #55613a; }
+  /* My Closet and Choose an outfit wear their first colors, pink and purple (Mac, Jan 1, 2027: the green was tried and taken out). Pink doll box and, in the closet, a pink toolbar doll to match. */
+  html:not(.salon) #stage { background: linear-gradient(#fff3f7, #ffdce8); }
+  html:not(.salon) .floor { background: #f7bdd3; }
+  html.closet #tb .tb-me { --e: #f5bcd0; background: linear-gradient(#fff 35%, #ffcfdf); box-shadow: var(--b3d), 0 4px 0 #f5bcd0; }   /* sky blue in every other game */
 
   /* ---------- My Closet room (Mac, Nov 29, 2026): the toolbar doll brings you here. Backpack things go on the bookshelf;
      the wardrobe opens and Dress Up comes up over the room, blurred behind it (not the pink and purple). ---------- */
