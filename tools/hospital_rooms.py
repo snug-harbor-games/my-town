@@ -179,8 +179,8 @@ def or_tool(cell, rot, tip, glob):
     t.thumbnail((480, 480), Image.LANCZOS); return t, tip
 ORT = {'mask': or_tool((0, 0), 0, (.48, .52), True), 'swab': or_tool((1, 0), 133, (.92, .5), False),
        'stitches': or_tool((0, 1), -139, (.97, .5), True), 'bandage': or_tool((1, 1), 0, (.5, .5), False)}
-# the mask faces right, so it fits the patient's face turned up (Mac, Dec 31, 2026); the see-through speck in its shine is filled
-ORT['mask'] = (Image.open('hospital-art/new/or-mask-right.png'), (.5, .5))
+# the side-view mask with no strap, cut from Mac's surgery-mask-jan1.jpg (Jan 1, 2027)
+ORT['mask'] = (Image.open('hospital-art/new/or-mask-side.png'), (.5, .5))
 OR_PICS = {k: {'img': b64(t, quality=90), 'aspect': round(t.height / t.width, 3), 'tip': tip} for k, (t, tip) in ORT.items()}
 for k, (t, _) in ORT.items():
     if k != 'mask': t.save(f'hospital-art/new/or-{k}.png')
