@@ -80,7 +80,7 @@ async function visit(i) {
   s.fruit = true; draw(i, true); beep(GOOD, 'good'); starBurst(x, y); guide(`The flower grew into ${/^[aeiou]/.test(s.k) ? 'an' : 'a'} ${KINDS[s.k][0]}!`); carry = null; await wait(2000);
   if (spots.some(p => !p.fruit && !p.gave)) { busy = false; return next(); }
   ended = true; if (++round < 3) { quiet(); G('things').style.transition = 'opacity .5s'; G('things').style.opacity = 0; await wait(550); G('things').innerHTML = ''; G('things').style.opacity = 1; return start(); }
-  step = STEPS.length; drawTasks(); payMe(10, 'Helped the bees at the Garden Center', 'Bees carry pollen from flower to flower. That is how flowers turn into fruit!', 'Fly again');
+  step = STEPS.length; drawTasks(); payMe(10, 'Helped the bees at the Garden Center', 'Bees carry pollen from flower to flower. That is how flowers turn into fruit!');
 }
 // flying: smooth, and never faster than a bee you can follow
 let was = 0;
@@ -107,11 +107,8 @@ addEventListener('keydown', e => { if (!/^Arrow/.test(e.key)) return; e.preventD
 addEventListener('keyup', e => { if (/^Arrow/.test(e.key)) { keys[e.key] = 0; if (!busy) { bee.tx = bee.x; bee.ty = bee.y; } } }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
 function home() {
   busy = true; scene(); requestAnimationFrame(fly); const m = G('meet'); G('meetDoll').src = ART.doll;
-  let again = false; try { again = sessionStorage.getItem('bees.again'); sessionStorage.removeItem('bees.again'); } catch (e) {}
-  if (again) return start();
   m.classList.add('open'); m.setAttribute('aria-hidden', 'false'); G('meetGo').onclick = () => { beep(TICK); m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); start(); };
 }
-document.getElementById('adAgain').addEventListener('click', () => { try { sessionStorage.setItem('bees.again', 1); } catch (e) {} }, true);
 @@ICONS@@
   fly: fit('bee', 44), pollen: fit('blossom-apple', 42), fruit: fit('food-apple', 42),
 @@STEPS@@

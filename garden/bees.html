@@ -134,7 +134,8 @@
   .ad-money { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; padding: 0 30px; border-radius: 16px; background: #e6f4ea; font: bold clamp(24px, 4vw, 36px) Verdana, Geneva, sans-serif; color: #3e6e4b; transition: opacity .3s, transform .3s; }
   #allDone.paid .ad-money { opacity: 0; transform: scale(.9); pointer-events: none; }
   .ad-money svg { width: 2.2em; height: 1.25em; animation: paySpin 1.2s ease-in-out infinite; }
-  #adAgain { min-height: 64px; visibility: hidden; opacity: 0; transform: scale(.9); transition: opacity .3s .15s, transform .3s .15s, visibility 0s .45s; }
+  #adAgain { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; visibility: hidden; opacity: 0; transform: scale(.9); transition: opacity .3s .15s, transform .3s .15s, visibility 0s .45s; }
+  @media (max-height: 500px) { html body #adAgain { min-height: 40px !important; padding-top: 7px !important; padding-bottom: 5px !important; } html body #adAgain img.bl-logo { width: 28px !important; height: 28px !important; } }   /* phones on their side */
   #allDone.paid #adAgain { visibility: visible; opacity: 1; transform: none; }
   .ad-btns { display: flex; gap: 10px; justify-content: center; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
   #allDone.paid .ad-btns { visibility: visible; opacity: 1; transform: none; transition: opacity .35s .5s, transform .35s .5s; }
@@ -2587,7 +2588,7 @@ document.addEventListener('click', function (e) {
           <div class="ad-career">Beekeeper</div>
           <h3 id="adTitle">Thanks for your help!</h3>
           <p class="ad-say" id="adSay"></p>
-          <div class="ad-slot"><div class="ad-money" id="adMoney"></div><button class="ok" id="adAgain"></button></div>
+          <div class="ad-slot"><div class="ad-money" id="adMoney"></div><button class="ok" id="adAgain"><img class="bl-logo" src="../items/logo-garden-center.webp?v=2" alt="">Back to Garden Center</button></div>
           <div class="ad-btns"><button class="ok ad-town" id="adTown">Back to town</button></div>
         </div>
       </div>
@@ -2765,7 +2766,7 @@ async function visit(i) {
   s.fruit = true; draw(i, true); beep(GOOD, 'good'); starBurst(x, y); guide(`The flower grew into ${/^[aeiou]/.test(s.k) ? 'an' : 'a'} ${KINDS[s.k][0]}!`); carry = null; await wait(2000);
   if (spots.some(p => !p.fruit && !p.gave)) { busy = false; return next(); }
   ended = true; if (++round < 3) { quiet(); G('things').style.transition = 'opacity .5s'; G('things').style.opacity = 0; await wait(550); G('things').innerHTML = ''; G('things').style.opacity = 1; return start(); }
-  step = STEPS.length; drawTasks(); payMe(10, 'Helped the bees at the Garden Center', 'Bees carry pollen from flower to flower. That is how flowers turn into fruit!', 'Fly again');
+  step = STEPS.length; drawTasks(); payMe(10, 'Helped the bees at the Garden Center', 'Bees carry pollen from flower to flower. That is how flowers turn into fruit!');
 }
 // flying: smooth, and never faster than a bee you can follow
 let was = 0;
@@ -2792,11 +2793,8 @@ addEventListener('keydown', e => { if (!/^Arrow/.test(e.key)) return; e.preventD
 addEventListener('keyup', e => { if (/^Arrow/.test(e.key)) { keys[e.key] = 0; if (!busy) { bee.tx = bee.x; bee.ty = bee.y; } } }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
 function home() {
   busy = true; scene(); requestAnimationFrame(fly); const m = G('meet'); G('meetDoll').src = ART.doll;
-  let again = false; try { again = sessionStorage.getItem('bees.again'); sessionStorage.removeItem('bees.again'); } catch (e) {}
-  if (again) return start();
   m.classList.add('open'); m.setAttribute('aria-hidden', 'false'); G('meetGo').onclick = () => { beep(TICK); m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); start(); };
 }
-document.getElementById('adAgain').addEventListener('click', () => { try { sessionStorage.setItem('bees.again', 1); } catch (e) {} }, true);
 
 // ---------- task bar ----------
 const fit = (k, s) => { const [W, H] = SIZE[k], q = s / Math.max(W, H); return `<image href="${ART[k]}" x="${-W * q / 2}" y="${-H * q / 2}" width="${W * q}" height="${H * q}"/>`; };
@@ -2841,11 +2839,11 @@ const COIN = '<svg viewBox="0 0 64 36"><rect x="1" y="3" width="62" height="32" 
   '<rect x="5" y="5" width="54" height="24" rx="3" fill="none" stroke="#5fae7a" stroke-width="2.4"/><ellipse cx="32" cy="17" rx="10" ry="10" fill="#e6f8ee"/>' +
   '<circle cx="12" cy="17" r="3" fill="#5fae7a"/><circle cx="52" cy="17" r="3" fill="#5fae7a"/>' +
   '<text x="32" y="23.5" text-anchor="middle" font-family="Verdana, Geneva, sans-serif" font-size="17" font-weight="bold" fill="#3e6e4b">$</text></svg>';
-function payMe(amount, words, say, again) {
+function payMe(amount, words, say) {
   quiet(); busy = true;
   const ad = document.getElementById('allDone'), m = document.getElementById('adMoney');
   document.getElementById('adDoll').src = ART.doll;
-  document.getElementById('adSay').textContent = say; document.getElementById('adAgain').textContent = again;
+  document.getElementById('adSay').textContent = say;
   m.innerHTML = `${COIN}<span>+$${amount}</span>`;
   ad.classList.remove('paid'); ad.classList.add('open'); ad.setAttribute('aria-hidden', 'false');
   beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]]);
@@ -2863,7 +2861,7 @@ function payMe(amount, words, say, again) {
   }, 1400);
 }
 document.getElementById('tasks').addEventListener('click', e => { if (e.target.closest('.task.cur') && !busy) nudge(); });
-document.getElementById('adAgain').addEventListener('click', () => location.reload());
+document.getElementById('adAgain').addEventListener('click', () => document.getElementById('bldgLogo').click());   // back to the building's main room to pick what to do next, never the same job again (Mac, Jan 1, 2027)
 document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });
 
 // ---------- frame: as big as the screen allows (the room keeps its shape) ----------
@@ -2894,7 +2892,7 @@ new ResizeObserver(fitFrame).observe(document.querySelector('.taskbar'));
 document.getElementById('bldgLogo').innerHTML = `<img src="${ART.logo}" alt="Garden Center logo">`;
 placeBack(); drawTasks(); home();
 // the logo goes back to the building's first room, with no welcome pop-up (Mac, Dec 6, 2026)
-function toRoom() { try { sessionStorage.setItem('myTown.noCard', '1'); } catch (e) {} location.href = '../index.html#gardenGreen'; }
+function toRoom() { try { sessionStorage.setItem('myTown.noCard', '1'); } catch (e) {} location.href = '../index.html#garden'; }
 { const l = document.getElementById('bldgLogo'); l.style.cursor = 'pointer'; l.setAttribute('role', 'link'); l.setAttribute('aria-label', 'Back to the start of the building'); l.addEventListener('click', toRoom); }
 
 

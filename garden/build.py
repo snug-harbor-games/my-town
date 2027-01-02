@@ -74,4 +74,4 @@ def job(name, career, title, loading, back):
     art = 'const ART = {\n' + ''.join(f"  '{k}': '{v}',\n" for k, v in ART.items()) + '};\nconst SIZE = ' + json.dumps(SIZE) + ';\n'
     pg = pg.replace('const ART = {};\n', art, 1).replace('// ---------- The game ----------\n', '// ---------- The game ----------\n' + (head + get('JS') + '\n\n' + tail).strip('\n') + '\n', 1).replace('<h2>Garden Center</h2>', '', 1)
     open(f'garden/{name}.html', 'w').write(pg); print(f'built {name}.html', len(ART), 'pictures', round(len(pg) / 1e6, 2), 'MB')
-job('flowers', 'Florist', 'Flower shop', 'Opening the flower shop...', 'garden'); job('bees', 'Beekeeper', 'Flower garden', 'Opening the flower garden...', 'gardenGreen')
+job('flowers', 'Florist', 'Flower shop', 'Opening the flower shop...', 'garden'); job('bees', 'Beekeeper', 'Flower garden', 'Opening the flower garden...', 'garden')

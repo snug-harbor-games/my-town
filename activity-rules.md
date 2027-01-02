@@ -86,11 +86,12 @@ New rules go under the heading they belong to. Section numbers never change, bec
 - After the last task: 0.7 to 0.9 s, then the Thanks card.
 
 ## 5. Thanks card and money
-- **This is the standard for every payout in every game (Mac, Nov 26, 2026)**: the Vet Clinic thanks card. Copy it exactly, changing only the career, its color and the "help more" words.
+- **This is the standard for every payout in every game (Mac, Nov 26, 2026)**: the Vet Clinic thanks card. Copy it exactly, changing only the career, its color and the building's button.
 - The card's bottom sits just above the tallest pet's head (`#allDone`: `align-items: safe flex-end; padding-bottom: 28.4%`), the same in every game (Mac, Nov 26).
 - When the job is done, one card shows the career person from the career card (in their outfit, on a lavender `#f3edf8` panel). Above the thanks, the **career name** sits in a soft pill in the career's color ("Veterinarian"). It says **"Thanks for your help!"** in big green (`#5fae7a`) letters, with a short line about what you did.
 - A spinning dollar bill shows "+$10". **1.4 s** after the card opens, **6 bills** fly from it into the money button in the toolbar, **0.11 s** apart, each taking **0.76 s**. Then the money is added, with the cash register sound.
-- Only once all the money is in do the buttons fade in (0.35 s): **a help-more button** in the career's color ("Care for another pet") and **"Back to town"** (pink `#e0457b`).
+- Only once all the money is in do the buttons fade in (0.35 s): **the building's button** and **"Back to town"** (pink `#e0457b`).
+- **The end of a job goes back to the building's main room** (Mac, Jan 1, 2027; a game rule): the first button says "Back to" and the building's name ("Back to Hospital", "Back to School"), with the building's logo, in the building's color. It does the same as tapping the logo in the task bar: the building's first room, with no welcome card, so the player picks what to do next. Never a button that starts the same job again ("Help another patient", "Bake again"). Only the Vet Clinic keeps "Care for another pet", because it has one job. Games with no career (the Arcade, the courts) keep Play again.
 - **Bigger, roomier, over a clear room** (Mac, Nov 29, 2026): the card is up to 780 px wide with 34 px by 42 px padding, 30 px between the doll and the words, a 310 px doll with more lavender around it, and bigger words (title up to 46 px). While it is up, everything the job put on the screen goes away: charts, tool name tags, pop-outs and the direction line. Only the room, the patient or pet, and the card show. When there is no pet to show under it (the Hospital), the card sits in the middle of the room, clear of the task bar.
 - Shops (the Hair Salon) take money only at their Pay step. Trying things is free.
 - **A game that costs money starts with a Buy button** (Mac, Dec 4, 2026): the green Buy button with the money card picture and the price ("Buy $5"), like the Department Store's, so a child who can't read yet knows they are spending money. Never "Let's play" or "Play again" on a game that charges; the money is taken when Buy is tapped, and each new try comes back to the Buy button (the Crane Game).
@@ -334,7 +335,7 @@ The piano (`school/school.html#piano`) is the model. Guitar and drums (Dec 22, 2
 - Songs are short: 3 or 4 measures, old tunes that belong to everyone.
 - **Pay**: playing the song all the way through (at least 60% of the notes) pays $10. Fewer: a kind "Good try!" and the song starts again, never a loss.
 - **Trophy**: one per instrument, for playing a song on the beat (at least 80% of the notes). The piano has a second one, Master Pianist, for playing every song in the list on the beat (Mac, Dec 20, 2026).
-- **Play again** opens the instrument again right away, the same as tapping it in the Music Room, not the room (Mac, Dec 20, 2026).
+- **After the pay** the button is Back to School, like every job (section 5; Mac, Jan 1, 2027).
 - **Already own that trophy? The next time they open that instrument the song is a little harder**, and it moves up again after each song played on the beat. Songs go from easy to hard in `SONGS`; the place in the list is saved per instrument (the piano: school save, `piano`).
 
 ## 17. Arrow keys and arcade machines (Mac, Dec 18, 2026; a game rule)

@@ -105,7 +105,8 @@
   .ad-money { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; padding: 0 30px; border-radius: 16px; background: #e6f4ea; font: bold clamp(24px, 4vw, 36px) Verdana, Geneva, sans-serif; color: #3e6e4b; transition: opacity .3s, transform .3s; }
   #allDone.paid .ad-money { opacity: 0; transform: scale(.9); pointer-events: none; }
   .ad-money svg { width: 2.2em; height: 1.25em; animation: paySpin 1.2s ease-in-out infinite; }
-  #adAgain { min-height: 64px; visibility: hidden; opacity: 0; transform: scale(.9); transition: opacity .3s .15s, transform .3s .15s, visibility 0s .45s; }
+  #adAgain { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; visibility: hidden; opacity: 0; transform: scale(.9); transition: opacity .3s .15s, transform .3s .15s, visibility 0s .45s; }
+  @media (max-height: 500px) { html body #adAgain { min-height: 40px !important; padding-top: 7px !important; padding-bottom: 5px !important; } html body #adAgain img.bl-logo { width: 28px !important; height: 28px !important; } }   /* phones on their side */
   #allDone.paid #adAgain { visibility: visible; opacity: 1; transform: none; }
   .ad-btns { display: flex; gap: 10px; justify-content: center; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
   #allDone.paid .ad-btns { visibility: visible; opacity: 1; transform: none; transition: opacity .35s .5s, transform .35s .5s; }
@@ -202,7 +203,7 @@
           <div class="ad-career" id="adCareer">Scientist</div>
           <h3 id="adTitle">Thanks for your help!</h3>
           <p class="ad-say" id="adSay"></p>
-          <div class="ad-slot"><div class="ad-money" id="adMoney"></div><button class="ok" id="adAgain"></button></div>
+          <div class="ad-slot"><div class="ad-money" id="adMoney"></div><button class="ok" id="adAgain"><img class="bl-logo" src="../items/logo-school.webp?v=2" alt="">Back to School</button></div>
           <div class="ad-btns"><button class="ok ad-town" id="adTown">Back to town</button></div>
         </div>
       </div>
@@ -502,7 +503,7 @@ function labEnd() {   // everything you made, being used
   at('umbrella', 292, .8); at('window', 730, .6, 330); at('pillow', 730, .6, 0, PL.x); const rope = at('jumprope', 1318, .68); at('mirror', 1822, .46, 0, MR.x);
   busy = true; starBurst(1000, 400); beep(GOOD); let was = performance.now();
   const go = now => { if (L !== mine) return; const dt = Math.min(50, now - was); was = now; ROUNDS.jumprope.tick(rope, 'rope', 1, dt); requestAnimationFrame(go); }; requestAnimationFrame(go);
-  goOn('Look at everything you made!', 'Done', () => { payMe(10, LAB.paid, LAB.say, 'Help the scientist again'); SAVE.set('lab', SAVE.get('lab', 0) + 1); });
+  goOn('Look at everything you made!', 'Done', () => { payMe(10, LAB.paid, LAB.say); SAVE.set('lab', SAVE.get('lab', 0) + 1); });
 }
 function labMove() {   // where the hand presses, and where it goes
   const n = STEPS[step][0], h = L.home; if (n === 'jumprope') return [MID, RP.y + 40, MID, RP.y - 330];
@@ -735,7 +736,7 @@ async function playSong() {
   const master = won && I.master && song.at >= I.songs.length - 1, left = I.songs.length - 1 - song.at;   // each song waits for the one before, so the last song on the beat means all of them (Mac, Dec 20, 2026)
   if (won) SAVE.set(MODE, song.at + 1);   // a little harder next time
   await wait(1200); G('ppanel').style.display = 'none'; G('pdim').setAttribute('opacity', 0);
-  payMe(10, `Played a song on ${I.on} at the School`, `You played ${song.name}! ${beatN} of ${all} notes were on the beat.${won || has ? '' : ` Get ${Math.ceil(all * TROPHY_AT)} on the beat to ${I.trophy ? 'win a trophy' : 'play a new song'}.`}${won && I.master && left > 0 && !got.includes(I.master) ? ` Play ${left} more song${left > 1 ? 's' : ''} on the beat to win the ${I.best} trophy.` : ''}`, `Play ${I.on} again`, 'musician', () => { if (won && I.trophy && window.tbTrophy) tbTrophy(master ? [I.trophy, I.master] : I.trophy); });
+  payMe(10, `Played a song on ${I.on} at the School`, `You played ${song.name}! ${beatN} of ${all} notes were on the beat.${won || has ? '' : ` Get ${Math.ceil(all * TROPHY_AT)} on the beat to ${I.trophy ? 'win a trophy' : 'play a new song'}.`}${won && I.master && left > 0 && !got.includes(I.master) ? ` Play ${left} more song${left > 1 ? 's' : ''} on the beat to win the ${I.best} trophy.` : ''}`, 'musician', () => { if (won && I.trophy && window.tbTrophy) tbTrophy(master ? [I.trophy, I.master] : I.trophy); });
 }
 function countIn(n) {   // 1, 2, 3, 4 before the song starts
   const o = G('pcount'); if (o) o.remove();
@@ -1015,7 +1016,7 @@ async function askKeep() {
   img.src = await framed(document.getElementById('artCanvas')); document.getElementById('keepSay').textContent = old ? `It takes the place of your old ${PICS[A.name][0].toLowerCase()} painting.` : 'It will hang in My Closet.';
   o.classList.add('open'); o.setAttribute('aria-hidden', 'false'); beep(GOOD);
   const shut = () => { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); document.getElementById('keepYes').onclick = document.getElementById('keepNo').onclick = null; };
-  const pay = () => payMe(10, 'Painted a picture in the Art Room at the School', 'Artists mix colors and paint their own ideas. You made new colors and a painting!', 'Paint another picture', 'artist');
+  const pay = () => payMe(10, 'Painted a picture in the Art Room at the School', 'Artists mix colors and paint their own ideas. You made new colors and a painting!', 'artist');
   document.getElementById('keepNo').onclick = () => { shut(); pay(); };
   document.getElementById('keepYes').onclick = () => {
     const t = window.tbData; if (t) { (t.art = t.art || {})[A.name] = small.toDataURL('image/jpeg', .9); tbSave(); }
@@ -1248,7 +1249,7 @@ async function beforeAfter() {   // the same picture twice: the problem, and the
   whiteBox(null, 926); const w = 880, h = w * .558, y = 270;
   add(`${[['Before', 90, '#d9534a', ground({ dirty: 1, plant: 'sick' })], ['After', 1030, '#5fae7a', ground({ lined: true, caught: true, plant: 'well' })]].map(([t, x, c, a], i) => `<g id="ba${i}" opacity="0"><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 2000 1116">${a}</svg>${tag(x + w / 2, 150, t, c, 44)}</g>`).join('')}`, G('behind'));
   await animate(500, k => G('ba0').setAttribute('opacity', k)); await wait(900); await animate(500, k => G('ba1').setAttribute('opacity', k)); beep(GOOD); starBurst(1460, 480); await wait(700);
-  busy = false; goOn('We solved the problem!', 'Done', () => { SAVE.set('problem', SAVE.get('problem', 0) + 1); payMe(10, R.paid, R.thanks, 'Help with another problem', R.who); document.getElementById('adCareer').textContent = R.type; });
+  busy = false; goOn('We solved the problem!', 'Done', () => { SAVE.set('problem', SAVE.get('problem', 0) + 1); payMe(10, R.paid, R.thanks, R.who); document.getElementById('adCareer').textContent = R.type; });
 }
 
 // ---------- The robot course (Mac, Dec 22, 2026; pictures cut by school/robot_art.py) ----------
@@ -1343,7 +1344,7 @@ async function reached() {   // at the flag: a happy spin, then the next step
   if (B !== b) return;
   if (step + 1 < STEPS.length) return nextStep(robots);
   await wait(900); step++; drawTasks(); G('robBtns').hidden = true; G('pad').remove(); G('codeBox').remove(); robPlace(); SAVE.set('robots', SAVE.get('robots', 0) + 1);
-  payMe(10, 'Drove a robot on the Robot Course at the School', 'You wrote code and fixed it, and the robot got to the flag!', 'Drive the robot again', 'mechatronics'); G('adCareer').textContent = 'Mechatronics Engineer';
+  payMe(10, 'Drove a robot on the Robot Course at the School', 'You wrote code and fixed it, and the robot got to the flag!', 'mechatronics'); G('adCareer').textContent = 'Mechatronics Engineer';
 }
 async function padPress(k) {
   if (!B || busy) return; const g = room.querySelector(`.cb[data-k="${k}"]`); g.classList.add('down'); clearTimeout(g.up); g.up = setTimeout(() => g.classList.remove('down'), 160);
@@ -1652,7 +1653,7 @@ function cleanUp() {
   }, drop() { if (seen.size >= COL * ROW * .4) end = setTimeout(finish, Math.max(700, RUB_MIN - used)); return false; } };
   async function finish() {
     busy = true; noHint(); quiet(); g.classList.remove('on', 'pick'); beep(GOOD); await animate(400, q => G('notes').setAttribute('opacity', 1 - q)); starBurst(1000, 520); await wait(1200);
-    step = 4; drawTasks(); payMe(10, 'Helped the teacher in the Homeroom at the School', 'Teachers plan lessons, check work, and help students learn from mistakes. You did it all today!', 'Help the teacher again', 'teacher');
+    step = 4; drawTasks(); payMe(10, 'Helped the teacher in the Homeroom at the School', 'Teachers plan lessons, check work, and help students learn from mistakes. You did it all today!', 'teacher');
   }
   hint('e', ERASER.x, ERASER.y - 40, 700, 560, true); guide('Erase the board.');
 }
@@ -1751,11 +1752,11 @@ const COIN = '<svg viewBox="0 0 64 36"><rect x="1" y="3" width="62" height="32" 
   '<rect x="5" y="5" width="54" height="24" rx="3" fill="none" stroke="#5fae7a" stroke-width="2.4"/><ellipse cx="32" cy="17" rx="10" ry="10" fill="#e6f8ee"/>' +
   '<circle cx="12" cy="17" r="3" fill="#5fae7a"/><circle cx="52" cy="17" r="3" fill="#5fae7a"/>' +
   '<text x="32" y="23.5" text-anchor="middle" font-family="Verdana, Geneva, sans-serif" font-size="17" font-weight="bold" fill="#3e6e4b">$</text></svg>';
-function payMe(amount, words, say, again, who = 'scientist', after) {
+function payMe(amount, words, say, who = 'scientist', after) {
   quiet(); busy = true;
   const ad = document.getElementById('allDone'), m = document.getElementById('adMoney');
   document.getElementById('adDoll').src = ART[who]; document.getElementById('adTitle').textContent = who === 'musician' ? 'Great playing!' : who === 'artist' ? 'Great painting!' : 'Thanks for your help!'; document.getElementById('adCareer').textContent = who[0].toUpperCase() + who.slice(1);
-  document.getElementById('adSay').textContent = say; document.getElementById('adAgain').textContent = again;
+  document.getElementById('adSay').textContent = say;
   m.innerHTML = `${COIN}<span>+$${amount}</span>`;
   ad.classList.remove('paid'); ad.classList.add('open'); ad.setAttribute('aria-hidden', 'false');
   beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]]);
@@ -1772,13 +1773,7 @@ function payMe(amount, words, say, again, who = 'scientist', after) {
     setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); if (after) setTimeout(after, 350); }, 6 * 110 + 760);
   }, 1400);
 }
-document.getElementById('adAgain').addEventListener('click', () => {
-  if (MODE === 'robots') { const ad = document.getElementById('allDone'); ad.classList.remove('open', 'paid'); ad.setAttribute('aria-hidden', 'true'); step = 0; ready = false; drawTasks(); return robots(); }   // again: the next courses, right away
-  if (MODE === 'teacher') { const ad = document.getElementById('allDone'); ad.classList.remove('open', 'paid'); ad.setAttribute('aria-hidden', 'true'); step = 0; ready = false; drawTasks(); return homeroom(); }   // again: a new school day, right away
-  if (!MUSIC) return toRoom({ art: 'schoolArt', engineering: 'schoolEngineering', teacher: 'schoolHomeroom' }[MODE] || 'schoolScience');
-  const ad = document.getElementById('allDone'); ad.classList.remove('open', 'paid'); ad.setAttribute('aria-hidden', 'true');   // the instrument opens again, just like tapping it in the Music Room (Mac, Dec 20, 2026)
-  step = 0; ready = false; drawTasks(); piano();
-});
+document.getElementById('adAgain').addEventListener('click', () => document.getElementById('bldgLogo').click());   // back to the building's main room to pick what to do next, never the same job again (Mac, Jan 1, 2027)
 document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });
 // Back to town (the starter's own button) goes to the town map, like every game (Mac, Dec 16, 2026); the logo goes back to the hallway
 
@@ -1810,6 +1805,6 @@ short.addEventListener('change', placeBack); addEventListener('resize', fitFrame
 new ResizeObserver(fitFrame).observe(document.querySelector('.taskbar'));
 document.getElementById('bldgLogo').innerHTML = `<img src="${ART.logo}" alt="School logo">`;
 placeBack(); drawTasks(); LAB.start();
-// the logo goes back to the School's hallway with no welcome pop-up; helping again goes back to the lab
+// the logo goes back to the School's hallway with no welcome pop-up; so does the thanks card's Back to School
 function toRoom(id) { try { sessionStorage.setItem('myTown.noCard', '1'); } catch (e) {} location.href = '../index.html#' + (id || 'school'); }
 { const l = document.getElementById('bldgLogo'); l.style.cursor = 'pointer'; l.setAttribute('role', 'link'); l.setAttribute('aria-label', 'Back to the start of the building'); l.addEventListener('click', () => toRoom()); }

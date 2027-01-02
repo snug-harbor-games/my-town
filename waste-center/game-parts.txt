@@ -99,7 +99,8 @@
   .ad-money { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; padding: 0 30px; border-radius: 16px; background: #e6f4ea; font: bold clamp(24px, 4vw, 36px) Verdana, Geneva, sans-serif; color: #3e6e4b; transition: opacity .3s, transform .3s; }
   #allDone.paid .ad-money { opacity: 0; transform: scale(.9); pointer-events: none; }
   .ad-money svg { width: 2.2em; height: 1.25em; animation: paySpin 1.2s ease-in-out infinite; }
-  #adAgain { min-height: 64px; visibility: hidden; opacity: 0; transform: scale(.9); transition: opacity .3s .15s, transform .3s .15s, visibility 0s .45s; }
+  #adAgain { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; visibility: hidden; opacity: 0; transform: scale(.9); transition: opacity .3s .15s, transform .3s .15s, visibility 0s .45s; }
+  @media (max-height: 500px) { html body #adAgain { min-height: 40px !important; padding-top: 7px !important; padding-bottom: 5px !important; } html body #adAgain img.bl-logo { width: 28px !important; height: 28px !important; } }   /* phones on their side */
   #allDone.paid #adAgain { visibility: visible; opacity: 1; transform: none; }
   .ad-btns { display: flex; gap: 10px; justify-content: center; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
   #allDone.paid .ad-btns { visibility: visible; opacity: 1; transform: none; transition: opacity .35s .5s, transform .35s .5s; }
@@ -143,7 +144,7 @@
           <div class="ad-career">Sanitation Worker</div>
           <h3 id="adTitle">Thanks for your help!</h3>
           <p class="ad-say" id="adSay"></p>
-          <div class="ad-slot"><div class="ad-money" id="adMoney"></div><button class="ok" id="adAgain"></button></div>
+          <div class="ad-slot"><div class="ad-money" id="adMoney"></div><button class="ok" id="adAgain"><img class="bl-logo" src="../items/logo-waste-center.webp?v=2" alt="">Back to Recycling Center</button></div>
           <div class="ad-btns"><button class="ok ad-town" id="adTown">Back to town</button></div>
         </div>
       </div>
@@ -443,7 +444,7 @@ function make() {
       if (n < 2) { out.style.transition = 'transform .5s ease-in-out'; out.style.transform = `translate(0px, ${ROW[n] - 888}px)`; await wait(520); }
       add(tag(1600, ROW[n] + 22, thingOf(id).name, '#468a5e', thingOf(id).name.length > 16 ? 21 : 25), G('front')); guide(`${WAS[g.kind]} made ${named(id)}!`); busy = false; left--;
       room.querySelectorAll('.thing').forEach(t => t.classList.add('on'));
-      if (!left) { busy = true; await wait(2300); await showTime(outs); (() => payMe(10, 'Recycled at the Waste and Recycling Center', 'Plastic, cans, and paper can be recycled. That means they are made into new things!', 'Pick another job'))(); }
+      if (!left) { busy = true; await wait(2300); await showTime(outs); (() => payMe(10, 'Recycled at the Waste and Recycling Center', 'Plastic, cans, and paper can be recycled. That means they are made into new things!'))(); }
     },
     drop(d) { const [x, y] = held(d); if (x < 790 || x > 1340 || y > 960) return false; this.drop_(d.g); return true; },
   };
@@ -608,7 +609,7 @@ function landfill() {
   const g = thing('dozer', `${pic('dozer', START + 150, GY + 48, 350)}`, 'pick on');
   guide('Push the dirt over the trash.'); swipeHint(G('fx'), START + 60, GY - 120, -480, 0, 1);
   const finish = () => { if (done) return; done = true; busy = true; g.classList.remove('on', 'pick'); beep(GOOD); starBurst(860, 620); guide('Trash stays in the landfill a long, long time.');
-    setTimeout(() => payMe(10, 'Sorted trash at the Waste and Recycling Center', 'Trash goes to the landfill and stays there. When we recycle, there is less trash!', 'Pick another job'), 3800); };
+    setTimeout(() => payMe(10, 'Sorted trash at the Waste and Recycling Center', 'Trash goes to the landfill and stays there. When we recycle, there is less trash!'), 3800); };
   HANDLERS.dozer = {
     grab() { from = off; },
     move(d) { off = Math.max(END - START, Math.min(from, off, from + d.x - d.x0)); const x = START + off; d.g.style.transform = `translate(${off}px, 0)`;   // dirt that is pushed stays pushed
@@ -790,7 +791,7 @@ function grow() {
     else if (P.top) G('plant').innerHTML = grows(`${frame('leafy')}<g transform="translate(${PX} ${PY - 330})">${img}</g>`);
     else G('plant').innerHTML = grows(`${frame('leafy')}<g transform="translate(${PX + 30} ${PY - 400})">${img}</g>`);   // it hangs in the leaves
     beep([[523, 0, .15], [659, .15, .15], [784, .3, .15], [1047, .45, .4]]); setTimeout(() => starBurst(PX, PY - 450), 800);
-    const pay = () => payMe(10, 'Made compost at the Waste and Recycling Center', 'Food scraps and leaves slowly turn into compost. Compost is soil that helps plants grow! You also earned a scoop of compost for the Garden Center.', 'Pick another job');
+    const pay = () => payMe(10, 'Made compost at the Waste and Recycling Center', 'Food scraps and leaves slowly turn into compost. Compost is soil that helps plants grow! You also earned a scoop of compost for the Garden Center.');
     setTimeout(() => guide(`You grew ${P ? P.say : named(id)}!`, true), 900);
     setTimeout(async () => { await winIt(id, G('grown')); await wait(900); pay(); }, 2900);
   }
@@ -905,11 +906,11 @@ const COIN = '<svg viewBox="0 0 64 36"><rect x="1" y="3" width="62" height="32" 
   '<rect x="5" y="5" width="54" height="24" rx="3" fill="none" stroke="#5fae7a" stroke-width="2.4"/><ellipse cx="32" cy="17" rx="10" ry="10" fill="#e6f8ee"/>' +
   '<circle cx="12" cy="17" r="3" fill="#5fae7a"/><circle cx="52" cy="17" r="3" fill="#5fae7a"/>' +
   '<text x="32" y="23.5" text-anchor="middle" font-family="Verdana, Geneva, sans-serif" font-size="17" font-weight="bold" fill="#3e6e4b">$</text></svg>';
-function payMe(amount, words, say, again) {
+function payMe(amount, words, say) {
   quiet(); busy = true;
   const ad = document.getElementById('allDone'), m = document.getElementById('adMoney');
   document.getElementById('adDoll').src = ART.worker;
-  document.getElementById('adSay').textContent = say; document.getElementById('adAgain').textContent = again;
+  document.getElementById('adSay').textContent = say;
   m.innerHTML = `${COIN}<span>+$${amount}</span>`;
   ad.classList.remove('paid'); ad.classList.add('open'); ad.setAttribute('aria-hidden', 'false');
   beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]]);
@@ -933,7 +934,7 @@ function wonTrophy() {
   tbJobTrophy('wr1', 'wr2', 'wr3');
   if ([/^Recycled at/, /^Made compost/, /^Sorted trash/].every(r => L.some(l => l.a > 0 && r.test(l.w || '')))) tbTrophy('wr4');
 }
-document.getElementById('adAgain').addEventListener('click', () => toRoom());
+document.getElementById('adAgain').addEventListener('click', () => document.getElementById('bldgLogo').click());   // back to the building's main room to pick what to do next, never the same job again (Mac, Jan 1, 2027)
 document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });
 // Back to town (the starter's own button) goes to the town map, like every game (Mac, Dec 16, 2026); the logo goes back to the center
 
