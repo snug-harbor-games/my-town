@@ -2664,7 +2664,8 @@ function next() {
 const GOLD = ['#ffd23d', '#ffc21a', '#ffe06b'];
 function puff(x, y, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, r = 40 + Math.random() * 60, p = add(`<circle cx="${x}" cy="${y}" r="${4 + Math.random() * 5}" fill="${rnd(GOLD)}"/>`, G('fx')); p.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r}px)`, opacity: 0 }], { duration: 600 + Math.random() * 300, easing: 'ease-out' }).onfinish = () => p.remove(); } }
 async function visit(i) {
-  const s = spots[i], [x, y] = BUSH[s.b]; if (s.fruit || s === carry) return;
+  const s = spots[i], [x, y] = BUSH[s.b]; if (s.fruit) return;
+  if (s.gave && (!carry || s === carry)) { s.no = true; shakeIt(T('bl-' + i).firstElementChild); guide(carry ? 'Find another flower that looks like this one.' : 'This flower gave its pollen. Try a flower that glows.'); return; }   // it has no more to give
   if (carry && s.k !== carry.k) { s.no = true; shakeIt(T('bl-' + i).firstElementChild); beep(SAD, 'bad'); guide('Find a flower that looks the same.'); return; }
   busy = true; quiet(); swipeHintOff(); bee.hold = false; bee.tx = x; bee.ty = y - 46; await wait(450); puff(x, y, 16);
   if (!carry) {   // pollen sticks to the bee
