@@ -3445,7 +3445,7 @@ const BLDG_IMG = {   // scales set so every door is about the same height on the
 const PLACES = [
   { id: 'boutique', name: 'Hair Salon', c: '#9a48b0', e: '#77348a', spot: 10, walkY: 876, face: 1 },
   // the Department Store is drawn at an angle, so it sits in the ring road's rounded bottom right corner, its door facing the curve (Mac, Nov 26, 2026)
-  { id: 'department', name: 'Department Store', c: '#c85c50', e: '#a24539', spot: 12, x: 1548, y: 674,   // as high as it goes: pointed at, its name sign grows almost to the sidewalk (Mac, Jan 1, 2027)   // room: images/department-room.webp
+  { id: 'department', name: 'Department Store', c: '#c85c50', e: '#a24539', spot: 12, x: 1548, y: 682,   // as high as it goes: pointed at, its name sign grows almost to the sidewalk (Mac, Jan 1, 2027)   // room: images/department-room.webp
     drive: b => `M1724,${b - 8} L1680,${b - 8} L1680,${b + 6} C1672,${b + 18} 1581,${b + 14} 1488,904 L1468,934 C1571,${b + 46} 1720,${b + 54} 1724,${b + 8} Z` },
   { id: 'vet', name: 'Vet Clinic', c: '#5fae7a', e: '#468a5e', spot: 6, h: 184, face: -1 },
   { id: 'waste', name: 'Waste and Recycling Center', c: '#468a5e', e: '#356b48', spot: 1,    // its driveway starts under both trucks and narrows to the road (Mac, Dec 15, 2026)
@@ -3460,7 +3460,7 @@ const PLACES = [
   { id: 'school', name: 'School', c: '#2f8ca3', e: '#226b7d', spot: 4, x: 1450, h: 206,    // x, h: close to the ring's corner, clear of its sidewalk (Mac, Dec 18, 2026)
     // its sidewalk carries on from the end of the school's own walkway, where it meets the bus, under the bus and down to the ring's rounded corner (Mac, Dec 18, 2026)
     drive: b => `M1555,${b - 42} L1525,${b - 38} C1507,${b - 32} 1495,${b - 19} 1488,276 C1482,289 1474,302 1462,316 L1494,352 C1504,330 1514,310 1524,294 C1530,281 1536,${b - 14} 1555,${b - 30} Z` },
-  { id: 'police', name: 'Police Station', c: '#3d5278', e: '#283a5a', spot: 2, x: 522, h: 218, walkY: 276, face: 1 },   // Mac, Dec 29, 2026; room police (tools/police_room.py)
+  { id: 'police', name: 'Police Station', c: '#3d5278', e: '#283a5a', spot: 2, x: 538, h: 218, walkY: 276, face: 1 },   // Mac, Dec 29, 2026; room police (tools/police_room.py)
   { id: 'garden', name: 'Garden Center', c: '#c98a1f', e: '#9a6712', spot: 3, x: 1030, h: 218, walkY: 276, face: -1, logo: 'items/logo-garden-center.webp' },   // Mac, Jan 1, 2027; rooms garden (flower shop) and gardenGreen (tools/garden_rooms.py)
 ].map(p => Object.assign({}, SPOTS[p.spot], p));
 
