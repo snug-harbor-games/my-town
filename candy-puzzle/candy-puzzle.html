@@ -616,6 +616,12 @@
   .ft-ok.next svg { width: 26px; height: 26px; }
   html.tb-first .ft-on { box-shadow: 0 0 0 6px #ffe970, 0 0 0 12px rgba(255, 201, 77, .6) !important; }
   #tbJobs .tj-check.ft-pop { animation: trPop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+  /* a new career checked off (Mac, Jan 1, 2027): its picture over the Careers button gets the check, then drops into the button */
+  .tb-newjob { position: fixed; z-index: 100000; width: 116px; height: 150px; box-sizing: border-box; padding: 8px; border-radius: 18px; background: #fff; border: 5px solid var(--c); box-shadow: 0 8px 22px rgba(74, 59, 92, .35); pointer-events: none; transition: transform .6s cubic-bezier(.5, 0, .8, .6), opacity .6s ease-in; animation: trPop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  .tb-newjob img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .tb-newjob .tj-check { position: absolute; right: -20px; top: -20px; left: auto; width: 54px; height: 54px; }
+  .tb-newjob .tj-check.ft-pop { animation: trPop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+  @media (prefers-reduced-motion: reduce) { .tb-newjob, .tb-newjob .tj-check.ft-pop { animation: none; transition: none; } }
   @media (max-height: 500px) { #tbFirst { padding: 6px 12px 84px; } #tbFirst .ft-box { padding: 10px 14px 12px; } #tbFirst .ft-room { width: 200px; min-width: 0; margin-bottom: 6px; } .ft-say { font-size: 16px; margin-bottom: 8px; } #tbFtTipBox .ft-say { font-size: 18px; } #tbFtTipBox { padding: 10px 16px; } #tbFtTipBox.on { gap: 8px; } .ft-ok { padding: 7px 28px; font-size: 17px; } .ft-ok.next { padding: 6px 24px; } }
   @media (prefers-reduced-motion: reduce) { #tb .ft-lit, #tbFtPtr.on, #tbJobs .tj-check.ft-pop { animation: none; } #tbFirst .ft-thing { transition: none; } }
   /* Trash (Mac, Dec 15, 2026): drag a thing onto it */
@@ -1431,7 +1437,28 @@
   window.tbNotSold = id => !/^shoe_(dress|oxford|loafer)|^shoe_chelsea_charcoal$/.test(id) && (tbCareerPieces.includes(id) || tbCareerSets.includes(id));   // dress shoes are sold even when a career wears them, and so are the Charcoal Chelsea Boots (Mac, Dec 26, 2026)   // the Department Store never sells anything a career doll wears, in that color (Mac, Dec 18, 2026; a game rule)
   window.tbCareerSets = Object.values(UNIFORMS).map(u => u[1]);   // the Department Store never shows these: you get them by meeting the career
   window.tbCareerOutfits = () => { const n = (data.closet || []).length; CAREERS.filter(helped).forEach(j => giveUniform(j.room)); if ((data.closet || []).length > n) tbSave();   // no message (Mac, Dec 17, 2026), only the first career's tutorial (Dec 24, 2026)
-    if (!data.careerTut) { const j = CAREERS.find(helped); if (j) { data.careerTut = j.id; tbSave(); } } };
+    if (!data.careerTut) { const j = CAREERS.find(helped); if (j) { data.careerTut = j.id; tbSave(); } }
+    newChecks(); };
+  // A new check on the career dashboard is shown every time (Mac, Jan 1, 2027): data.checks has the careers already shown, so one missed by leaving fast shows on the next screen.
+  // The very first career has its own tutorial instead (ftJobs).
+  let ncT = 0;
+  function newChecks() {
+    if (!data.checks) { data.checks = CAREERS.filter(helped).map(j => j.id); tbSave(); return; }   // a game from before this: its old checks stay quiet
+    const first = data.careerTut !== 'done' && data.careerTut; if (first && !data.checks.includes(first)) { data.checks.push(first); tbSave(); }
+    if (!ncT && CAREERS.some(j => helped(j) && !data.checks.includes(j.id))) ncT = setTimeout(ncShow, 1100);   // after the cash register
+  }
+  function ncShow() {
+    const j = CAREERS.find(c => helped(c) && !data.checks.includes(c.id)); if (!j) { ncT = 0; return; }
+    const b = $('tbJobsBtn'), r = b.getBoundingClientRect();
+    if (ftKind || /\b(opening|tutoring|touring)\b/.test(document.documentElement.className) || play.classList.contains('open') || document.hidden || !r.width || $('tbJobs').classList.contains('open') || $('tbTroPop').classList.contains('open')) { ncT = setTimeout(ncShow, 600); return; }   // wait for a quiet moment
+    data.checks.push(j.id); tbSave();
+    const c = document.createElement('div'); c.className = 'tb-newjob'; c.setAttribute('aria-hidden', 'true'); c.style.setProperty('--c', j.c);
+    c.innerHTML = `<img src="${ROOT}items/career-${j.id}.webp?v=1244" alt="">`;
+    c.style.left = Math.max(10, Math.min(innerWidth - 140, r.left + r.width / 2 - 58)) + 'px'; c.style.top = Math.max(26, r.top - 176) + 'px'; document.body.appendChild(c);
+    setTimeout(() => { c.insertAdjacentHTML('beforeend', CHECK_ON); const k = c.querySelector('.tj-check'); k.classList.add('ft-pop'); beep(0, 'good'); tbSparkle(k, 18); }, 700);   // the same sound as the tutorial's check
+    setTimeout(() => { const a = c.getBoundingClientRect(), t = b.getBoundingClientRect(); c.style.transform = `translate(${t.left + t.width / 2 - a.left - a.width / 2}px, ${t.top + t.height / 2 - a.top - a.height / 2}px) scale(.25)`; c.style.opacity = '0'; }, 2500);
+    setTimeout(() => { c.remove(); wiggle(b); tbSparkle(b, 14); ncT = setTimeout(ncShow, 500); }, 3120);
+  }
   if (!data.careerTut && CAREERS.some(helped)) { data.careerTut = 'done'; tbSave(); }   // finished a career before the tutorial came (Dec 24, 2026): skip it
   {   // once: outfits given just for meeting a career, before this rule, go back until that career is done (only the outfit pieces; shoes stay)
     if (!data.outfitRule2) { const keep = new Set(CAREERS.filter(helped).flatMap(j => (UNIFORMS[j.room] || [])[2] || []));
@@ -1850,7 +1877,7 @@
   let ftThen = null;
   window.tbFirstCareer = (id, then) => {
     if (!data.firstJob || data.careerTut === 'done' || !CAREERS.some(c => c.id === id)) return false;
-    data.careerTut = id; ftThen = then; ftStart('job'); return true;
+    data.careerTut = id; if (!data.checks.includes(id)) data.checks.push(id); ftThen = then; ftStart('job'); return true;
   };
   // after the first job (Mac, Jan 1, 2027): Back to town is the only way on, to buy a toy. The thanks card keeps its buttons hidden (first-job stays until the page changes)
   function ftLeave() {
