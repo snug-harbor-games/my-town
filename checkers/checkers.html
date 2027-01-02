@@ -1669,7 +1669,7 @@
     { id: 'sc2', name: 'Soccer Star', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 3 goals in one soccer game.', did: 'You scored 3 goals in one soccer game.' },
     { id: 'sc3', name: 'Soccer Master', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 3 goals or more in 5 different soccer games.', did: 'You scored 3 goals or more in 5 different soccer games.' },
     { id: 'tt1', name: 'Ping Pong Champ', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Win a game of ping pong.', did: 'You won a game of ping pong.' },
-    { id: 'tt2', name: 'Ping Pong Master', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Win a game of ping pong by 3 points or more.', did: 'You won a game of ping pong by 3 points or more.' },
+    { id: 'tt2', name: 'Ping Pong Master', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Win 5 games of ping pong.', did: 'You won 5 games of ping pong.' },
     { id: 'pb1', name: 'Pickleball Rookie', game: 'Pickleball', pic: 1, thing: 'act-pickleball', at: REC, room: 'recCourts', how: 'Win a game of pickleball.', did: 'You won a game of pickleball.' },   // Mac's trophies, Dec 24, 2026
     { id: 'pb2', name: 'Pickleball Star', game: 'Pickleball', pic: 1, thing: 'act-pickleball', at: REC, room: 'recCourts', how: 'Win a game of pickleball by 3 points or more.', did: 'You won a game of pickleball by 3 points or more.' },
     { id: 'pb3', name: 'Pickleball Master', game: 'Pickleball', pic: 1, thing: 'act-pickleball', at: REC, room: 'recCourts', how: 'Win 5 games of pickleball.', did: 'You won 5 games of pickleball.' },
@@ -2185,7 +2185,7 @@
       if (t === 'vt2') data.petHeroFrom = data.ledger.filter(l => l.a > 0 && /Vet Clinic/.test(l.p || l.w)).length;   // Pet Hero: 10 more animals
       if (t === 'fs2') data.foodHeroFrom = data.ledger.filter(l => l.a > 0 && /^Packed food/.test(l.w || '')).length;   // Food Share Hero: 10 more boxes
       if (t === 'rs2') data.chefHeroFrom = data.ledger.filter(l => l.a > 0 && /^Cooked .+ at the Restaurant/.test(l.w || '')).length;   // Master Chef: 10 more meals
-      const wins = { pb3: ['tennis', 'pickleballWon'], tn3: ['tennis', 'tennisWon'], ah2: ['airHockey', 'won'], sc3: ['soccer', 'won'] }[t];   // the Master trophies: 5 more wins
+      const wins = { pb3: ['tennis', 'pickleballWon'], tn3: ['tennis', 'tennisWon'], ah2: ['airHockey', 'won'], sc3: ['soccer', 'won'], tt2: ['tableTennis', 'won'] }[t];   // the Master trophies: 5 more wins
       if (wins) data[t + 'From'] = (data[wins[0]] || {})[wins[1]] || 0;
       if (JOB_TRO[t]) { (data.jobFrom = data.jobFrom || {})[t] = jobTimes(t); if (t === 'rs1') data.restAte = 0; }   // the 3 times trophies: 3 more; Chef's Helper: cook and eat again
       if (t === 'pt1') data.ptHeroFrom = data.ledger.filter(l => l.a > 0 && /^Helped patients move/.test(l.w || '')).length;   // Movement Hero: 10 more patients
