@@ -232,7 +232,32 @@
 <!-- ===== end loading screen ===== -->
 
 <!-- ===== toolbar (same on every screen; paste right after <body>; follows style-guide.md) ===== -->
+<script>
+/* phones (Mac, Jan 1, 2027): the whole screen is zoomed out so every game and pop-up fits. A phone on its side is drawn as if it were PHONE_H tall, an upright one as if it were at least 440 wide and 760 tall. iPads and computers are not changed.
+   And no screen can be pinched or double-tapped bigger by accident: a zoomed game can't be scrolled back. */
+(function () {
+  const H = document.documentElement, m = document.querySelector('meta[name=viewport]'), PHONE_H = 500;
+  if (navigator.maxTouchPoints > 0) {
+    H.style.touchAction = 'pan-x pan-y'; ['gesturestart', 'gesturechange'].forEach(e => document.addEventListener(e, x => x.preventDefault(), { passive: false }));
+    document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+  }
+  if (!m || !(navigator.maxTouchPoints > 0) || Math.min(screen.width, screen.height) >= 600) return;
+  H.classList.add('phone'); let was = 0, tm = 0;
+  const fit = () => {
+    if (/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) return;   // a keyboard on the screen is not a turned phone
+    const a = innerWidth / innerHeight, w = Math.round(a > 1 ? PHONE_H * a : Math.max(440, 760 * a));   // the shape of the screen stays the same however far it is zoomed out
+    if (Math.abs(w - was) < was * .03) return; was = w; m.content = `width=${w}, viewport-fit=auto`;
+  };
+  fit(); const again = () => { clearTimeout(tm); tm = setTimeout(fit, 120); }; addEventListener('resize', again); addEventListener('orientationchange', () => { again(); setTimeout(fit, 500); });
+})();
+</script>
 <style>
+  /* an upright phone: a game's card (start, thank you, pop-ups) may use the whole screen down to the toolbar, not only the short picture, so its button is never cut off (Mac, Jan 1, 2027) */
+  @media (orientation: portrait) {
+    html.phone .frame:has(.overlay.open), html.phone .play:has(.overlay.open) { overflow: visible !important; }
+    html.phone .play .overlay { inset: 0 0 auto 0 !important; height: calc(100vh - 190px) !important; padding: 10px 0 0 !important; box-sizing: border-box; align-items: flex-start !important; background: none !important; }
+    html.phone .play .overlay > .panel { max-height: 100%; box-sizing: border-box; overflow: hidden auto; box-shadow: 0 0 0 2px #f3edf8, 0 12px 34px rgba(74, 59, 92, .28); }
+  }
   /* the look of every button (Mac, Dec 15, 2026): crisp and flat like the town buildings: a light top edge like the roof trim, a darker bottom and squarer corners
      (--br). No blurry shine: --shine is the faint light line along the top of the town map's name signs, on every colored toolbar button, which is otherwise flat with a solid darker bottom edge like the signs (Mac, Dec 18, 2026). Change it here, once; tools/buttons_3d.py puts it on new buttons */
   /* Read to me (Mac, Dec 24, 2026): a white speaker in a yellow circle, as tall as the words, just left of all directions (any length), whole sentences and body text longer than 5 words. On a page it is a <tb-say>, inside a picture (svg) a <g>; both wear .tb-read */
