@@ -171,15 +171,15 @@
 
   /* the order card: big while you read it, then up on the wall while you pick */
   .order { position: absolute; z-index: 4; box-sizing: border-box; left: 49%; top: 3%; width: 49%; padding: 1.6cqw 2.2cqw; border-radius: 24px; background: #fff; box-shadow: 0 12px 34px rgba(74, 59, 92, .25); color: #4a3b5c; transition: left .5s, top .5s, width .5s, opacity .3s; }
-  .order.big { left: 22%; top: 12%; width: 56%; padding: 3cqw 3.4cqw; } .order.off { opacity: 0; pointer-events: none; }
+  .order.big { left: 16%; top: 12%; width: 68%; padding: 3cqw 3.4cqw; } .order.off { opacity: 0; pointer-events: none; }
   .order h3 { display: flex; align-items: center; gap: .2em; margin: 0 0 .5em; font-size: clamp(14px, 2.3cqw, 40px); color: #b05468; } .order.big h3 { font-size: clamp(17px, 3cqw, 52px); }
   .order h3 small { margin-left: auto; font-size: .62em; color: #6c5c80; white-space: nowrap; }
   .order p { display: flex; align-items: center; flex-wrap: wrap; margin: .22em 0; padding: .16em .5em; border-radius: 12px; font-size: clamp(14px, 2.2cqw, 38px); font-weight: bold; line-height: 1.25; transition: background .3s; } .order.big p { font-size: clamp(17px, 3cqw, 52px); }
-  .order p.bad { background: #ffe98a; } .order p img { height: 1.7em; margin-left: .22em; } .order p img.lead { border-radius: .35em; background: #cfe3bd; width: 1.7em; height: 1.45em; margin: 0 .5em 0 0; object-fit: cover; object-position: top; } .order p .cnt { margin-left: .5em; white-space: nowrap; }
+  .order p.bad { background: #ffe98a; } .order p img { height: 1.7em; margin-left: .22em; } .order p .lead { flex: none; border-radius: .35em; background: #cfe3bd; width: 1.7em; height: 1.7em; margin: 0 .5em 0 0; } .order p .txt { white-space: nowrap; } .order p .cnt { margin-left: .5em; white-space: nowrap; }
   .order .ok { display: none; margin: .9em auto 0; } .order.big .ok { display: block; }
   @container (max-width: 620px) {   /* a phone: smaller words, a wider card, and a shorter button, so all of it fits over the counter */
     .order { top: 2%; padding: 4px 8px; border-radius: 14px; } .order:not(.big) h3 { margin: 0; } .order:not(.big) h3 span { display: none; } .order:not(.big) p { flex-wrap: nowrap; padding: .05em .3em; line-height: 1.1; }   /* its name was just read, so only the lines stay */
-    .order p img.lead { height: 1.35em; } .order h3 { font-size: 11.5px; margin-bottom: .2em; } .order p { font-size: 11.5px; margin: .05em 0; }
+    .order p .lead { width: 1.35em; height: 1.35em; } .order h3 { font-size: 11.5px; margin-bottom: .2em; } .order p { font-size: 11.5px; margin: .05em 0; }
     .order.big { left: 8%; top: 4%; width: 84%; padding: 10px 14px; } .order.big h3, .order.big p { font-size: 15px; } .order.big .ok { min-width: 0; height: 36px; margin-top: 8px; padding: 0 18px; font-size: 15px; }
   }
   .bucket, .put { cursor: grab; } .put { cursor: pointer; }
@@ -2655,6 +2655,9 @@ const KINDS = {
   yellowtulip: { one: 'yellow tulip', many: 'yellow tulips', z: [288, 565, 38, 58] }, whitedaisy: { one: 'white daisy', many: 'white daisies', z: [219, 600, 48, 66] },
 };
 Object.values(KINDS).forEach(k => { const [x, y, a, b] = k.z; k.z = [x * 1.25 * S, (y * 1.25 - 230) * S, a * 1.25 * S, b * 1.25 * S]; });
+// a square picture of the whole flower head: its middle and the square's size, in the stem picture (Mac, Jan 1, 2027)
+const HEAD = { pinktulip: [171, 141, 325], purpledaisy: [190, 189, 420], redrose: [190, 165, 420], sunflower: [203, 201, 445], whitedaisy: [190, 190, 420], yellowtulip: [178, 145, 330] };
+const headPic = k => { const [x, y, s] = HEAD[k], [W, H] = SIZE['stem-' + k]; return `<svg class="lead" viewBox="${x - s / 2} ${y - s / 2} ${s} ${s}" aria-hidden="true"><image href="${ART['stem-' + k]}" width="${W}" height="${H}"/></svg>`; };
 const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, num = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const many = (k, n) => `${n} ${n === 1 ? KINDS[k].one : KINDS[k].many}`;
 let planting = true, lastSwipe = null, round = 0, put = [], tries = 0;
@@ -2693,7 +2696,7 @@ function scene() {
 function read() {
   scene(); step = 0; drawTasks(); put = []; tries = 0; busy = false; quiet();
   const o = ORDERS[round], el = G('order'), T = o.lines.map(l => l.text), say = round === 2 ? T.join(' ') : T.length > 2 ? `${T[0]}, ${T[1]}, and ${T[2]}.` : T.join(' and ') + '.';
-  el.innerHTML = `<h3><span>${o.title}</span><small>Order ${round + 1} of 3</small></h3>${`<div class="lines tu-pic">${o.lines.map(l => `<p>${l.kind ? `<img class="lead" src="${ART['stem-' + l.kind]}" alt="">` : ''}<span>${l.text}</span></p>`).join('')}</div>`}<button class="ok" id="goPick">Let's start</button>`;
+  el.innerHTML = `<h3><span>${o.title}</span><small>Order ${round + 1} of 3</small></h3>${`<div class="lines tu-pic">${o.lines.map(l => `<p>${l.kind ? headPic(l.kind) : ''}<span class="txt">${l.text}</span></p>`).join('')}</div>`}<button class="ok" id="goPick">Let's start</button>`;
   el.querySelector('h3').prepend(tbReadBtn('order' + round, `${o.title}. ${say}`));
   el.classList.add('big'); el.classList.remove('off'); beep([], 'pop');
   G('goPick').onclick = () => { if (busy) return; beep(TICK); el.classList.remove('big'); step = 1; drawTasks(true); paperStep(); };
@@ -2722,7 +2725,7 @@ function askDone(words) { guide(words, false, check); }
 let flying = 0;   // flowers on their way into the paper
 function pickStep() {
   G('table').style.opacity = 0; flying = 0; buckets(); guide('Put the flowers in the paper.');
-  const z = KINDS[need()[0].kind].z, way = [z[0], z[1] - 20, CX - z[0], CT - 30 - z[1]]; if (round) lastSwipe = way; else swipe(...way);   // after the first order, the hand waits until you are unsure, so it doesn't give the flower away
+  const z = KINDS[need()[0].kind].z, way = [z[0], z[1] - 20, CX - z[0], CT - 30 - z[1]]; lastSwipe = way;   // the hand waits until you are unsure, so it doesn't give the flower away
   HANDLERS['bucket-*'] = {
     grab(d) { d.st = d.g.querySelector('.st'); d.size = v => d.st.setAttribute('transform', `translate(${d.x0} ${d.y0}) scale(${v})`); d.size(.52); d.st.setAttribute('opacity', 1); beep([], 'pop'); },
     move(d) { d.size(.52 + .48 * Math.max(0, Math.min(1, (d.x - d.x0) / 420))); },   // it grows little by little on its way to the table in front
@@ -2763,7 +2766,8 @@ const CX = 1472, CT = 620, CH = 375, CW = CH * 506 / 776;
 const choice = (id, key, x, y, h) => { const [W, H] = SIZE[key], w = h * W / H, a = `<g transform="translate(${x} ${y})"><g class="sz"><image href="${ART[key]}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/></g></g>`; const g = add(`<g class="thing pick on" data-id="${id}"><g class="ring" filter="url(#glowF)">${a}</g><g class="art">${a}</g></g>`, G('top')); g.at = [x, y]; return g; };
 function carry(name, keys, h, tx, ty, H, done, y0 = 815) {   // three to choose from; the one you carry grows to its real size on the way
   G('top').innerHTML = ''; keys.forEach((k, i) => choice(name + '-' + i, k, 160 + i * 200, y0, h));
-  swipe(160, y0, tx - 160, ty - y0); const size = (g, v) => g.querySelectorAll('.sz').forEach(s => s.setAttribute('transform', `scale(${v})`));
+  const way = [160, y0, tx - 160, ty - y0]; if (name === 'paper' && !round) swipe(...way); else lastSwipe = way;   // the hand shows only the very first paper; after that it waits until you are unsure, so the pink one never looks like the answer (Mac, Jan 1, 2027)
+  const size = (g, v) => g.querySelectorAll('.sz').forEach(s => s.setAttribute('transform', `scale(${v})`));
   const at = d => [d.g.at[0] + d.x - d.x0, d.g.at[1] + d.y - d.y0], far = d => Math.hypot(at(d)[0] - tx, at(d)[1] - ty), big = H / h;
   HANDLERS[name + '-*'] = {
     move(d) { const all = Math.hypot(d.g.at[0] - tx, d.g.at[1] - ty); d.v = 1 + (big - 1) * Math.max(0, Math.min(1, 1 - (far(d) - 60) / (all - 60))); size(d.g, d.v); },
