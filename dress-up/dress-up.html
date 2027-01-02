@@ -2930,16 +2930,12 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   :where(html:not(.salon)) .thumb.open { border-color: #6f7d45; }
   :where(html:not(.salon)) .swatches { background: #f0f2e2; } :where(html:not(.salon)) .swatches .lbl { color: #55613a; }
 
-  /* one green for every piece while dressing (Mac, Jan 1, 2027): Back, trash, undo, dice, All Done, the worn tile, the gear and full screen marks */
-  html:not(.salon) #game .tool.town.back, html:not(.salon) #game .tool.done { background: var(--shine), #6f7d45; box-shadow: var(--b3d), 0 4px 0 #55613a; }
-  html:not(.salon) #game .tool.clear, html:not(.salon) #game .tool.undo, html:not(.salon) #game .tool.dice { background: var(--shine), #94a266; box-shadow: var(--b3d), 0 4px 0 #75834b; }
-  html:not(.salon) #game .tool.undo:disabled { box-shadow: none; }
-  html:not(.salon) #game .tool:not(:disabled):active { box-shadow: var(--b3d), 0 1px 0 #55613a; }
+  /* Back and the worn tile are the closet green; trash, undo, dice, All Done, the gear, and full screen keep their own colors (Mac, Jan 1, 2027) */
+  html:not(.salon) #game .tool.town.back { background: var(--shine), #6f7d45; box-shadow: var(--b3d), 0 4px 0 #55613a; }
+  html:not(.salon) #game .tool.town.back:active { box-shadow: var(--b3d), 0 1px 0 #55613a; }
   html:not(.salon) #game .thumb.wearing { border-color: #6f7d45; background: #eef0da; }
   html:not(.salon) #game .thumb.wearing::after { border-color: #6f7d45; }
   html:not(.salon) #game .closet-empty { color: #55613a; }
-  html.closet.dressing #tbSetBtn svg [fill^="#"]:not([fill="#fff"]), html.tutorial #tbSetBtn svg [fill^="#"]:not([fill="#fff"]) { fill: #6f7d45; }
-  html.closet.dressing #fsBtn svg [stroke], html.tutorial #fsBtn svg [stroke] { stroke: #6f7d45; }
   html:not(.salon) #stage { background: linear-gradient(#f5f6e8, #d9dfbd); }
   html:not(.salon) .floor { background: #b9c195; }
   html.closet #tb .tb-me { --e: #b9c195; background: linear-gradient(#fff 35%, #d9dfbd); box-shadow: var(--b3d), 0 4px 0 #b9c195; }   /* the toolbar doll matches the closet while you are in it; sky blue everywhere else */
