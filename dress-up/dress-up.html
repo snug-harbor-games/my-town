@@ -292,6 +292,32 @@
     html.tutorial .tab { min-height: 44px; font-size: 14px; } html.tutorial #tutNext, html.tutorial #doneBtn { min-height: 44px; font-size: 17px; }
     html[data-tstep="skin"] .items { grid-template-columns: repeat(4, 1fr); max-width: 390px; }
   }
+  /* an upright phone (Mac, Jan 1, 2027): the colors stand in two columns beside the doll, the trash, undo, and dice on its other side, and Next in the empty toolbar, so the clothes get the room */
+  @media (orientation: portrait) {
+    html.phone:not(.salon) .stage-wrap .swatches { position: absolute; right: 0; top: 0; bottom: 0; width: calc(50% - 82px); box-sizing: border-box; display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; align-content: start; justify-items: center; padding: 9px 8px; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; background: #fff; box-shadow: 0 10px 30px rgba(120, 60, 120, .15); }
+    html.phone .stage-wrap .swatches .lbl { grid-column: 1 / -1; text-align: center; } html.phone .stage-wrap .sw { width: 54px; height: 54px; }
+    html.phone:not(.salon) .items { grid-template-columns: repeat(4, 1fr); }
+    html.phone.tutorial body #game { padding-bottom: 100px; } html.phone.tutorial .play { position: relative; }
+    html.phone.tutorial #coach { top: -46px; }
+    html.phone.tutorial .stage-wrap { flex: none; height: clamp(230px, 37vh, 310px); padding-top: 42px; box-sizing: border-box; } html.phone.tutorial .stage-wrap .swatches { top: 42px; }
+    html.phone.tutorial .tray { min-height: 0; padding-bottom: 4px; }
+    html.phone.tutorial .tray-line { display: none; }
+    html.phone.tutorial .tray-tools { position: absolute; left: 0; top: 42px; width: 56px; flex-direction: column; gap: 9px; } html.phone.tutorial .tray-tools .tool { flex: none; width: 56px; height: 50px; }
+    html.phone.tutorial .tray-end { position: fixed; left: 14px; bottom: 11px; z-index: 59; padding: 0; margin: 0; } html.phone.tutorial #tutNext, html.phone.tutorial #doneBtn { min-height: 46px; height: 46px; margin: 0; } html.phone.tutorial #doneBtn span { display: inline; }
+  }
+  @media (orientation: landscape) {   /* the same on its side: tools, doll, colors, then the clothes */
+    html.phone:not(.salon) .stage-wrap .swatches { position: absolute; right: 0; top: 0; bottom: 0; width: 142px; box-sizing: border-box; display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; align-content: start; justify-items: center; padding: 9px 8px; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; background: #fff; box-shadow: 0 10px 30px rgba(120, 60, 120, .15); }
+    html.phone .stage-wrap .swatches .lbl { grid-column: 1 / -1; text-align: center; } html.phone .stage-wrap .sw { width: 54px; height: 54px; }
+    html.phone.tutorial body #game { padding: 8px 14px 96px; } html.phone.tutorial .play { position: relative; max-width: none; gap: 14px; margin-top: 8px; }
+    html.phone.tutorial #salonBar { padding: 5px 14px; }
+    html.phone.tutorial .stage-wrap { flex: none; width: 375px; padding: 42px 0 0 68px; box-sizing: border-box; justify-content: flex-start; } html.phone.tutorial .stage-wrap .swatches { top: 42px; }
+    html.phone.tutorial #coach { top: -44px; left: -68px; transform: translate(0, -16px) scale(.8); transform-origin: left; } html.phone.tutorial #coach.show { transform: none; }
+    html.phone.tutorial .tray { min-height: 0; padding: 10px 12px 4px; } html.phone.tutorial .tab { min-height: 44px; }
+    html.phone.tutorial:not(.salon) .items { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } html.phone.tutorial[data-tstep="skin"]:not(.salon) .items { grid-template-columns: repeat(4, 1fr); max-width: 400px; }
+    html.phone.tutorial .tray-line { display: none; }
+    html.phone.tutorial .tray-tools { position: absolute; left: 0; top: 42px; width: 56px; flex-direction: column; gap: 9px; } html.phone.tutorial .tray-tools .tool { flex: none; width: 56px; height: 50px; min-height: 0; }
+    html.phone.tutorial .tray-end { position: fixed; left: 14px; bottom: 11px; z-index: 59; padding: 0; margin: 0; } html.phone.tutorial #tutNext, html.phone.tutorial #doneBtn { min-height: 46px; height: 46px; margin: 0; }
+  }
   @media (prefers-reduced-motion: reduce) { #doneBtn.blink { animation: none; box-shadow: var(--b3d), 0 4px 0 #468a5e, 0 0 0 6px #ffe970; } }
 </style>
 </head>
@@ -4208,6 +4234,7 @@ if (TUTORIAL) {   // first dress up: the buttons move into the clothes box; ever
   const bar = document.getElementById('salonBar'), nm = bar.querySelector('.bldg-name'); bar.className = 'taskbar'; bar.setAttribute('aria-label', 'Choose an outfit');
   nm.textContent = 'Choose an outfit'; bar.querySelector('.bldg').replaceWith(nm);   // no building, so no logo
   tray.prepend(top, line); tray.appendChild(end);
+  if (document.documentElement.classList.contains('phone')) document.body.appendChild(end);   // a phone: Next sits on the toolbar, so it leaves the clothes box (Mac, Jan 1, 2027)
   Object.keys(FILTERS).forEach(c => { FILTERS[c] = []; delete NO_ALL[c]; });
   currentFilter = 'all';
   document.querySelector('.tab[data-cat="hat"] span').textContent = 'Hats';   // so hats are easy to find with the clothes (Mac, Dec 29, 2026)
@@ -4278,10 +4305,11 @@ function markTray() {   // update check marks without redrawing (keeps scroll po
       b.classList.toggle('wearing', wearing[p.cat] === p.id);
     } else { const p = BY_ID[b.dataset.id]; b.classList.toggle('wearing', wearing[p.cat] === p.id); }
   });
-  itemsEl.querySelectorAll('.sw').forEach(w => { const p = BY_ID[w.dataset.id]; w.classList.toggle('on', wearing[p.cat] === p.id); });
+  document.querySelectorAll('.play .sw').forEach(w => { const p = BY_ID[w.dataset.id]; w.classList.toggle('on', wearing[p.cat] === p.id); });
 }
+const sideColors = () => !SALON && document.documentElement.classList.contains('phone');   // a phone: the colors go beside the doll (Mac, Jan 1, 2027)
 function showSwatches(key) {
-  itemsEl.querySelectorAll('.swatches').forEach(x => x.remove());
+  document.querySelectorAll('.play .swatches').forEach(x => x.remove());
   itemsEl.querySelectorAll('.thumb.open').forEach(x => x.classList.remove('open'));
   openGroup = key;
   if (!key) return;
@@ -4301,6 +4329,7 @@ function showSwatches(key) {
     w.addEventListener('click', () => { if (wearing[p.cat] !== p.id) wear(p.id, true); else takeOff(p.cat); });   // tap the worn color again to take it off
     bar.appendChild(w);
   });
+  if (sideColors()) { document.querySelector('.stage-wrap').appendChild(bar); return markTray(); }
   // place the bar after the last tile in the same row as the opened tile
   const tiles = [...itemsEl.querySelectorAll('.thumb')]; const top = tile.offsetTop;
   let after = tile; tiles.forEach(t => { if (t.offsetTop === top) after = t; });
@@ -4308,7 +4337,7 @@ function showSwatches(key) {
   markTray();
 }
 function renderTray() {
-  itemsEl.innerHTML = '';
+  itemsEl.innerHTML = ''; document.querySelectorAll('.stage-wrap .swatches').forEach(x => x.remove());
   const seen = new Set();
   PIECES.filter(p => !PAIRED.has(p.id) && (p.tab || p.cat) === currentCat && (currentFilter === 'all' || (TAGS[p.id] || []).includes(currentFilter))).filter(p => {
     const k = groupKey(p); if (!k) return true; if (seen.has(k)) return false; seen.add(k); return true;
@@ -4332,6 +4361,7 @@ function renderTray() {
     itemsEl.appendChild(b);
   });
   itemsEl.insertAdjacentHTML('beforeend', '<div class="closet-empty' + (itemsEl.children.length ? ' under' : '') + '">Buy more at the Department Store.</div>');   // on its own row under what you own (Mac, Dec 26, 2026)
+  if (!openGroup && sideColors()) { const w = [...itemsEl.querySelectorAll('.thumb.wearing[data-group]')].find(b => GROUPS[b.dataset.group].length > 1); if (w) openGroup = w.dataset.group; }   // the colors of what the doll has on are there right away
   if (openGroup) showSwatches(itemsEl.querySelector('.thumb[data-group="' + CSS.escape(openGroup) + '"]') ? openGroup : null);
 }
 
@@ -5270,7 +5300,7 @@ function tutGo(n) {
   document.documentElement.dataset.tstep = s.id;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('off', !s.tabs.includes(t.dataset.cat)));
   undoStack.length = 0; document.getElementById('undoBtn').disabled = !n;   // with nothing to undo in this step, Go back goes to the step before (Mac, Jan 1, 2027)
-  if (s.id === 'skin') { openGroup = null; renderSkins(); itemsEl.scrollTop = 0; } else document.querySelector('.tab[data-cat="' + s.tabs[0] + '"]').click();
+  if (s.id === 'skin') { openGroup = null; document.querySelectorAll('.stage-wrap .swatches').forEach(x => x.remove()); renderSkins(); itemsEl.scrollTop = 0; } else document.querySelector('.tab[data-cat="' + s.tabs[0] + '"]').click();
   if (T_STEPS[n + 1]) document.getElementById('tutNext').textContent = 'Next: ' + T_STEPS[n + 1].name;
   drawTutBar(true); tutCheck();
 }
