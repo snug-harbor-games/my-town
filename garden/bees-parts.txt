@@ -1,0 +1,110 @@
+@@CSS@@
+  #play { touch-action: none; } #room { cursor: pointer; }
+  .bl.in { animation: popIn .6s cubic-bezier(.3, 1.5, .5, 1) backwards; transform-box: fill-box; transform-origin: center; }
+  #meet .done-panel { width: min(94%, 740px); align-items: center; gap: 30px; padding: 30px 38px; } #meet .ad-doll { height: min(38vh, 290px); padding: 14px 12px 6px; box-sizing: border-box; } #meet { align-items: center; padding: 0; }
+  #meet h3 { margin: 0; font-size: clamp(24px, 4.4vw, 42px); color: #9a6712; } #meet .ad-body { gap: 16px; }
+  @media (max-width: 560px) { #meet .done-panel { flex-direction: column; gap: 10px; padding: 16px; } #meet .ad-doll { height: min(22vh, 160px); } }
+  @container (max-width: 620px) { #meet .done-panel { flex-direction: row; width: 94%; gap: 10px; padding: 10px 14px; border-radius: 18px; } #meet .ad-doll { height: 150px; padding: 6px; } #meet .ad-body { gap: 6px; } #meet h3 { font-size: 20px; } #meet .ad-career { font-size: 12px; padding: 3px 12px; } #meet .ad-say { font-size: 12px; } #meet .ok { min-width: 0; height: 36px; padding: 0 18px; font-size: 15px; } }
+@@HTML@@
+    <div class="overlay" id="meet" aria-hidden="true">
+      <div class="panel done-panel" role="dialog" aria-labelledby="meetT">
+        <img class="ad-doll" id="meetDoll" alt="The beekeeper">
+        <div class="ad-body"><div class="ad-career">MEET A</div><h3 id="meetT">Beekeeper</h3><p class="ad-say">Beekeepers take care of bees. Bees carry pollen from flower to flower, and that helps fruit grow.</p><button class="ok" id="meetGo">Let's help!</button></div>
+      </div>
+    </div>
+@@JS@@
+// ---------- the bee job (Mac, Jan 1, 2027): fly a bee from a blossom to another of the same kind, and the pollen it carries turns that one into fruit; three rounds, $10 ----------
+// The bee follows your finger or the mouse while you press, flies to a place you tap, or flies with the arrow keys. It never stings. The garden picture has bare bushes; the blossoms are put on here.
+const G = id => document.getElementById(id);
+const KINDS = { strawberry: ['strawberry', 'strawberries', 120], tomato: ['tomato', 'tomatoes', 135], eggplant: ['eggplant', 'eggplants', 175], apple: ['apple', 'apples', 145], orange: ['orange', 'oranges', 145] };
+const BUSH = [[495, 528, 150], [990, 528, 150], [1485, 528, 150], [247, 850, 165], [699, 850, 165], [1183, 850, 165]];   // the middle of each bush, and how big a blossom is there
+const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const K = mix(Object.keys(KINDS)), ROUNDS = [[K[0]], [K[1], K[2]], [K[3], K[4], K[0]]];
+let planting = true, drag = null, lastSwipe = null, round = 0, spots = [], carry = null, ended = false;
+window.tbBusy = () => planting;
+const bee = { x: 1640, y: 840, tx: 1640, ty: 840, face: -1, rest: 0, hold: false }, keys = {};
+const swipe = (x, y, dx, dy) => { swipeHint(G('fx'), x, y, dx, dy, 1); lastSwipe = [x, y, dx, dy]; };
+addEventListener('load', () => tbUnsure('#play', () => {
+  if (busy || bee.hold || !lastSwipe) return null;
+  const [x, y, dx, dy] = lastSwipe; return { k: lastSwipe.join(), from: tbAt(room, x, y), to: tbAt(room, x + dx, y + dy) };
+}));
+function scene() {
+  room.innerHTML = `<defs>
+    <filter id="glowF" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="11.6" result="out"/><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="in"/>
+      <feComposite in="out" in2="in" operator="out" result="ring0"/><feGaussianBlur in="ring0" stdDeviation="1.3" result="ring"/>
+      <feFlood flood-color="#ffe970" flood-opacity=".82"/><feComposite in2="ring" operator="in" result="r"/>
+      <feFlood flood-color="#ffe970" flood-opacity=".25"/><feComposite in2="in" operator="in" result="f"/>
+      <feMerge><feMergeNode in="f"/><feMergeNode in="r"/></feMerge>
+    </filter></defs><image href="${ART.bg}" x="0" y="0" width="2000" height="1116" preserveAspectRatio="none"/><g id="things"></g>
+    <g id="bee" pointer-events="none"><g id="beeIn">${beeArt()}<g id="pollen"></g></g></g><g id="fx" pointer-events="none"></g>`;
+}
+const BEE = 150, beeArt = () => { const [W, H] = SIZE.bee, w = BEE * W / H; return `<image href="${ART.bee}" x="${-w / 2}" y="${-BEE / 2}" width="${w}" height="${BEE}"/>`; };
+const center = (key, h) => { const [W, H] = SIZE[key], q = h / Math.max(W, H); return `<image href="${ART[key]}" x="${-W * q / 2}" y="${-H * q / 2}" width="${W * q}" height="${H * q}"/>`; };
+function draw(i, pop) {
+  const s = spots[i], [x, y, h] = BUSH[s.b], art = s.fruit ? center('food-' + s.k, KINDS[s.k][2]) : center('blossom-' + s.k, h); let g = T('bl-' + i); if (g) g.remove();
+  g = add(`<g class="thing" data-id="bl-${i}" transform="translate(${x} ${y})"><g class="bl ${pop ? 'in' : ''}"><g class="ring" filter="url(#glowF)">${art}</g><g class="art">${art}</g></g></g>`, G('things'));
+  if (s.fruit) { const t = KINDS[s.k][0]; add(tag(0, KINDS[s.k][2] / 2 + 12, t[0].toUpperCase() + t.slice(1), '#4c8a45', 26), g); }
+}
+const glow = () => spots.forEach((s, i) => T('bl-' + i).classList.toggle('on', !carry && !s.fruit && !s.gave));   // with pollen on board nothing glows: you find the same kind yourself
+async function start() {
+  ended = false; carry = null; G('pollen').innerHTML = ''; G('things').innerHTML = '';
+  const B = mix([0, 1, 2, 3, 4, 5]); spots = mix(ROUNDS[round].flatMap(k => [k, k])).map((k, i) => ({ k, b: B[i] }));
+  spots.forEach((s, i) => draw(i, true)); beep([], 'pop'); await wait(700); busy = false; next();
+}
+function next() {
+  step = carry ? 1 : 0; drawTasks(true); glow();
+  const i = carry ? spots.findIndex(s => s.k === carry.k && s !== carry && !s.fruit) : spots.findIndex(s => !s.fruit && !s.gave), [x, y] = BUSH[spots[i].b];
+  guide(carry ? 'Take the pollen to the same kind of flower.' : 'Fly the bee to a flower.');
+  if (round === 0) swipe(bee.x, bee.y, x - bee.x, y - bee.y); else lastSwipe = [bee.x, bee.y, x - bee.x, y - bee.y];
+}
+const GOLD = ['#ffd23d', '#ffc21a', '#ffe06b'];
+function puff(x, y, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, r = 40 + Math.random() * 60, p = add(`<circle cx="${x}" cy="${y}" r="${4 + Math.random() * 5}" fill="${rnd(GOLD)}"/>`, G('fx')); p.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r}px)`, opacity: 0 }], { duration: 600 + Math.random() * 300, easing: 'ease-out' }).onfinish = () => p.remove(); } }
+async function visit(i) {
+  const s = spots[i], [x, y] = BUSH[s.b]; if (s.fruit || s === carry) return;
+  if (carry && s.k !== carry.k) { s.no = true; shakeIt(T('bl-' + i).firstElementChild); beep(SAD, 'bad'); guide('Find a flower that looks the same.'); return; }
+  busy = true; quiet(); swipeHintOff(); bee.hold = false; bee.tx = x; bee.ty = y - 46; await wait(450); puff(x, y, 16);
+  if (!carry) {   // pollen sticks to the bee
+    G('pollen').innerHTML = [[-16, 50], [0, 57], [17, 52], [30, 44], [-30, 42], [8, 44], [-8, 43], [42, 34]].map(([a, b], n) => `<circle cx="${a}" cy="${b}" r="${7 + n % 3}" fill="${GOLD[n % 3]}"/>`).join('');
+    beep(GOOD, 'good'); s.gave = true; carry = s; await wait(600); busy = false; return next();
+  }
+  G('pollen').innerHTML = ''; step = 2; drawTasks(true); await wait(500); bee.ty = y - 150; await wait(350);
+  s.fruit = true; draw(i, true); beep(GOOD, 'good'); starBurst(x, y); guide(`The flower grew into ${/^[aeiou]/.test(s.k) ? 'an' : 'a'} ${KINDS[s.k][0]}!`); carry = null; await wait(2000);
+  if (spots.some(p => !p.fruit && !p.gave)) { busy = false; return next(); }
+  ended = true; if (++round < 3) { quiet(); G('things').style.transition = 'opacity .5s'; G('things').style.opacity = 0; await wait(550); G('things').innerHTML = ''; G('things').style.opacity = 1; return start(); }
+  step = STEPS.length; drawTasks(); tbTrophy(['gd4']); payMe(10, 'Helped the bees at the Garden Center', 'Bees carry pollen from flower to flower. That is how flowers turn into fruit!', 'Fly again');
+}
+// flying: smooth, and never faster than a bee you can follow
+let was = 0;
+function fly(now) {
+  const dt = Math.min(.05, (now - was) / 1000 || 0); was = now;
+  const kx = (keys.ArrowRight || 0) - (keys.ArrowLeft || 0), ky = (keys.ArrowDown || 0) - (keys.ArrowUp || 0);
+  if (!busy && (kx || ky)) { bee.tx = bee.x + kx * 110; bee.ty = bee.y + ky * 110; }
+  bee.tx = Math.max(90, Math.min(1910, bee.tx)); bee.ty = Math.max(110, Math.min(990, bee.ty));
+  const dx = bee.tx - bee.x, dy = bee.ty - bee.y, d = Math.hypot(dx, dy), v = Math.min(900, d * 6), m = d ? Math.min(1, v * dt / d) : 0; bee.x += dx * m; bee.y += dy * m;
+  if (Math.abs(dx) > 14) bee.face = dx > 0 ? 1 : -1;
+  const el = G('bee'); if (el) { el.setAttribute('transform', `translate(${bee.x} ${bee.y + Math.sin(now / 170) * 6})`); G('beeIn').setAttribute('transform', `scale(${bee.face} 1) rotate(${Math.max(-10, Math.min(10, v / 90)) * (dy > 0 ? 1 : -.4)}) scale(1 ${1 + Math.sin(now / 28) * .012})`); }
+  if (!busy && !ended) {   // it lands on a flower it slows down over, never on one it only flies past
+    const i = spots.findIndex(s => Math.hypot(BUSH[s.b][0] - bee.x, BUSH[s.b][1] - 20 - bee.y) < 95);
+    spots.forEach((s, n) => { if (n !== i) s.no = false; });
+    if (i >= 0 && v < 330 && !spots[i].no) { bee.rest += dt; if (bee.rest > .18) { bee.rest = 0; visit(i); } } else bee.rest = 0;
+  }
+  requestAnimationFrame(fly);
+}
+const aim = e => { const p = svgPt(e); bee.tx = p.x; bee.ty = p.y; };
+room.addEventListener('pointerdown', e => { swipeHintOff(); if (busy) return; e.preventDefault(); try { room.setPointerCapture(e.pointerId); } catch (err) {} bee.hold = true; aim(e); });
+room.addEventListener('pointermove', e => { if (bee.hold && !busy) aim(e); });
+['pointerup', 'pointercancel'].forEach(n => room.addEventListener(n, () => { bee.hold = false; }));
+addEventListener('keydown', e => { if (!/^Arrow/.test(e.key)) return; e.preventDefault(); keys[e.key] = 1; swipeHintOff(); });
+addEventListener('keyup', e => { if (/^Arrow/.test(e.key)) { keys[e.key] = 0; if (!busy) { bee.tx = bee.x; bee.ty = bee.y; } } }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
+function home() {
+  busy = true; scene(); requestAnimationFrame(fly); const m = G('meet'); G('meetDoll').src = ART.doll;
+  let again = false; try { again = sessionStorage.getItem('bees.again'); sessionStorage.removeItem('bees.again'); } catch (e) {}
+  if (again) return start();
+  m.classList.add('open'); m.setAttribute('aria-hidden', 'false'); G('meetGo').onclick = () => { beep(TICK); m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); start(); };
+}
+document.getElementById('adAgain').addEventListener('click', () => { try { sessionStorage.setItem('bees.again', 1); } catch (e) {} }, true);
+@@ICONS@@
+  fly: fit('bee', 44), pollen: fit('blossom-apple', 42), fruit: fit('food-apple', 42),
+@@STEPS@@
+[['fly', 'Fly'], ['pollen', 'Pollen'], ['fruit', 'Fruit']]

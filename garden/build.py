@@ -1,6 +1,6 @@
-"""Rebuild garden/garden.html from the game starter, the game's code (garden/game-parts.txt) and its pictures.
+"""Rebuild garden/garden.html (and flowers.html and bees.html, below) from the game starter, the game's code (garden/game-parts.txt) and its pictures.
 python3 garden/build.py   (run from the My Game folder). Pictures: garden/cut_art.py (Mac's three sheets), garden-art/greenhouse-room.jpg, and the Waste and Recycling Center's watering can."""
-import base64, io, json, os, sys
+import base64, io, json, os, re, sys
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageFilter
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, 'tools')
@@ -34,10 +34,44 @@ for y in range(700, 800):
         if r < 158 and g < 112: Q[x, y] = 255
 soil = soil.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.GaussianBlur(1)); w = Image.new('RGBA', room.size, 'white'); w.putalpha(soil); add('soil', w)
 add('logo', Image.open('items/logo-garden-center.webp')); [add('food-' + f, Image.open(f'items/food-{f}.webp').convert('RGBA')) for f in ('carrot', 'broccoli', 'strawberry', 'eggplant', 'tomato', 'corn')]; add('toRestaurant', Image.open('items/logo-restaurant.webp')); add('toShare', Image.open('items/logo-food-share.webp')); add('gardener', Image.open('items/career-gardener.webp')); add('can', Image.open('waste-center/art/items/can.png').convert('RGBA'))
+JOB2 = ('stem-', 'wrap-', 'bow-', 'bee', 'blossom-')   # the flower shop's and the bees' own pictures
 for f in sorted(os.listdir('garden/art')):
+    if f.startswith(JOB2): continue
     add(f[:-5], Image.open('garden/art/' + f).convert('RGBA'), q=92, maxw=920)
 with ThreadPoolExecutor(4) as ex:
     for key, url, size in ex.map(save, JOBS): ART[key], SIZE[key] = url, size
 art = 'const ART = {\n' + ''.join(f"  '{k}': '{v}',\n" for k, v in ART.items()) + '};\nconst SIZE = ' + json.dumps(SIZE) + f';\nconst NEAR = {list(NEAR)}, BOX_AT = {AT};\n'
 page = page.replace('const ART = {};\n', art, 1).replace('// ---------- The game ----------\n', '// ---------- The game ----------\n' + js.strip('\n') + '\n', 1).replace('<h2>Garden Center</h2>', '', 1)
 open('garden/garden.html', 'w').write(page); print('built garden.html', len(ART), 'pictures', round(len(page) / 1e6, 2), 'MB')
+
+
+# ---------- the flower shop (garden/flowers.html) and the bees (garden/bees.html), Jan 1, 2027: the Grow job's styles and helpers, each with its own parts file. Pictures cut by garden/cut_flowers.py ----------
+def one(s, a, b): assert s.count(a) == 1, a; return s.replace(a, b)
+def job(name, career, title, loading, back):
+    parts = open(f'garden/{name}-parts.txt').read(); get = lambda k: re.search(rf'@@{k}@@\n(.*?)(?=\n@@[A-Z]+@@\n|\Z)', parts, re.S).group(1)
+    pg = open('tools/game-starter.html').read(); ld = open('tools/loading.html').read().replace('Getting ready...', loading)
+    for k, v in {'TITLE': title, 'BUILDING': 'garden', 'BUILDING_NAME': 'Garden Center', 'COLOR': '#c98a1f', 'SAVEKEY': 'gardenJobs', 'LOADING': ld, 'TOOLBAR': toolbar}.items(): pg = pg.replace('{{%s}}' % k, v)
+    pg = pg.replace('</style>', css + get('CSS') + '\n</style>', 1)
+    h = html[:html.index('    <div class="buy-at"')] + get('HTML') + '\n' + html[html.index('    <div class="overlay" id="allDone"'):]
+    h = one(one(one(h, 'The gardener', 'The ' + career.lower()), '>Gardener<', f'>{career}<'), 'Planting boxes in the greenhouse', title)
+    a = pg.index('  <div class="play" id="play">'); b = pg.index('</div>', a) + 6; pg = pg[:a] + h.strip('\n') + pg[b:]
+    head = js[js.index('// how wide a label'):js.index('// ---------- the garden: three boxes')]; tail = js[js.index('// ---------- task bar ----------'):]
+    tail = re.sub(r"  seed: fit.*?\n(?=  check:)", lambda m: get('ICONS') + '\n', tail, 1, re.S); tail = re.sub(r'const STEPS = .*?;\n', lambda m: f"const STEPS = {get('STEPS')};\n", tail, 1)
+    tail = one(one(tail, 'ART.gardener', 'ART.doll'), '../index.html#garden', '../index.html#' + back)
+    i = tail.index("{ const ic = document.querySelector('#tbCard"); k = tail.index('placeBack(); drawTasks(); home();'); tail = tail[:i] + tail[k:]
+    if name == 'bees': a = tail.index('// ---------- dragging: press'); b = tail.index('function starPts'); tail = tail[:a] + tail[b:]   # the bee flies; nothing is carried
+    ART.clear(); SIZE.clear(); JOBS.clear(); add('logo', Image.open('items/logo-garden-center.webp')); add('doll', Image.open(f'items/career-{career.lower()}.webp'))
+    if name == 'flowers':
+        box = (0, 226, 1150, 868); src = open('tools/garden_rooms.py').read(); ns = {}; exec(src[:src.index('boxes = poly(')], ns)   # the same outline as the glow in the room
+        r = Image.open('garden-art/shop-room.jpg').convert('RGB').crop((0, TOP, 2000, TOP + 1116)); add('bg', sharp(r.crop(box), 3740, 2087), q=88)
+        w = Image.new('RGBA', (2000, 1116), 'white'); w.putalpha(ns['stand'].crop(box).resize((2000, 1116), Image.LANCZOS)); add('stand', w)
+    else:
+        add('bg', sharp(Image.open('garden-art/flower-garden.jpg').convert('RGB').crop((0, TOP, 2000, TOP + 1116)), 3740, 2087), q=88); [add('food-' + f, Image.open(f'items/food-{f}.webp').convert('RGBA')) for f in ('strawberry', 'tomato', 'eggplant', 'apple', 'orange')]
+    for f in sorted(os.listdir('garden/art')):
+        if f.startswith(JOB2[:3] if name == 'flowers' else JOB2[3:]): add(f[:-5], Image.open('garden/art/' + f).convert('RGBA'), q=92)
+    with ThreadPoolExecutor(4) as ex:
+        for key, url, size in ex.map(save, list(JOBS)): ART[key], SIZE[key] = url, size
+    art = 'const ART = {\n' + ''.join(f"  '{k}': '{v}',\n" for k, v in ART.items()) + '};\nconst SIZE = ' + json.dumps(SIZE) + ';\n'
+    pg = pg.replace('const ART = {};\n', art, 1).replace('// ---------- The game ----------\n', '// ---------- The game ----------\n' + (head + get('JS') + '\n\n' + tail).strip('\n') + '\n', 1).replace('<h2>Garden Center</h2>', '', 1)
+    open(f'garden/{name}.html', 'w').write(pg); print(f'built {name}.html', len(ART), 'pictures', round(len(pg) / 1e6, 2), 'MB')
+job('flowers', 'Florist', 'Flower shop', 'Opening the flower shop...', 'garden'); job('bees', 'Beekeeper', 'Flower garden', 'Opening the flower garden...', 'gardenGreen')

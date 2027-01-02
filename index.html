@@ -2074,6 +2074,8 @@
     { id: 'sanitation', name: 'Sanitation Worker', c: '#468a5e', e: '#356b48', room: 'waste', done: /Waste and Recycling/i, text: 'Sanitation workers pick up our trash and recycling. They help keep our town clean and healthy.' },
     { id: 'police', name: 'Police Officer', c: '#3d5278', e: '#283a5a', room: 'police', done: /at the Police Station/i, text: 'Police officers help people and keep our town safe.' },   // Lost and Found (Mac, Dec 29, 2026)
     { id: 'gardener', name: 'Gardener', c: '#c98a1f', e: '#9a6712', room: 'gardenGreen', done: /^Planted .+ at the Garden Center/i, text: 'Gardeners plant seeds and take care of plants. They grow food and flowers.' },   // the Grow job (Mac, Jan 1, 2027)
+    { id: 'florist', name: 'Florist', c: '#c98a1f', e: '#9a6712', room: 'garden', done: /^Made bouquets at the Garden Center/i, text: 'Florists put flowers together to make bouquets. They help people find the right flowers.' },   // the flower shop (Mac, Jan 1, 2027)
+    { id: 'beekeeper', name: 'Beekeeper', c: '#c98a1f', e: '#9a6712', room: 'gardenBees', done: /^Helped the bees at the Garden Center/i, text: 'Beekeepers take care of bees. Bees help fruits, vegetables, and flowers grow.' },   // the flower garden (Mac, Jan 1, 2027)
     { id: 'scientist', name: 'Scientist', c: '#2f8ca3', e: '#226b7d', room: 'schoolScience', done: /Science Lab at the School/i, text: 'Scientists study the natural world. They ask questions and test things to find answers.' },   // the School (Mac, Dec 18, 2026)
     // the School's other careers (Mac, Dec 18, 2026): on the dashboard now, not checked off until their own jobs are built (then done matches the job's pay words)
     { id: 'teacher', name: 'Teacher', c: '#2f8ca3', e: '#226b7d', room: 'schoolHomeroom', done: /Homeroom at the School/i, text: 'Teachers help people learn new things.' },
@@ -2105,6 +2107,8 @@
     landfill: ['Environmental Engineer Outfit', 'set_environmental', ['outfit_environmental', 'shoe_work']],   // comes with fixing the landfill in the Engineering Lab (Mac, Dec 22, 2026); not a room, only this career's key
     schoolMusic: ['Musician Outfit', 'set_musician', ['outfit_musician', 'shoe_coral_blackgray']], schoolArt: ['Artist Outfit', 'set_artist', ['outfit_artist', 'shoe_chelsea']],
     gardenGreen: ['Gardener Outfit', 'set_gardener', ['outfit_gardener', 'shoe_work']],   // (Mac, Jan 1, 2027)
+    garden: ['Florist Outfit', 'set_florist', ['outfit_florist', 'shoe_oxford_darkbrown']],   // (Mac, Jan 1, 2027)
+    gardenBees: ['Beekeeper Outfit', 'set_beekeeper', ['outfit_beekeeper', 'shoe_work']],   // no room of its own: the flower garden is its game
     police: ['Police Uniform', 'set_police', ['outfit_police', 'shoe_dress_police']],   // out of the store (Mac, Dec 29, 2026); earned with a job at the Police Station
   };
   const giveUniform = room => { const L = data.closet = data.closet || []; ((UNIFORMS[room] || [])[2] || []).forEach(p => { if (!/^shoe_/.test(p) && !L.includes(p)) L.push(p); }); };   // the outfit only: its shoes are not earned (Mac, Dec 28, 2026)
@@ -2157,6 +2161,7 @@
     cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'logo-restaurant', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ }, scan: { name: 'Hospital scan', w: /^Read scans at the Hospital/ }, pt: { name: 'Physical therapy', w: /^Helped patients move at the Rec Center/ },
     vet: { name: 'Vet Clinic', pic: 'logo-vet-clinic', w: /^Helped .+ at the Vet Clinic/ }, recycle: { name: 'Recycling', w: /^Recycled at/ }, trash: { name: 'Sorting trash', w: /^Sorted trash/ }, compost: { name: 'Compost', w: /^Made compost/ }, engineer: { name: 'Engineering', w: /Engineering Lab at the School/ }, robots: { name: 'Robotics', w: /Robot Course at the School/ }, science: { name: 'Science lab', w: /Science Lab at the School/ }, piano: { name: 'Playing piano', pic: 'trophy-thing-piano', w: /piano at the School/ }, guitar: { name: 'Playing guitar', pic: 'trophy-thing-guitar', w: /guitar at the School/ }, drums: { name: 'Playing drums', w: /drums at the School/ }, art: { name: 'Painting', w: /Art Room at the School/ },
     garden: { name: 'Gardening', fit: 1, pic: 'logo-garden-center', w: /^Planted .+ at the Garden Center/ },
+    florist: { name: 'Making bouquets', pic: 'logo-garden-center', w: /^Made bouquets at the Garden Center/ }, bees: { name: 'Helping bees', pic: 'logo-garden-center', w: /^Helped the bees at the Garden Center/ },
     lostfound: { name: 'Lost and Found', pic: 'junk-umbrella', w: /Lost and Found at the Police Station/ }, findway: { name: 'Find the Way', pic: 'logo-police', w: /find the way home at the Police Station/ }, crossing: { name: 'Safe Crossing', pic: 'logo-police', w: /cross the street at the Police Station/ },
     teacher: { name: 'Teaching', pic: 'first-teacher', w: /Homeroom at the School/ }, crane: { name: 'Crane game', pic: 'logo-play-center', w: /crane game/ }, arcade: { name: 'Arcade games', w: /^Played an arcade game/ }, four: { name: '4 in a Row', pic: 'game-four-in-a-row' }, checkers: { name: 'Checkers', pic: 'game-checkers' }, blocks: { name: 'Block Tower', pic: 'game-block-tower' }, candy: { name: 'Candy Puzzle', pic: 'puzzle-candy' }, park: { name: 'Park Puzzle', pic: 'puzzle-park' },
     shopping: { name: 'Shopping', pic: 'logo-department-store', p: 'the Department Store' }, hair: { name: 'Hair Salon', pic: 'logo-hair-salon', p: 'the Hair Salon' },
@@ -2359,6 +2364,8 @@
     { id: 'pd1', name: 'Police Badge', game: 'Police Station', pic: 1, thing: 'logo-police', at: POLICE, room: 'police', how: 'Finish Lost and Found, Find the Way, and Safe Crossing.', did: 'You finished Lost and Found, Find the Way, and Safe Crossing.' },   // Mac's trophy for all 3 police jobs, Dec 29, 2026
     { id: 'gd1', name: 'Green Thumb', game: 'Garden Center', pic: 1, thing: 'logo-garden-center', at: GARDEN, room: 'gardenGreen', how: 'Grow a plant and pick its food at the Garden Center.', did: 'You grew a plant and picked its food at the Garden Center.' },   // Mac's trophy, Jan 1, 2027
     { id: 'gd2', name: 'Master Gardener', game: 'Garden Center', pic: 1, thing: 'logo-garden-center', at: GARDEN, room: 'gardenGreen', how: 'Grow all 6 foods at the Garden Center.', did: 'You grew all 6 foods at the Garden Center.' },   // Mac's trophy, Jan 1, 2027
+    { id: 'gd3', name: 'Flower Star', game: 'Garden Center', pic: null, thing: 'logo-garden-center', at: GARDEN, room: 'garden', how: 'Make 3 bouquets at the Garden Center.', did: 'You made 3 bouquets at the Garden Center.' },   // the standard cup until Mac's picture comes (Jan 1, 2027)
+    { id: 'gd4', name: 'Bee Hero', game: 'Garden Center', pic: null, thing: 'logo-garden-center', at: GARDEN, room: 'gardenGreen', how: 'Help the bees grow fruit at the Garden Center.', did: 'You helped the bees grow fruit at the Garden Center.' },
     { id: 'pn1', name: 'Piano Star', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play a piano song on the beat.', did: 'You played a piano song on the beat.' },   // then the piano has harder songs (school/game-parts.txt SONGS; Mac, Dec 18, 2026)
     { id: 'pn2', name: 'Master Pianist', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play all 4 piano songs on the beat.', did: 'You played all 4 piano songs on the beat.' },   // Mac, Dec 20, 2026
     { id: 'gt1', name: 'Guitar Star', game: 'Guitar', pic: 1, thing: 'trophy-thing-guitar', at: SCHOOL, room: 'schoolMusic', how: 'Play a guitar song on the beat.', did: 'You played a guitar song on the beat.' },   // Mac's trophies, Dec 22, 2026
@@ -3481,18 +3488,18 @@ const gardenCrate = id => {
 };
 const gardenGuide = () => { const B = gardenBoxes(), r = B.find(b => b.stage > 1); return { spots: ['boxes'], text: r ? `Your ${r.f[3]} ${/^(broccoli|corn)$/.test(r.food) ? 'is' : 'are'} ready to pick! Tap the boxes.` : 'Tap the planting boxes.', x: 1000, y: 560, noArrow: !!B.length }; };
 const ROOMS = {
-  // The Garden Center (Mac, Jan 1, 2027): the flower shop, and the greenhouse through its glass doors. Three jobs to come (ideas/garden-center-plan.md): the flower shop, growing food in the boxes, and the bees in the flower garden
+  // The Garden Center (Mac, Jan 1, 2027): the flower shop, and the greenhouse through its glass doors. Three jobs: the flower shop (garden/flowers.html), growing food in the boxes, and the bees in the flower garden (garden/bees.html)
   garden: {
     name: 'Garden Center', view: [2000, 1116], img: GARDEN_SHOP,
     bar: { logo: 'items/logo-garden-center.webp', bg: 'linear-gradient(160deg, #fffcf3 0%, #fbf0d6 55%, #f3dfb0 100%)' },
     guide: { spots: ['doors'], text: 'Tap the doors to see the greenhouse.', x: 0, y: 0, noArrow: true, free: true },
-    spots: [gardenSpot('flowers', 'Flower shop', { soon: true }), gardenSpot('doors', 'Greenhouse', { room: 'gardenGreen' })],
+    spots: [gardenSpot('flowers', 'Flower shop', { link: 'garden/flowers.html' }), gardenSpot('doors', 'Greenhouse', { room: 'gardenGreen' })],
   },
   gardenGreen: {
     home: 'garden',
     name: 'Garden Center', view: [2000, 1116], img: GARDEN_GREEN,
     bar: { logo: 'items/logo-garden-center.webp', bg: 'linear-gradient(160deg, #fffcf3 0%, #fbf0d6 55%, #f3dfb0 100%)' },
-    spots: [gardenSpot('garden', 'Flower garden', { soon: true }), gardenSpot('boxes', 'Planting boxes', { link: 'garden/garden.html' })],   // the boxes stand in front of the door; they open the Grow job (Mac, Jan 1, 2027)
+    spots: [gardenSpot('garden', 'Flower garden', { link: 'garden/bees.html' }), gardenSpot('boxes', 'Planting boxes', { link: 'garden/garden.html' })],   // the boxes stand in front of the door; they open the Grow job (Mac, Jan 1, 2027)
   },
   // The Police Station's front room (Mac, Dec 29, 2026). Three jobs (ideas/police-station-plan.md): Lost and Found opens police/police.html, Find the Way opens police/police.html#map, Safe Crossing opens police/police.html#cross
   police: {
@@ -4094,7 +4101,8 @@ const CAREERS = {
   // the gardener (Mac, Jan 1, 2027): their sun hat is only on this card
   gardenGreen: { title: 'Gardener', kicker: 'MEET A', color: '#c98a1f', shadow: '#9a6712', go: "Let's help!", img: 'items/career-gardener.webp?v=3',
          text: 'Gardeners plant seeds and take care of plants. They grow food and flowers. Help the gardener grow fruits and vegetables!' },
-  garden: { title: 'Garden Center', kicker: 'WELCOME TO THE', color: '#c98a1f', shadow: '#9a6712', go: "Let's go!", logo: true, img: 'items/logo-garden-center.webp', text: 'A place to grow plants, flowers, and food.' },   // the Gardener's card is in the greenhouse (Mac, Jan 1, 2027)
+  garden: { title: 'Florist', kicker: 'MEET A', color: '#c98a1f', shadow: '#9a6712', go: "Let's help!", img: 'items/career-florist.webp',
+         text: 'Florists put flowers together to make bouquets. Help the florist fill 3 orders!' },   // the Gardener's card is in the greenhouse, the Beekeeper's in their game (Mac, Jan 1, 2027)
   // the School's career cards (Mac, Dec 18, 2026): one in each room
   // the hallway only welcomes you; the teacher meets you in the Homeroom, where their job is, so the Teacher is met and earned there (Mac, Dec 29, 2026)
   school: { title: 'School', kicker: 'WELCOME TO THE', color: '#2f8ca3', shadow: '#226b7d', go: "Let's go!", logo: true, img: SCHOOL_LOGO, text: 'Pick a room and see what you can learn!' },
@@ -5973,9 +5981,9 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   // What kids learn: the subjects, then each grade with the national or Colorado standard it goes with (Mac, Dec 28 and 29, 2026).
   // Subject: [name, ring color, picture, how big it is in its circle, bullets]. Pictures are ones already in the game.
   const it = n => 'items/' + n + '.webp', AREAS = {
-    math: ['Math', '#4c6fc4', it('act-arcade'), '78%', ['Add and subtract, starting with small numbers', 'Find the missing number in a problem', 'Practice times tables when ready', 'Learn what a clock\u2019s short and long hands show, set them, and work out what time it will be later', 'Find what comes next in a pattern', 'Cut a whole into equal parts, such as halves and fourths', 'Find a wrong answer and fix it', 'Get harder or easier problems to fit how they are doing']],
+    math: ['Math', '#4c6fc4', it('act-arcade'), '78%', ['Add and subtract, starting with small numbers', 'Count flowers to fill an order', 'Find the missing number in a problem', 'Practice times tables when ready', 'Learn what a clock\u2019s short and long hands show, set them, and work out what time it will be later', 'Find what comes next in a pattern', 'Cut a whole into equal parts, such as halves and fourths', 'Find a wrong answer and fix it', 'Get harder or easier problems to fit how they are doing']],
     reading: ['Reading and spelling', '#b0573c', it('junk-notebook'), '70%', ['See a picture, hear the word, and spell it, one letter at a time', 'Match sounds to letters', 'Move from 3-letter words to longer ones', 'Choose the word that fits a sentence', 'Read or listen to clues and find the one thing that fits them all']],
-    science: ['Science', '#2f8ca3', it('og-science'), '74%', ['Test materials to find the best one for an umbrella, a window, or a pillow', 'Learn words like waterproof, transparent, flexible, and reflective', 'See what happens when a test does not work, then try again', 'Plant seeds, then give them water and sunlight so they grow']],
+    science: ['Science', '#2f8ca3', it('og-science'), '74%', ['Test materials to find the best one for an umbrella, a window, or a pillow', 'Learn words like waterproof, transparent, flexible, and reflective', 'See what happens when a test does not work, then try again', 'Plant seeds, then give them water and sunlight so they grow', 'See how bees carry pollen so flowers turn into fruit']],
     engineering: ['Engineering', '#d3832f', it('act-engineer'), 0, ['Ask, plan, create, and test to solve a problem', 'Learn how trash can pollute water and build a way to stop it', 'Put the steps of a plan in the right order', 'Compare what changed before and after']],
     coding: ['Coding', '#6b7a8c', it('act-robots'), '68%', ['Guide a robot through a course with arrows', 'Plan a path and write the code for it', 'Run the code to see if it works', 'Find the mistake in code and fix it']],
     earth: ['Caring for Earth', '#46805f', WASTE_LOGO, 'logo', ['Sort recycling and keep it out of the trash', 'Learn what things are made of, such as paper, metal, and plastic', 'See how recycling is made into new things', 'Turn food scraps and leaves into soil that helps plants grow', 'Find out where trash goes']],
@@ -5993,6 +6001,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   // Read from the Colorado Academic Standards (science 2020, social studies, music and visual arts 2022, computer science 2024, health and physical education 2020). Only list what is really in the game.
   const GRADES = [null, [
     ['math', 'Solve problems like 2 + 3 in a space game, with squares to count.', 'Algebra and Functions, K.OA.A', 'Add and subtract small numbers.', 'Perseverance and Resilience'],
+    ['math', 'Read an order, then count out the right flowers for a bouquet.', 'Number and Quantity, K.CC.B', 'Count to find out how many there are.', 'Critical Thinking'],
     ['reading', 'Spell short words like bug and web by picking up letters in a garden maze.', 'Writing and Composition 4', 'Spell simple words by listening to their sounds.', 'Perseverance and Resilience'],
     ['science', 'Flick a basketball gently, then harder, and see how far it goes.', 'Physical Science 1', 'Compare how strong and weak pushes change the way things move.', 'Critical Thinking'],
     ['science', 'Plant a seed in soil, water it, and give it sunlight.', 'Life Science 1', 'Learn that plants need water and light to live and grow.', 'Critical Thinking'],
@@ -6008,6 +6017,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     ['art', 'Mix paints, use a brush, and clean it after.', 'Visual Arts: Invent and Discover to Create 1', 'Explore art tools and materials and use them with care.', 'Creativity and Innovation'],
   ], [
     ['math', 'Add and subtract to break the right rock in a space game.', 'Algebra and Functions, 1.OA.C', 'Add and subtract within 20.', 'Perseverance and Resilience'],
+    ['math', 'Solve a flower order like \u201c6 flowers in all. 2 are sunflowers. The rest are pink tulips.\u201d', 'Algebra and Functions, 1.OA.A', 'Solve word problems with addition and subtraction.', 'Critical Thinking'],
     ['math', 'Hop a rabbit to the clock that says a time like 3:00 or 3:30.', 'Data, Statistics, and Probability, 1.MD.B', 'Tell time in hours and half-hours.', 'Perseverance and Resilience'],
     ['math', 'Cut a pizza into 2 or 4 equal parts.', 'Geometry, 1.G.A', 'Divide shapes into halves and fourths.', 'Critical Thinking'],
     ['reading', 'Listen to a word like frog and find the missing letters.', 'Writing and Composition 4', 'Spell words with common patterns, and use sounds to spell new ones.', 'Perseverance and Resilience'],
@@ -6029,6 +6039,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     ['reading', 'Choose the word that fits a sentence, such as walk or walked.', 'Writing and Composition 4', 'Use correct grammar in sentences.', 'Critical Thinking'],
     ['science', 'Test three materials to find the best one for an umbrella, a pillow, and more.', 'Physical Science 1', 'Test materials to find which has the best properties for a job.', 'Critical Thinking'],
     ['science', 'Grow food from a seed, step by step, with soil, water, and sunlight.', 'Life Science 1', 'Find out if plants need sunlight and water to grow.', 'Critical Thinking'],
+    ['science', 'Fly a bee from flower to flower and see the flowers turn into fruit.', 'Life Science 1', 'Learn how animals help plants by carrying pollen.', 'Critical Thinking'],
     ['coding', "Plan a robot's whole path, then run the code.", 'Computer Science: Computer Programming 1', 'Create programs with steps in order to solve a problem.', 'Critical Thinking'],
     ['careers', 'Recycle, keep trash from polluting water, and pack food for families.', 'Civics 1', 'Look at how ideas and actions can improve a community.', 'Civic Engagement'],
     ['maps', 'Go north, south, east, and west on a town map to take a lost pet home.', 'Geography 1', 'Use map symbols and a compass to find places.', 'Critical Thinking'],
@@ -6054,6 +6065,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   // The national standard for each line above, in the same order (Mac, Dec 29, 2026). Common Core, Next Generation Science, CSTA 2026, national health, C3, personal finance and Core Arts. Keep the same as the website's tools/facts.json.
   const GRADES_US = [null, [
     ["Common Core Math, K.OA.A.2", "Add and subtract within 10, with objects or drawings to help."],
+    ["Common Core Math, K.CC.B.5", "Count out the right number of things, up to 20."],
     ["Common Core Language, L.K.2.D", "Spell simple words by listening to their sounds."],
     ["Next Generation Science Standards, K-PS2-1", "Compare how strong and weak pushes change the way things move."],
     ["Next Generation Science Standards, K-LS1-1", "Learn what plants and animals need to live."],
@@ -6069,6 +6081,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     ["National Core Arts, Visual Arts, VA:Cr2.1.Ka", "Build skills with different art tools and materials."],
   ], [
     ["Common Core Math, 1.OA.C.6", "Add and subtract within 20."],
+    ["Common Core Math, 1.OA.A.1", "Use addition and subtraction within 20 to solve word problems."],
     ["Common Core Math, 1.MD.B.3", "Tell time in hours and half-hours."],
     ["Common Core Math, 1.G.A.3", "Divide shapes into halves and fourths."],
     ["Common Core Language, L.1.2.D", "Spell words with common patterns."],
@@ -6090,6 +6103,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     ["Common Core Language, L.2.1", "Use correct grammar in sentences."],
     ["Next Generation Science Standards, 2-PS1-2", "Test materials to find which has the best properties for a job."],
     ["Next Generation Science Standards, 2-LS2-1", "Find out if plants need sunlight and water to grow."],
+    ["Next Generation Science Standards, 2-LS2-2", "Show how an animal carries pollen from plant to plant."],
     ["CSTA Computer Science, E2-PRO-PD-04", "Create code with steps in order to solve a problem."],
     ["C3 Framework, Social Studies, D2.Civ.14.K-2", "Describe how people have tried to improve their communities."],
     ["C3 Framework, Social Studies, D2.Geo.2.K-2", "Use maps to describe places."],

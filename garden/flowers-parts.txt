@@ -1,0 +1,160 @@
+@@CSS@@
+  /* the order card: big while you read it, then up on the wall while you pick */
+  .order { position: absolute; z-index: 4; box-sizing: border-box; left: 47%; top: 3%; width: 50%; padding: 1.6cqw 2.2cqw; border-radius: 24px; background: #fff; box-shadow: 0 12px 34px rgba(74, 59, 92, .25); color: #4a3b5c; transition: left .5s, top .5s, width .5s, opacity .3s; }
+  .order.big { left: 22%; top: 12%; width: 56%; padding: 3cqw 3.4cqw; } .order.off { opacity: 0; pointer-events: none; }
+  .order h3 { display: flex; align-items: center; gap: .2em; margin: 0 0 .5em; font-size: clamp(14px, 2.3cqw, 40px); color: #b05468; } .order.big h3 { font-size: clamp(17px, 3cqw, 52px); }
+  .order h3 small { margin-left: auto; font-size: .62em; color: #6c5c80; white-space: nowrap; }
+  .order p { display: flex; align-items: center; flex-wrap: wrap; margin: .22em 0; padding: .16em .5em; border-radius: 12px; font-size: clamp(14px, 2.2cqw, 38px); font-weight: bold; line-height: 1.25; transition: background .3s; } .order.big p { font-size: clamp(17px, 3cqw, 52px); }
+  .order p.bad { background: #ffe98a; } .order p img { height: 1.7em; margin-left: .22em; } .order p img:first-of-type { margin-left: .8em; }
+  .order .ok { display: none; margin: .9em auto 0; } .order.big .ok { display: block; }
+  @container (max-width: 620px) {   /* a phone: smaller words, a wider card, and a shorter button, so all of it fits over the counter */
+    .order { padding: 7px 10px; border-radius: 14px; } .order h3 { font-size: 11.5px; margin-bottom: .2em; } .order p { font-size: 11.5px; margin: .05em 0; }
+    .order.big { left: 8%; top: 4%; width: 84%; padding: 10px 14px; } .order.big h3, .order.big p { font-size: 15px; } .order.big .ok { min-width: 0; height: 36px; margin-top: 8px; padding: 0 18px; font-size: 15px; }
+  }
+  .bucket, .put { cursor: grab; } .put { cursor: pointer; }
+@@HTML@@
+    <div class="order off" id="order"></div>
+@@JS@@
+// ---------- the flower shop (Mac, Jan 1, 2027): read an order, pick its flowers out of the buckets, and wrap them; three orders, $10 ----------
+// The view is a close look at garden-art/shop-room.jpg: CROP in garden/build.py. z: each bucket in that picture (middle and half size, 1600 wide).
+const G = id => document.getElementById(id), S = 2000 / 1150;
+const KINDS = {
+  pinktulip: { one: 'pink tulip', many: 'pink tulips', z: [95, 440, 48, 75] }, purpledaisy: { one: 'purple daisy', many: 'purple daisies', z: [185, 412, 46, 55] },
+  sunflower: { one: 'sunflower', many: 'sunflowers', z: [245, 478, 52, 66] }, redrose: { one: 'red rose', many: 'red roses', z: [153, 530, 48, 66] },
+  yellowtulip: { one: 'yellow tulip', many: 'yellow tulips', z: [288, 565, 38, 58] }, whitedaisy: { one: 'white daisy', many: 'white daisies', z: [219, 600, 48, 66] },
+};
+Object.values(KINDS).forEach(k => { const [x, y, a, b] = k.z; k.z = [x * 1.25 * S, (y * 1.25 - 230) * S, a * 1.25 * S, b * 1.25 * S]; });
+const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, num = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const many = (k, n) => `${n} ${n === 1 ? KINDS[k].one : KINDS[k].many}`;
+let planting = true, lastSwipe = null, round = 0, put = [], tries = 0;
+window.tbBusy = () => planting;   // nothing else pops up in the middle of the job
+const swipe = (x, y, dx, dy) => { swipeHint(G('fx'), x, y, dx, dy, 1); lastSwipe = [x, y, dx, dy]; };
+addEventListener('load', () => tbUnsure('#play', () => {
+  if (busy || drag || !lastSwipe) return null;
+  const [x, y, dx, dy] = lastSwipe; return { k: lastSwipe.join(), from: tbAt(room, x, y), to: tbAt(room, x + dx, y + dy) };
+}));
+room.addEventListener('pointerdown', () => swipeHintOff());
+
+const ORDERS = (() => {   // two kinds, then three, then a clue to work out
+  const k = mix(Object.keys(KINDS)), t = mix(['Birthday flowers', 'Thank you flowers', 'Get well flowers', 'Flowers for a teacher', 'Flowers for the Hospital']).slice(0, 3);
+  let c; do c = [num(1, 3), num(1, 3), num(1, 3)]; while (c[0] + c[1] + c[2] < 5 || c[0] + c[1] + c[2] > 7);
+  const all = num(5, 7), a = num(2, all - 2), L = (kind, n, text) => ({ kind, n, text: text || many(kind, n) });
+  return [[L(k[0], num(2, 4)), L(k[1], num(1, 3))], [L(k[2], c[0]), L(k[3], c[1]), L(k[4], c[2])], [{ n: all, text: `${all} flowers in all.` }, L(k[5], a, `${a} are ${KINDS[k[5]].many}.`), L(k[0], all - a, `The rest are ${KINDS[k[0]].many}.`)]].map((lines, i) => ({ title: t[i], lines }));
+})();
+const need = () => ORDERS[round].lines.filter(l => l.kind);
+
+function scene() {
+  swipeHintOff(); lastSwipe = null;
+  room.innerHTML = `<defs>
+    <filter id="glowF" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="11.6" result="out"/><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="in"/>
+      <feComposite in="out" in2="in" operator="out" result="ring0"/><feGaussianBlur in="ring0" stdDeviation="1.3" result="ring"/>
+      <feFlood flood-color="#ffe970" flood-opacity=".82"/><feComposite in2="ring" operator="in" result="r"/>
+      <feFlood flood-color="#ffe970" flood-opacity=".25"/><feComposite in2="in" operator="in" result="f"/>
+      <feMerge><feMergeNode in="f"/><feMergeNode in="r"/></feMerge>
+    </filter><clipPath id="frontC"><path transform="translate(${CX - CW / 2} ${CT}) scale(${CW / 506} ${CH / 776})" d="M-4 113 Q55 168 130 214 Q190 246 256 271 Q330 240 400 204 Q455 168 510 108 V790 H-4 Z"/></clipPath><clipPath id="inC"><rect x="0" y="0" width="2000" height="${CT + 105}"/><path transform="translate(${CX - CW / 2} ${CT}) scale(${CW / 506} ${CH / 776})" d="M8 100 L216 755 H290 L498 100 Z"/></clipPath>
+    <linearGradient id="tableG" x2="0" y2="1"><stop offset="0.00" stop-color="#fdedd2"/><stop offset="0.33" stop-color="#fcecd2"/><stop offset="0.67" stop-color="#fdecd2"/><stop offset="1.00" stop-color="#fdedd1"/></linearGradient>
+  </defs><image href="${ART.bg}" x="0" y="0" width="2000" height="1116" preserveAspectRatio="none"/><g id="things"><g id="bk"></g><g id="puts"></g></g>
+  <g id="table" style="opacity:0;transition:opacity .5s;pointer-events:none"><rect width="2000" height="1116" fill="url(#tableG)"/></g><g id="front"></g><g id="bq"></g><g id="top"></g><g id="fx"></g>`;
+}
+
+// ---------- Read ----------
+function read() {
+  scene(); step = 0; drawTasks(); put = []; tries = 0; busy = false; quiet();
+  const o = ORDERS[round], el = G('order'), T = o.lines.map(l => l.text), say = round === 2 ? T.join(' ') : T.length > 2 ? `${T[0]}, ${T[1]}, and ${T[2]}.` : T.join(' and ') + '.';
+  el.innerHTML = `<h3><span>${o.title}</span><small>Order ${round + 1} of 3</small></h3>${`<div class="lines tu-pic">${T.map(t => `<p>${t}</p>`).join('')}</div>`}<button class="ok" id="goPick">Pick flowers</button>`;
+  el.querySelector('h3').prepend(tbReadBtn('order' + round, `${o.title}. ${say}`));
+  el.classList.add('big'); el.classList.remove('off'); beep([], 'pop');
+  G('goPick').onclick = () => { if (busy) return; beep(TICK); el.classList.remove('big'); step = 1; drawTasks(true); pickStep(); };
+}
+
+// ---------- Pick: drag from a bucket to the counter; tap a flower on the counter to put it back ----------
+const STEM = 196, SLOT = i => [914 + i * 103, 706], MAX = 8;
+const stemArt = (k, h) => { const [W, H] = SIZE['stem-' + k], w = h * W / H; return `<image href="${ART['stem-' + k]}" x="${-w / 2}" y="${-h}" width="${w}" height="${h}"/>`; };
+function buckets() {
+  G('bk').innerHTML = (put.length ? '' : `<g class="thing on" pointer-events="none"><g class="ring" filter="url(#glowF)"><image href="${ART.stand}" x="0" y="0" width="2000" height="1116" preserveAspectRatio="none"/></g></g>`) +
+    Object.entries(KINDS).map(([k, { z }]) => `<g class="thing pick bucket" data-id="bucket-${k}"><ellipse cx="${z[0]}" cy="${z[1]}" rx="${z[2]}" ry="${z[3]}" fill="transparent"/><g class="st" opacity="0">${`<g transform="translate(0 ${STEM / 2})">${stemArt(k, STEM)}</g>`}</g></g>`).join('');
+}
+function counter(pop) {   // the flowers lie side by side on the counter
+  G('puts').innerHTML = put.map((k, i) => { const [x, y] = SLOT(i); return `<g class="thing put" data-id="put-${i}" transform="translate(${x} ${y})"><g class="${pop === i ? 'popIn' : ''}"><g transform="rotate(72)">${stemArt(k, STEM)}</g></g></g>`; }).reverse().join('');   // the first ones on top, so every bloom can be counted
+}
+function askDone(words) { guide(words, false, check); }
+function pickStep() {
+  buckets(); counter(); guide('Drag the flowers to the counter.');
+  const z = KINDS[need()[0].kind].z; swipe(z[0], z[1] - 20, 1250 - z[0], 640 - z[1]);
+  HANDLERS['bucket-*'] = {
+    grab(d) { d.st = d.g.querySelector('.st'); d.size = v => d.st.setAttribute('transform', `translate(${d.x0} ${d.y0}) scale(${v})`); d.size(.62); d.st.setAttribute('opacity', 1); beep([], 'pop'); },
+    move(d) { d.size(.62 + .38 * Math.max(0, Math.min(1, (d.x - d.x0) / 420))); },   // it grows little by little on its way to the counter in front
+    drop(d) {
+      const ok = d.x > 790 && d.x < 1960 && d.y > 330 && d.y < 900;
+      if (ok && put.length < MAX) { put.push(d.id.slice(7)); beep(TICK); d.g.style.transform = ''; buckets(); counter(put.length - 1); lastSwipe = null; if (put.length === 1 || tries) askDone('Tap Done when the order is ready.'); return true; }
+      if (ok) showToast('The counter is full. Tap a flower to put it back.');
+      setTimeout(buckets, 310); return false;
+    },
+  };
+  HANDLERS['put-*'] = { tap(g) {   // back into its bucket
+    const i = +g.dataset.id.slice(4), k = put[i], [x, y] = SLOT(i), z = KINDS[k].z; put.splice(i, 1); counter(); beep([], 'whoosh');
+    const f = add(`<g>${stemArt(k, STEM)}</g>`, G('fx')); animate(420, v => { const e = ease(v); f.setAttribute('transform', `translate(${x + (z[0] - x) * e} ${y + (z[1] + 40 - y) * e}) rotate(${72 * (1 - e)}) scale(${1 - .38 * e})`); }).then(() => { f.remove(); if (!put.length) { buckets(); guide('Drag the flowers to the counter.'); } });
+  } };
+}
+function check() {
+  const o = ORDERS[round], have = k => put.filter(p => p === k).length, P = [...G('order').querySelectorAll('p')]; let ok = true;
+  o.lines.forEach((l, i) => { const good = (l.kind ? have(l.kind) : put.length) === l.n; P[i].classList.toggle('bad', !good); if (!good) ok = false; });
+  put.forEach((k, i) => { if (!need().some(l => l.kind === k)) { ok = false; shakeIt(T('put-' + i).firstElementChild); } });   // a kind that is not on the order
+  if (!ok) {
+    tries++; beep(SAD, 'bad'); askDone('Read the order and count again.');
+    if (tries > 1) o.lines.forEach((l, i) => { if (l.kind && P[i].classList.contains('bad') && !P[i].querySelector('img')) P[i].insertAdjacentHTML('beforeend', `<img src="${ART['stem-' + l.kind]}" alt="">`.repeat(l.n)); });   // the second time, pictures to count
+    return;
+  }
+  busy = true; quiet(); swipeHintOff(); beep(GOOD, 'good'); starBurst(1370, 620); step = 2; setTimeout(() => { drawTasks(true); G('order').classList.add('off'); wrap(); }, 1100);
+}
+
+// ---------- Wrap: looking down at the counter, a paper over the stems, then a bow ----------
+const CX = 1180, CT = 400, CH = 540, CW = CH * 506 / 776;
+function bunch() {   // a fan of stems that all meet inside the paper; the back row stands a little higher
+  const n = put.length, F = mix(put).map((k, i) => ({ k, a: n > 1 ? -40 + 80 * i / (n - 1) : 0, back: n > 3 && i % 2 }));
+  return F.sort((p, q) => q.back - p.back).map(f => `<g transform="translate(${CX} ${CT + (f.back ? 225 : 300)}) rotate(${f.back ? f.a * .8 : f.a})">${stemArt(f.k, 300)}</g>`).join('');
+}
+const choice = (id, key, x, y, h) => { const [W, H] = SIZE[key], w = h * W / H, a = `<g transform="translate(${x} ${y})"><g class="sz"><image href="${ART[key]}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/></g></g>`; const g = add(`<g class="thing pick on" data-id="${id}"><g class="ring" filter="url(#glowF)">${a}</g><g class="art">${a}</g></g>`, G('top')); g.at = [x, y]; return g; };
+function carry(name, keys, h, tx, ty, H, done, y0 = 815) {   // three to choose from; the one you carry grows to its real size on the way
+  G('top').innerHTML = ''; keys.forEach((k, i) => choice(name + '-' + i, k, 135 + i * 180, y0, h));
+  swipe(135, y0, tx - 135, ty - y0); const size = (g, v) => g.querySelectorAll('.sz').forEach(s => s.setAttribute('transform', `scale(${v})`));
+  const at = d => [d.g.at[0] + d.x - d.x0, d.g.at[1] + d.y - d.y0], far = d => Math.hypot(at(d)[0] - tx, at(d)[1] - ty), big = H / h;
+  HANDLERS[name + '-*'] = {
+    move(d) { const all = Math.hypot(d.g.at[0] - tx, d.g.at[1] - ty); d.v = 1 + (big - 1) * Math.max(0, Math.min(1, 1 - (far(d) - 60) / (all - 60))); size(d.g, d.v); },
+    drop(d) {
+      const g = d.g, v0 = d.v || 1;
+      if (far(d) > 270) { animate(300, k => size(g, v0 + (1 - v0) * k)); return false; }
+      busy = true; quiet(); const [x, y] = at(d), ox = g.at[0], oy = g.at[1]; g.classList.remove('on', 'pick'); [...G('top').children].forEach(c => c !== g && c.classList.add('gone'));
+      animate(260, k => { const e = ease(k); g.style.transform = `translate(${x + (tx - x) * e - ox}px, ${y + (ty - y) * e - oy}px)`; size(g, v0 + (big - v0) * e); }).then(() => { beep(GOOD, 'good'); G('top').innerHTML = ''; done(keys[+g.dataset.id.split('-')[1]]); });
+      return true;
+    },
+  };
+}
+const trayB = (y, name) => `<rect x="45" y="${y + 8}" width="540" height="${1030 - y}" rx="36" fill="rgba(74,59,92,.18)"/><rect x="45" y="${y}" width="540" height="${1030 - y}" rx="36" fill="#fffaf6"/>${tag(315, y + 22, name, '#c05a78', 30)}`;
+function wrap() {
+  G('table').style.opacity = 1; lastSwipe = null;
+  setTimeout(() => {
+    G('bk').innerHTML = G('puts').innerHTML = ''; const B = bunch(); G('bq').innerHTML = `<g class="popIn">${B}</g>`; G('front').innerHTML = trayB(600, 'Paper'); busy = false; guide('Wrap the flowers.');
+    carry('paper', ['wrap-pink', 'wrap-dots', 'wrap-stripes'], 232, CX, CT + CH / 2, CH, key => {
+      const cone = `<image href="${ART[key]}" x="${CX - CW / 2}" y="${CT}" width="${CW}" height="${CH}"/>`; G('bq').innerHTML = `<g id="whole">${cone}<g clip-path="url(#inC)">${B}</g><g clip-path="url(#frontC)">${cone}</g></g>`;   // the stems go down inside: behind the paper's front
+      setTimeout(() => {
+        busy = false; G('front').innerHTML = trayB(690, 'Bows'); guide('Add a bow.');
+        carry('bow', ['bow-coral', 'bow-yellow', 'bow-teal'], 110, CX, CT + CH * .56, 215, k => {
+          const [W, H] = SIZE[k], w = 215 * W / H; add(`<image href="${ART[k]}" x="${CX - w / 2}" y="${CT + CH * .56 - 107.5}" width="${w}" height="215"/>`, G('whole')); G('front').innerHTML = ''; ready1();
+        }, 870);
+      }, 900);
+    });
+  }, 550);
+}
+async function ready1() {
+  step = STEPS.length; drawTasks(); beep(GOOD, 'good'); starBurst(CX, 420); guide(`Order ${round + 1} is ready!`, true); await wait(1700); quiet(); beep([], 'whoosh');
+  await animate(800, v => G('whole').setAttribute('transform', `translate(${1100 * v * v} 0)`));   // off to the person who ordered it
+  if (++round < 3) return read();
+  tbTrophy(['gd3']); payMe(10, 'Made bouquets at the Garden Center', 'You read each order and counted the right flowers. Your three bouquets are ready!', 'Make more');
+}
+const home = read;
+@@ICONS@@
+  read: '<rect x="-15" y="-19" width="30" height="38" rx="5" fill="#fff" stroke="#b05468" stroke-width="3"/><path d="M-8 -9 H8 M-8 0 H8 M-8 9 H3" stroke="#b05468" stroke-width="3" stroke-linecap="round"/>', pick: fit('stem-pinktulip', 42), wrap: fit('bow-coral', 42),
+@@STEPS@@
+[['read', 'Read'], ['pick', 'Pick'], ['wrap', 'Wrap']]
