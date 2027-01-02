@@ -2,7 +2,7 @@
 Cut with tennis/cut_art.py's soft white cut, exactly as drawn. The thin pale line is taken off at full size, like the arcade trophy
 Physical therapy's trophy too: python3 tools/cut_trophies_dec31.py pt1
 The Restaurant's too (rs1, rs2); rs2's green parts were made red in trophy-rs2.jpg (trophy-rs2-green.jpg is Mac's upload)
-The Garden Center's Green Thumb and Master Gardener too (gd1, gd2, Jan 1, 2027)
+The Garden Center's Green Thumb and Master Gardener too (gd1 to gd4, Jan 1, 2027)
 PALE: trophies with cream or white parts (the chef hat): only the real white background goes, so those parts stay solid (Mac, Jan 1, 2027)
 (trophy_defringe.py makes dark notches on the crate and bread: do not run it on these)."""
 import sys; sys.path.insert(0, 'tennis')
@@ -10,7 +10,7 @@ from multiprocessing import Pool
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from cut_art import off_white
 R = 4
-PALE = {'rs2': (750, 1900 * .9), 'gd2': (600, 1300), 'gd1': (931, 1521)}   # id: a spot on the trophy's base, so specks that do not touch the trophy are left out
+PALE = {'rs2': (750, 1900 * .9), 'gd2': (600, 1300), 'gd1': (931, 1521), 'gd3': (954, 1537), 'gd4': (954, 1537)}   # id: a spot on the trophy's base, so specks that do not touch the trophy are left out
 near = sorted(((x, y) for x in range(-R, R + 1) for y in range(-R, R + 1) if x or y), key=lambda d: d[0] ** 2 + d[1] ** 2)
 def solid(im, soft, spot):   # the soft cut everywhere, with the pale parts inside the trophy put back as drawn
     r, g, b = im.split(); lo = ImageChops.darker(ImageChops.darker(r, g), b); hi = ImageChops.lighter(ImageChops.lighter(r, g), b)

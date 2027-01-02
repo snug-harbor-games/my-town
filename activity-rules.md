@@ -328,7 +328,7 @@ The piano (`school/school.html#piano`) is the model. Guitar and drums (Dec 22, 2
 - **The Waste and Recycling Center** (Mac, Dec 28, 2026): one trophy for each job the first time you finish it (Recycling, Compost, Trash), and the big one for all three.
 - **Food Share at the Community Cafe** (Mac, Dec 31, 2026): Food Share Helper (`fs1`) for packing the first box, and Food Share Hero (`fs2`) for packing 10 boxes.
 - **Physical therapy at the Rec Center** (Mac, Dec 31, 2026): Movement Hero (`pt1`; not "Therapy Hero", which sounds like a therapist's trophy, Mac, Jan 1, 2027) for helping 10 patients. Each job helps 2, so it comes after 5 jobs.
-- **Garden Center** (Mac, Jan 1, 2027): Green Thumb (`gd1`) (a gold flower pot) for the first plant, and Master Gardener (`gd2`, the crate with all 6 seed packets) for growing all 6 foods. Flower Star (`gd3`) for the first 3 bouquets and Bee Hero (`gd4`) for the first bee job (standard cups until Mac's pictures).
+- **Garden Center** (Mac, Jan 1, 2027): Green Thumb (`gd1`) (a gold flower pot) for the first plant, and Master Gardener (`gd2`, the crate with all 6 seed packets) for growing all 6 foods. Flower Star (`gd3`) for the first 3 bouquets and Bee Hero (`gd4`) for the first bee job.
 - **No Animal Helper trophy** (Mac, Jan 1, 2027): it was taken out of the game. Pet Hero (`vt2`) is the Vet Clinic's only trophy.
 - **Helping the chef at the Restaurant** (Mac, Dec 31, 2026): Chef's Helper (`rs1`) for the first meal, and Master Chef (`rs2`, red) for 10 meals.
 - **Pickleball, Tennis, and Hockey Master** (Mac, Dec 31, 2026): win 5 games in all, not one perfect game. Kart Driver: a lap in under 35 seconds.
