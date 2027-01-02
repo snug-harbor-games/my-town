@@ -134,6 +134,15 @@ Every building opens the same way, the Vet Clinic way:
 - **The building button brings you back with no pop-up** (Mac, Dec 6, 2026): going back to the first room with the building's logo in the task bar never shows the welcome card or career card again (the Rec Center's "Welcome to the Rec Center" card shows only when you walk in from the town). The room, its line and its arrow show as usual. In town rooms the logo calls `showRoom(home, false, true)`; a game's logo sets `sessionStorage` `myTown.noCard` before it goes to `index.html#room`, and the town skips the card when it sees it. Every new game copies this.
 - No loading or "getting dressed up" screen between a room and its activity.
 
+### Building styles (Mac, Jan 1, 2027; a game rule)
+Every building opens in one of these styles. Pick one before building a new one.
+1. **Career + other** (Community Cafe, Restaurant, Rec Center): one career to help, and something else to do there. A "Welcome to the ..." card with the logo and picture buttons: help the career, or the other thing (eat, play). Helping shows the way there, room by room (a line, a glow, and an arrow), and the career's "Meet a ..." card is where they work.
+2. **One career, many tasks** (Waste and Recycling Center, Police Station): the "Meet a ..." card first, then "Pick a job." with a name tag on every task.
+3. **Free play** (Arcade, Department Store): no jobs, so no name tags. The player taps around and explores.
+4. **Many careers** (Hospital, Garden Center): a "Welcome to the ..." card asks "Who do you want to help?" with a picture button for each career. The way to the one you pick is shown like style 1, and each career's "Meet a ..." card is where they work (the Doctor in the exam room, the Florist at the flowers, the Gardener at the planting boxes, the Beekeeper in their game). The building button brings you back with nobody picked, and every door and task has its name tag.
+- **Left as they are:** the Vet Clinic, Hair Salon, and School.
+- **In the code:** a welcome card's choice has `pick`; each room on the way has `paths[pick]` (its line, glow, and arrow); a spot's `meet` opens a career card before its job; a room's `card` shows a different card than its own name's. `over: true` hides the tag of the thing the arrow points at, so they never overlap.
+
 ### Task bar and steps
 - **Task bar and step pills look like the Vet Clinic's** (Mac, Dec 6, 2026). Main tasks in the task bar: the building's logo and name, a divider, then pills joined by dots (`.task` + `.trail`), each with its picture in a white circle; the current one is sunny yellow, bigger and raised; done ones are white with a green check. Steps inside a job's pop-up (the bath's Soap, Rinse, Dry, Brush; the operating room's Heart patch, Stitches) use the same pills a little smaller, with their pictures, side by side with no dots. Never plain word pills or a typed check mark.
 
@@ -143,7 +152,7 @@ Every building opens the same way, the Vet Clinic way:
   - **The career dashboard is a checklist:** tapping a career there does nothing. All its names are the same size and fit on one line.
   - **Careers with a job:** the check and the outfit come only when you finish that career's own job and reach the screen where they pay you. Helping with part of it earns nothing. Seeing the career card earns nothing.
   - **Careers with no job** (Barista, Host / Hostess, Waiter / Waitress, and the Nurse in the Hospital's hallway): find the person around town and tap them. That earns the check and the outfit.
-  - **Only the right job counts:** the Hospital shows the Doctor's card when you walk in, but the Doctor is earned only in the exam room. Helping the surgeon in the operating room earns the Surgeon, not the Doctor. Baking earns the Baker; packing food boxes does not.
+  - **Only the right job counts:** the Doctor meets you in the exam room (Mac, Jan 1, 2027) and is earned only there. Helping the surgeon in the operating room earns the Surgeon, not the Doctor. Baking earns the Baker; packing food boxes does not.
   - **The Teacher is met in the Homeroom** (Mac, Dec 29, 2026): the School's hallway shows a welcome card with the logo. The Teacher's career card is in the Homeroom, and the check and outfit come only after finishing the Homeroom job.
   - **What you get:** when the career is checked off, its outfit goes into My Closet, with no message (only the first career has a tutorial, section 14). Never its shoes (Mac, Dec 28, 2026), a hat, mask or gloves. Shoes a player already has stay.
   - **Shoe names:** shoes in a color you can only get from a career are named for that career (Doctor, Veterinarian, Surgeon, Nurse, and Radiologist Style Sneakers, Surgeon Foam Sandals, Sanitation Worker Rain Boots), so a player can put the whole outfit back together. Shoes everyone starts with keep their names.
