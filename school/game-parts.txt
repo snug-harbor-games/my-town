@@ -1377,7 +1377,7 @@ function robPlace() {   // phones: the big buttons go beside the frame, or under
   p.hidden = !on || !G('pad'); if (p.hidden) return;
   const f = room.getBoundingClientRect(), w = 178, h = bt.hidden ? 108 : 166, side = innerWidth - f.right > w, left = window.tbHand && tbHand() === 'left';
   p.style.left = (side ? (left ? (f.left - w) / 2 : f.right + (innerWidth - f.right - w) / 2) : (innerWidth - w) / 2) + 'px';
-  p.style.top = (side ? Math.max(8, f.bottom - h - 8) : f.bottom + 24) + 'px';
+  p.style.top = (side ? Math.max(8, f.bottom - h - 8) : f.bottom + (document.documentElement.classList.contains('phone') ? 76 : 24)) + 'px';   // an upright phone: under the directions, which stand below the picture
 }
 function robHint() {   // the guided hand: the next thing to press
   if (!B || busy || B.busy) return null; const press = (k, n) => ({ k: n, from: robSmall.matches ? G('robPad').querySelector(`[data-k="${k}"]`) : tbAt(room, ...padAt(k)) });

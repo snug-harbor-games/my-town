@@ -310,6 +310,14 @@
   .pi-blank { display: inline-block; width: 64px; border-bottom: 3px solid #6b5a80; height: 1.1em; }
   .pi-btns { display: flex; gap: 12px; align-items: center; margin-top: 6px; }
   @media (max-width: 600px) { .pk-info { flex-direction: column; gap: 10px; padding: 14px; } .pi-pic { height: 34%; max-width: 80%; } }
+  @media (max-width: 600px) and (orientation: portrait) {   /* a phone held upright: two big cards across and three down, the arrows up beside the name, like the store's shelves (Mac, Jan 1, 2027) */
+    .pk-panel { width: 100%; height: 100%; padding: 12px 12px 10px; }
+    .pk-page { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 14px 8px 6px; }
+    .pk-body .pk-next { position: absolute; top: 12px; left: 12px; width: 44px; height: 44px; } .pk-body #pkNext { left: 64px; } .pk-body #pkPrev.off ~ #pkNext { left: 12px; }
+    .pk-head { min-height: 44px; } #pkTitle { font-size: 20px; } .pk-head .pk-close { width: 44px; height: 44px; }
+    .pk-card { padding: 8px 8px 38px; } .pk-name { bottom: 6px; border-width: 2px; padding: 3px 12px; font-size: 14px; } .pk-sex { max-width: 34px; }
+    .pi-pic { height: 52%; max-width: 100%; } .pi-body { flex: none; align-items: center; } .panel .pi-name { font-size: 28px; }
+  }
   /* toys from the backpack: tap one to give it to the pet (the toy pops in by its paws, the pet plays, hearts float up, the toy is used up) */
   #tb #tbPanel .tb-slot:has(img) { cursor: pointer; transition: transform .126s; }
   #tb #tbPanel .tb-slot:has(img):hover { transform: translateY(-3px) rotate(-4deg); }
@@ -445,6 +453,16 @@
     html.phone .frame:has(.overlay.open), html.phone .play:has(.overlay.open) { overflow: visible !important; }
     html.phone .play .overlay { inset: 0 0 auto 0 !important; height: calc(100vh - 190px) !important; padding: 10px 0 0 !important; box-sizing: border-box; align-items: flex-start !important; background: none !important; }
     html.phone .play .overlay > .panel { max-height: 100%; box-sizing: border-box; overflow: hidden auto; box-shadow: 0 0 0 2px #f3edf8, 0 12px 34px rgba(74, 59, 92, .28); }
+    /* the directions stand under the picture, in the empty space, in words big enough to read, so they never cover the small picture (Mac, Jan 1, 2027). School's .boxed lines and the Police Station's upright screens (body.up) have their own place. */
+    html.phone body:not(.up, .boxed) .frame:has(.play > .guide), html.phone body:not(.up, .boxed) .play:has(> .guide) { overflow: visible; }
+    html.phone body:not(.up, .boxed) .frame:has(.play > .guide) > .taskbar { border-radius: 24px 24px 0 0; }   /* the frame no longer cuts its corners round, so its parts are round themselves */
+    html.phone body:not(.up, .boxed) .play:has(> .guide), html.phone body:not(.up, .boxed) .play:has(> .guide) > :is(svg, canvas, img):first-of-type { border-radius: 0 0 24px 24px; }
+    html.phone body:not(.up, .boxed) .play > .guide.guide.guide { left: 50%; right: auto; top: calc(100% + 14px); bottom: auto; transform: translateX(-50%); margin: 0; font-size: 18px; text-wrap: balance; }
+  }
+  #roomSay { display: none; }
+  @media (orientation: portrait) {
+    html.phone #roomWrap.framed #roomSay:not(:empty) { display: block; flex: none; margin-top: 14px; font-size: 18px; font-weight: bold; } html.phone #roomWrap.framed #roomSay.off { visibility: hidden; }
+    html.phone #roomWrap.framed #room .guide-say { visibility: hidden; }
   }
   /* the look of every button (Mac, Dec 15, 2026): crisp and flat like the town buildings: a light top edge like the roof trim, a darker bottom and squarer corners
      (--br). No blurry shine: --shine is the faint light line along the top of the town map's name signs, on every colored toolbar button, which is otherwise flat with a solid darker bottom edge like the signs (Mac, Dec 18, 2026). Change it here, once; tools/buttons_3d.py puts it on new buttons */
@@ -3891,6 +3909,8 @@ function goToBath() {
   setTimeout(() => { document.getElementById('tubFront').style.opacity = 1; }, 650);
   setTimeout(() => { busy = false; openBath(); }, 1150);   // the bath screen opens once the pet is in
 }
+// an upright phone: the tools stand in a row under the pet, and the view moves in close, so everything is bigger (Mac, Jan 1, 2027)
+const upright = () => document.documentElement.classList.contains('phone') && innerHeight > innerWidth;
 async function openBath() {
   busy = true;
   bt = { step: 0, ready: false, cells: [], drag: null, bubbles: {} };
@@ -3899,17 +3919,21 @@ async function openBath() {
   bt.cells = await petCells(pet.art, box, 7, 8);
   const cat = kind === 'cat';
   document.getElementById('btTitle').textContent = cat ? `Groom ${pet.name}` : `${pet.name}'s bath`;
+  const up = upright(), view = !up ? [0, 0, 1100, 520] : cat ? [250, 60, 620, 630] : [185, 0, 850, 740], [vx, vy, vw, vh] = view;
+  const at = up ? cat ? { brush: [320, 555], nails: [600, 560] } : { soap: [220, 575], towel: [500, 575], brush: [810, 595] } : {};
+  const tool = (id, x, y, w) => toolSvg(id, ...(at[id] || [x, y]), w), floor = `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="#fffaf5" rx="20"/>`;
+  document.getElementById('btStage').setAttribute('viewBox', view.join(' '));
   document.getElementById('btStage').innerHTML = cat ? `
-    <rect x="0" y="0" width="1100" height="520" fill="#fffaf5" rx="20"/>
+    ${floor}
     <ellipse cx="${TUB_DOG.cx}" cy="${tubBottom() - 4}" rx="290" ry="44" fill="#e6dcf2"/><ellipse cx="${TUB_DOG.cx}" cy="${tubBottom() - 8}" rx="240" ry="30" fill="#f1ebf8"/>
     <g id="btDogLayer">${poseImg('sit')}<g id="btFx"></g></g>
-    ${toolSvg('brush', 50, 110, 160)}${toolSvg('nails', 40, 300, 180)}
+    ${tool('brush', 50, 110, 160)}${tool('nails', 40, 300, 180)}
     <g id="btTop"></g>` : `
-    <rect x="0" y="0" width="1100" height="520" fill="#fffaf5" rx="20"/>
+    ${floor}
     <g id="btDogLayer">${poseImg('sit')}${stinkSvg(box)}<g id="btFx"></g></g>
     ${tubSvg()}
     ${showerSvg()}
-    ${toolSvg('soap', 40, 70, 150)}${toolSvg('towel', 30, 220, 170)}${toolSvg('brush', 40, 370, 160)}
+    ${tool('soap', 40, 70, 150)}${tool('towel', 30, 220, 170)}${tool('brush', 40, 370, 160)}
     <g id="btTop"></g>`;
   if (!cat) setHead(...SHOWER_HOME);
   openOverlay(document.getElementById('bath'));
@@ -4248,8 +4272,8 @@ function openCatFood() {
   document.getElementById('msTitle').textContent = `Make ${pet.name}'s food`;
   document.getElementById('msSay').style.display = 'none';   // no sentences: the checklist and arrows show what to do
   document.getElementById('msStage').innerHTML = cfCanSvg() + cfBinSvg() + cfBowlSvg() + Object.keys(CF_TOOLS).map(cfToolSvg).join('')
-    + cfFrontSvg() + '<g id="cfHint" style="pointer-events: none"></g><g id="cfList" transform="translate(4 4) scale(.88)" style="pointer-events: none"></g>';
-  msView(MS_VIEW.full); msButtons(null);
+    + cfFrontSvg() + '<g id="cfHint" style="pointer-events: none"></g><g id="cfList" transform="' + (upright() ? 'translate(345 -432) scale(1.55)' : 'translate(4 4) scale(.88)') + '" style="pointer-events: none"></g>';
+  msView(upright() ? [75, -435, 950, 945] : MS_VIEW.full);   // an upright phone: the list stands above the spoons, big enough to read msButtons(null);
   openOverlay(document.getElementById('measure'));
   cfUpdate(); cfStuckTimer();
 }

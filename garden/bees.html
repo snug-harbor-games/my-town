@@ -236,6 +236,16 @@
     html.phone .frame:has(.overlay.open), html.phone .play:has(.overlay.open) { overflow: visible !important; }
     html.phone .play .overlay { inset: 0 0 auto 0 !important; height: calc(100vh - 190px) !important; padding: 10px 0 0 !important; box-sizing: border-box; align-items: flex-start !important; background: none !important; }
     html.phone .play .overlay > .panel { max-height: 100%; box-sizing: border-box; overflow: hidden auto; box-shadow: 0 0 0 2px #f3edf8, 0 12px 34px rgba(74, 59, 92, .28); }
+    /* the directions stand under the picture, in the empty space, in words big enough to read, so they never cover the small picture (Mac, Jan 1, 2027). School's .boxed lines and the Police Station's upright screens (body.up) have their own place. */
+    html.phone body:not(.up, .boxed) .frame:has(.play > .guide), html.phone body:not(.up, .boxed) .play:has(> .guide) { overflow: visible; }
+    html.phone body:not(.up, .boxed) .frame:has(.play > .guide) > .taskbar { border-radius: 24px 24px 0 0; }   /* the frame no longer cuts its corners round, so its parts are round themselves */
+    html.phone body:not(.up, .boxed) .play:has(> .guide), html.phone body:not(.up, .boxed) .play:has(> .guide) > :is(svg, canvas, img):first-of-type { border-radius: 0 0 24px 24px; }
+    html.phone body:not(.up, .boxed) .play > .guide.guide.guide { left: 50%; right: auto; top: calc(100% + 14px); bottom: auto; transform: translateX(-50%); margin: 0; font-size: 18px; text-wrap: balance; }
+  }
+  #roomSay { display: none; }
+  @media (orientation: portrait) {
+    html.phone #roomWrap.framed #roomSay:not(:empty) { display: block; flex: none; margin-top: 14px; font-size: 18px; font-weight: bold; } html.phone #roomWrap.framed #roomSay.off { visibility: hidden; }
+    html.phone #roomWrap.framed #room .guide-say { visibility: hidden; }
   }
   /* the look of every button (Mac, Dec 15, 2026): crisp and flat like the town buildings: a light top edge like the roof trim, a darker bottom and squarer corners
      (--br). No blurry shine: --shine is the faint light line along the top of the town map's name signs, on every colored toolbar button, which is otherwise flat with a solid darker bottom edge like the signs (Mac, Dec 18, 2026). Change it here, once; tools/buttons_3d.py puts it on new buttons */

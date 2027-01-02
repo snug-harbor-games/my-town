@@ -136,6 +136,11 @@
   #howText { display: flex; flex-direction: column; gap: 1.2cqw; min-height: 15cqw; justify-content: center; }
   #howText h3 { margin: 0; font-size: clamp(16px, 3.2cqw, 38px); line-height: 1.15; color: #ad5f42; }
   #howText p { margin: 0; font-size: clamp(11px, 1.9cqw, 23px); line-height: 1.45; color: #2b2340; }
+  @media (orientation: portrait) {   /* an upright phone: a big picture on top, the words under it (Mac, Jan 1, 2027) */
+    html.phone #how .panel { width: 94cqw; flex-direction: column; gap: 14px; padding: 18px; } html.phone #howPic { width: 100%; } html.phone .how-body { flex: none; gap: 14px; }
+    html.phone #howText { min-height: 0; gap: 8px; } html.phone #howText h3 { font-size: 22px; } html.phone #howText p { font-size: 16px; } html.phone #how .how-dots { gap: 6px; } html.phone #how .how-dots i { width: 9px; height: 9px; }
+    html.phone #how .how-btns { gap: 12px; } html.phone #how .ok { height: 46px; padding: 0 24px; font-size: 17px; }
+  }
   .how-dots { display: flex; gap: .8cqw; } .how-dots i { width: 1.2cqw; height: 1.2cqw; border-radius: 50%; background: #ece4f4; } .how-dots i.on { background: #ffc94d; }
   .how-btns { display: flex; gap: 1.2cqw; }
   #how .ok, #howBtn { min-width: 0; height: clamp(30px, 4.8cqw, 54px); padding: 0 clamp(12px, 2.2cqw, 28px); font-size: clamp(12px, 1.7cqw, 20px); white-space: nowrap; }
