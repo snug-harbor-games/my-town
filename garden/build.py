@@ -33,9 +33,9 @@ for y in range(700, 800):
         r, g, b_ = R[x, y]
         if r < 158 and g < 112: Q[x, y] = 255
 soil = soil.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.GaussianBlur(1)); w = Image.new('RGBA', room.size, 'white'); w.putalpha(soil); add('soil', w)
-add('logo', Image.open('items/logo-garden-center.webp')); add('gardener', Image.open('items/career-gardener.webp')); add('can', Image.open('waste-center/art/items/can.png').convert('RGBA'))
+add('logo', Image.open('items/logo-garden-center.webp')); [add('food-' + f, Image.open(f'items/food-{f}.webp').convert('RGBA')) for f in ('carrot', 'broccoli', 'strawberry', 'eggplant', 'tomato', 'corn')]; add('toRestaurant', Image.open('items/logo-restaurant.webp')); add('toShare', Image.open('items/logo-food-share.webp')); add('gardener', Image.open('items/career-gardener.webp')); add('can', Image.open('waste-center/art/items/can.png').convert('RGBA'))
 for f in sorted(os.listdir('garden/art')):
-    if f != 'crate.webp': add(f[:-5], Image.open('garden/art/' + f).convert('RGBA'), q=92, maxw=920)   # the crate is for the deliveries, later
+    add(f[:-5], Image.open('garden/art/' + f).convert('RGBA'), q=92, maxw=920)
 with ThreadPoolExecutor(4) as ex:
     for key, url, size in ex.map(save, JOBS): ART[key], SIZE[key] = url, size
 art = 'const ART = {\n' + ''.join(f"  '{k}': '{v}',\n" for k, v in ART.items()) + '};\nconst SIZE = ' + json.dumps(SIZE) + f';\nconst NEAR = {list(NEAR)}, BOX_AT = {AT};\n'

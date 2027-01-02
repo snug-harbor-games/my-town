@@ -3470,6 +3470,15 @@ const gardenBoxes = () => ((tbData.garden || {}).boxes || []).map((b, i) => b &&
 const gardenPlants = () => gardenBoxes().map(({ x, f, food, stage }) => {
   const h = stage > 1 ? f[0] : stage ? f[1] : 44, k = stage > 1 ? f[2] : stage ? .7 : .5;
   return `<image${stage > 1 ? ' class="ripe"' : ''} style="pointer-events:none" href="garden/art/${stage ? (stage > 1 ? 'grown-' : 'young-') + food : 'sprout'}.webp" x="${x - 200}" y="${GARDEN_Y + 7 - h}" width="400" height="${h}" preserveAspectRatio="xMidYMax meet"/><g transform="translate(${x} ${GARDEN_Y + 2}) scale(${k})" style="pointer-events:none"><path d="M-36 8 Q-30 -5 -16 -6 Q0 -11 17 -6 Q31 -4 36 8 Q18 15 0 14 Q-20 15 -36 8 Z" fill="#6b4630"/><path d="M-30 5 Q-24 -3 -14 -3 Q0 -7 14 -3 Q4 2 -8 1 Q-20 1 -30 5 Z" fill="#7f5539"/></g>`; }).join('');
+// food you sent from the greenhouse (Mac, Jan 1, 2027): a crate of it waits in the Restaurant or the Community Cafe (in the front room: the career card covers the kitchens) for one visit, then it has been used. garden.sent is made by sendIt in garden/garden.html
+const GARDEN_CRATES = { restaurant: ['restaurant', 320, 1030, 150], cafe: ['share', 620, 1030, 150] }, CRATE_VISIT = String(Date.now());
+const gardenCrate = id => {
+  const [to, x, y, h] = GARDEN_CRATES[id] || [], S = (tbData.garden || {}).sent || {}, c = S[to]; if (!c || !GARDEN_FOODS[c.food]) return '';
+  if (c.seen && c.seen !== CRATE_VISIT) { delete S[to]; tbSave(); return ''; } if (!c.seen) { c.seen = CRATE_VISIT; tbSave(); }
+  const w = h * 465 / 409, X = x - w / 2, Y = y - h, s = h * .47, art = `<image href="garden/art/crate.webp" x="${X}" y="${Y}" width="${w}" height="${h}"/>`;
+  return `<g pointer-events="none"><ellipse cx="${x}" cy="${y - h * .09}" rx="${w * .46}" ry="${h * .09}" fill="rgba(74,59,92,.2)"/>${art}${[[.3, .4, -14], [.66, .33, 10], [.5, .5, -4]].slice(0, c.n).map(([a, b, r]) => `<image href="items/food-${c.food}.webp" x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" transform="translate(${X + w * a} ${Y + h * b}) rotate(${r})"/>`).join('')}
+    <clipPath id="gCrate"><path transform="translate(${X} ${Y}) scale(${w} ${h})" d="M0 .42 L.05 .43 L.43 .71 L.96 .285 L1 .285 V1.1 H0 Z"/></clipPath><g clip-path="url(#gCrate)">${art}</g></g>` + roomLabel(`Your ${GARDEN_FOODS[c.food][3]}`, x, y + 42);
+};
 const gardenGuide = () => { const B = gardenBoxes(), r = B.find(b => b.stage > 1); return { spots: ['boxes'], text: r ? `Your ${r.f[3]} ${/^(broccoli|corn)$/.test(r.food) ? 'is' : 'are'} ready to pick! Tap the boxes.` : 'Tap the planting boxes.', x: 1000, y: 560, noArrow: !!B.length }; };
 const ROOMS = {
   // The Garden Center (Mac, Jan 1, 2027): the flower shop, and the greenhouse through its glass doors. Three jobs to come (ideas/garden-center-plan.md): the flower shop, growing food in the boxes, and the bees in the flower garden
@@ -4034,6 +4043,7 @@ function drawRoom(id) {
   r.spots.forEach(sp => { if (sp.label) s += roomLabel(sp.name, ...sp.label); });   // a name on each door or machine
   if (r.tools) s += hospToolsSvg(r);
   if (r.or) s += orSvg();
+  s += gardenCrate(id);
   roomSvg.innerHTML = s;
   if (r.guide && r.guide.noArrow) roomSvg.querySelectorAll('.pick-arrow').forEach(a => a.remove());
   document.getElementById('roomBg').style.backgroundImage = `url(${r.img})`;
@@ -5972,7 +5982,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     health: ['Health and the body', '#2f9e63', it('og-health'), '78%', ['Learn what happens at a checkup', 'Check a heartbeat, temperature, and ears', 'Learn what X-rays, CT scans, and MRIs show', 'Compare a healthy scan with a patient\'s scan', 'Learn why doctors scrub their hands for 20 seconds', 'Look left, right, and left again before crossing a street', 'See how a surgeon helps a patient, with no blood', 'Learn how warming up and exercise help a hurt arm or leg get stronger']],
     food: ['Food and health', '#d6343a', it('food-apple'), 0, ['Follow a recipe: measure, mix, and bake', 'Choose from different meals, fruits, vegetables, and treats', 'See how eating well and being active work together']],
     animals: ['Caring for animals', '#5fae7a', it('og-animals'), '100%', ['Give cats and dogs food, water, and playtime', 'Weigh a pet and measure its food', 'Brush fur, bathe dogs, and trim cats\u2019 nails']],
-    careers: ['Careers and community', '#d3832f', document.querySelector('#tbJobsBtn img').src, '128%;--y:-14%', ['Try jobs like vet, baker, surgeon, and engineer', 'Learn the tools and steps each job uses', 'See how each worker helps other people', 'Read about more careers, like astronaut, pilot, and botanist, with the toy dolls', 'Pack food for families who need it, and learn how a community shares food']],
+    careers: ['Careers and community', '#d3832f', document.querySelector('#tbJobsBtn img').src, '128%;--y:-14%', ['Try jobs like vet, baker, surgeon, and engineer', 'Learn the tools and steps each job uses', 'See how each worker helps other people', 'Read about more careers, like astronaut, pilot, and botanist, with the toy dolls', 'Grow and pack food for families who need it, and learn how a community shares food']],
     money: ['Money', '#468a5e', document.querySelector('#tbCard img').src, '68%', ['Earn play money by working', 'Compare prices and choose what to buy', 'Save for something that costs more', 'Track money earned, spent, and left']],
     music: ['Music', '#9a48b0', it('og-guitar'), '70%', ['Listen to notes and play them back', 'Match written notes to a piano, guitar, or drums', 'Play a song with a steady beat', 'Move on to harder songs with practice']],
     art: ['Art', '#e0457b', it('og-art'), '74%', ['Mix colors to make new ones', 'Choose colors and paint a picture their own way', 'Care for a paintbrush', 'Frame and display finished art']],

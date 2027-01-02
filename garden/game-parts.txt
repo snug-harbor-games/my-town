@@ -120,6 +120,13 @@
   .bldg-name { font-size: 20px; }
   .popIn { animation: popIn .9s cubic-bezier(.3, 1.5, .5, 1) backwards; transform-box: fill-box; transform-origin: center bottom; } @keyframes popIn { from { transform: scale(.2); opacity: 0; } }
   .tasks.none { visibility: hidden; }
+  /* where the food goes: the backpack, the Restaurant, or the Food Share (Mac, Jan 1, 2027) */
+  .send-panel { display: block; width: min(92%, 660px); box-sizing: border-box; padding: clamp(12px, 2.4cqw, 26px); text-align: center; } .send-panel h3 { margin: 0 0 16px; font-size: clamp(16px, 2.6cqw, 30px); color: #4a3b5c; }
+  .send-row { display: flex; gap: clamp(8px, 2cqw, 20px); justify-content: center; }
+  .send-row button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: clamp(8px, 1.4cqw, 16px); border: 0; border-radius: 20px; background: #fff; cursor: pointer; font: bold clamp(12px, 1.9cqw, 20px) Verdana, Geneva, sans-serif; color: #4a3b5c;
+    box-shadow: 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; transition: transform .126s, box-shadow .126s; }
+  .send-row button:active { transform: translateY(4px); box-shadow: 0 0 0 #d9cfe6, 0 3px 8px rgba(74, 59, 92, .12), 0 0 0 2px #f3edf8; }
+  .send-row i { display: flex; align-items: center; justify-content: center; width: clamp(54px, 12cqw, 120px); height: clamp(54px, 12cqw, 120px); } .send-row i > * { width: 100%; height: 100%; object-fit: contain; }
   /* the Buy button for seeds: the Department Store's green, with the money card (Mac, Dec 4, 2026) */
   .buy-at { position: absolute; z-index: 3; left: 84.25%; bottom: 10.6%; transform: translateX(-50%); } .buy-at[hidden] { display: none; }
   .ok.buy { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-width: 0; height: auto; white-space: nowrap; padding: clamp(5px, .7cqw, 12px) clamp(10px, 1.6cqw, 30px); font-size: clamp(12px, 1.5cqw, 26px); background: var(--shine), #5fae7a; box-shadow: var(--b3d), 0 4px 0 #468a5e; }
@@ -138,6 +145,11 @@
     <svg id="room" viewBox="0 0 2000 1116" preserveAspectRatio="xMidYMid meet" aria-label="Planting boxes in the greenhouse"></svg>
     <div class="guide hide" id="guide"></div>
     <div class="buy-at" id="buyAt" hidden><button class="ok buy" id="buyGo"><span class="buy-ic"></span>Buy $2</button></div>
+    <div class="overlay" id="send" aria-hidden="true">
+      <div class="panel send-panel" role="dialog" aria-labelledby="sendSay"><h3 id="sendSay"></h3>
+        <div class="send-row"><button data-to="bag"><i id="sendBag"></i>My backpack</button><button data-to="restaurant"><i id="sendRest"></i>Restaurant</button><button data-to="share"><i id="sendShare"></i>Food Share</button></div>
+      </div>
+    </div>
     <div class="overlay" id="allDone" aria-hidden="true">
       <div class="panel done-panel" role="dialog" aria-labelledby="adTitle">
         <img class="ad-doll" id="adDoll" alt="The gardener">
@@ -255,7 +267,7 @@ const plants = skip => { G('plants').innerHTML = boxes().map((b, i) => b && i !=
 // ---------- the room ----------
 const G = id => document.getElementById(id);
 let view = { k: 1, x: 0, y: 0 }, at = 0, food = '', planting = false, lastSwipe = null;
-window.tbBusy = () => planting;   // nothing else pops up in the middle of the job
+window.tbBusy = () => planting || busy || G('send').classList.contains('open');   // nothing else pops up in the middle of the job
 const setView = v => { view = v; G('world').setAttribute('transform', `translate(${-v.x * v.k} ${-v.y * v.k}) scale(${v.k})`); };
 const glideTo = (to, ms = 900) => { const f = view; return animate(ms, k => { const e = ease(k), m = a => f[a] + (to[a] - f[a]) * e; setView({ k: m('k'), x: m('x'), y: m('y') }); }); };
 const onScreen = (x, y) => [(x - view.x) * view.k, (y - view.y) * view.k];   // a place in the room -> in the view
@@ -298,7 +310,7 @@ async function home() {
       const [x, y, w, h] = BOX_AT[i], g = thing('box-' + i, `<image href="${ART['box' + i]}" x="${x}" y="${y}" width="${w}" height="${h}"/>`, ripe < 0 ? 'on' : ''); g.querySelector('.art').style.opacity = 0; g.style.cursor = 'pointer'; G('things').prepend(g);
     }
   });
-  HANDLERS['pick-*'] = { tap: g => pickIt(+g.dataset.id.slice(5), g) };
+  HANDLERS['pick-*'] = { tap: g => askWhere(+g.dataset.id.slice(5), g) };
   HANDLERS['box-*'] = { tap: g => { beep(TICK); plant(+g.dataset.id.slice(4)); } };
   if (feed) compostTool();
   guide(ripe >= 0 ? `Pick your ${FOODS[B[ripe].food].many}!` : feed ? 'Use your compost to help a plant grow.' : 'Help around town, then come back to see your plants grow.');
@@ -306,7 +318,41 @@ async function home() {
 }
 const swipe = (x, y, dx, dy) => { swipeHint(G('fx'), x, y, dx, dy, 1); lastSwipe = [x, y, dx, dy]; };
 
-// ---------- pick: three of the same food go into the backpack ----------
+// ---------- pick: you choose where the food goes, your backpack or a crate for the Restaurant or the Food Share (Mac, Jan 1, 2027) ----------
+function askWhere(i, g) {
+  const f = FOODS[boxes()[i].food], el = G('send'), shut = () => { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); };
+  beep(TICK); quiet(); swipeHintOff(); G('sendSay').textContent = `Where will your ${f.many} go?`; el.classList.add('open'); el.setAttribute('aria-hidden', 'false');
+  el.querySelectorAll('button[data-to]').forEach(b => b.onclick = () => {
+    if (b.dataset.to === 'bag' && tbBagFull()) { beep(SAD, 'bad'); showToast('Your backpack is full. Send your food to the Restaurant or the Food Share!'); return; }
+    shut(); b.dataset.to === 'bag' ? pickIt(i, g) : sendIt(i, g, b.dataset.to);
+  });
+}
+// the food goes down inside the crate, behind its front, then the crate is carried off. garden.sent: what each place got; its front room shows it on your next visit (GARDEN_CRATES in index.html)
+const CRATE_IN = [[.3, .4, -14], [.66, .33, 10], [.5, .5, -4]], CRATE_FRONT = 'M0 .42 L.05 .43 L.43 .71 L.96 .285 L1 .285 V1.1 H0 Z';
+async function sendIt(i, g, to) {
+  const b = boxes()[i], f = FOODS[b.food], n = b.left || 3, H = 270, W = H * SIZE.crate[0] / SIZE.crate[1], X = 1000 - W / 2, Y = 1060 - H, S = 128; busy = true; quiet(); g.classList.remove('on');
+  const c = add(`<g><ellipse cx="1000" cy="${Y + H - 26}" rx="${W * .46}" ry="24" fill="rgba(74,59,92,.18)" class="cr-sh"/><g class="cr">${pic('crate', 1000, Y + H, H)}<g class="in"></g><clipPath id="crF"><path transform="translate(${X} ${Y}) scale(${W} ${H})" d="${CRATE_FRONT}"/></clipPath><g clip-path="url(#crF)">${pic('crate', 1000, Y + H, H)}</g></g></g>`, G('fx'));
+  c.animate([{ opacity: 0, transform: 'translateY(60px)' }, { opacity: 1, transform: 'none' }], { duration: 400, easing: 'ease-out' }); beep([], 'pop'); await wait(450);
+  const A = picBox(plantKey(b), BOX_X[i], SOIL_Y + 7, plantH(b)), inn = c.querySelector('.in'), at3 = [...Array(n).keys()].map(k => [A.x + A.w * PICK_AT[b.food][k][0], A.y + A.h * PICK_AT[b.food][k][1]]);
+  g.style.transition = 'opacity .5s'; g.style.opacity = 0;
+  const F = at3.map(([x, y]) => add(pic('food-' + b.food, 0, S / 2, S, `transform="translate(${x} ${y}) scale(.5)"`), inn));
+  for (let k = 0; k < n; k++) {
+    const [x, y] = at3[k], [cx, cy, r] = CRATE_IN[k], ex = X + W * cx, ey = Y + H * cy; beep([], 'whoosh');
+    await animate(620, v => { const e = ease(v), up = Math.sin(Math.PI * v) * 130; F[k].setAttribute('transform', `translate(${x + (ex - x) * e} ${y + (ey - y) * e - up}) rotate(${r * e}) scale(${.5 + .5 * e})`); }); beep([], 'pop');
+  }
+  const sent = SAVE.get('sent', {}); sent[to] = { food: b.food, n }; SAVE.set('sent', sent); setBox(i, null);
+  beep(GOOD, 'good'); starBurst(1000, Y + 40); await wait(700);
+  showToast(to === 'restaurant' ? `The Restaurant will cook with your ${f.many}!` : `The Food Share will give your ${f.many} to families!`);
+  c.querySelector('.cr-sh').style.opacity = 0; await animate(1100, v => { const e = v * v; c.setAttribute('transform', `translate(${1500 * e} ${-36 * Math.min(1, v * 4)})`); }); c.remove();
+  picked(b.food);
+}
+async function picked(food) {   // all of one plant's food has gone somewhere
+  const grown = SAVE.get('grown', []); if (!grown.includes(food)) { grown.push(food); SAVE.set('grown', grown); }
+  await wait(500); tbTrophy(['gd1', Object.keys(FOODS).every(k => grown.includes(k)) ? 'gd2' : '']);
+  if (boxes().some(x => x && x.stage > 1) || (scoops() && boxes().some(x => x))) return home();
+  busy = false; home2();   // an empty box again: it glows, and a tap plants something new
+}
+// into the backpack
 async function pickIt(i, g) {
   const b = boxes()[i], f = FOODS[b.food], id = 'food-' + b.food, P = pic(plantKey(b), BOX_X[i], SOIL_Y + 7, plantH(b)); let left = b.left || 3;
   if (tbBagFull()) { shakeIt(g); beep(SAD, 'bad'); showToast('Your backpack is full. Eat something or throw something away first.'); return; }
@@ -326,10 +372,7 @@ async function pickIt(i, g) {
     im.remove(); if (tbAddItem(id)) { left--; setBox(i, left ? { ...b, left } : null); } beep([], 'pop');
   }
   if (left) { showToast(`Your backpack is full. Eat something, then pick the rest.`); await wait(600); return home(); }
-  const grown = SAVE.get('grown', []); if (!grown.includes(b.food)) { grown.push(b.food); SAVE.set('grown', grown); }
-  await wait(500); tbTrophy(['gd1', Object.keys(FOODS).every(k => grown.includes(k)) ? 'gd2' : '']);
-  if (boxes().some(x => x && x.stage > 1) || (scoops() && boxes().some(x => x))) return home();
-  busy = false; home2();   // an empty box again: it glows, and a tap plants something new
+  picked(b.food);
 }
 function home2() {
   const B = boxes(); document.getElementById('tasks').classList.remove('none'); step = 0; drawTasks(); G('things').innerHTML = '';
@@ -626,6 +669,8 @@ short.addEventListener('change', placeBack); addEventListener('resize', fitFrame
 new ResizeObserver(fitFrame).observe(document.querySelector('.taskbar'));
 document.getElementById('bldgLogo').innerHTML = `<img src="${ART.logo}" alt="Garden Center logo">`;
 { const ic = document.querySelector('#tbCard .tb-plain'); if (ic) document.querySelector('#buyGo .buy-ic').innerHTML = ic.outerHTML; }   // the money card on the Buy button
+G('sendRest').innerHTML = `<img src="${ART.toRestaurant}" alt="">`; G('sendShare').innerHTML = `<img src="${ART.toShare}" alt="">`;
+{ const s = tbBagButton().querySelector('svg, img'); if (s) G('sendBag').innerHTML = s.outerHTML.replace(/ id="[^"]*"/, ''); }
 placeBack(); drawTasks(); home();
 // the logo goes back to the building's first room, with no welcome pop-up (Mac, Dec 6, 2026)
 function toRoom() { try { sessionStorage.setItem('myTown.noCard', '1'); } catch (e) {} location.href = '../index.html#garden'; }
