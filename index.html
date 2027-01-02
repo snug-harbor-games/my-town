@@ -3515,20 +3515,20 @@ const gardenCrate = id => {
   return `<g pointer-events="none"><ellipse cx="${x}" cy="${y - h * .09}" rx="${w * .46}" ry="${h * .09}" fill="rgba(74,59,92,.2)"/>${art}${[[.3, .4, -14], [.66, .33, 10], [.5, .5, -4]].slice(0, c.n).map(([a, b, r]) => `<image href="items/food-${c.food}.webp" x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" transform="translate(${X + w * a} ${Y + h * b}) rotate(${r})"/>`).join('')}
     <clipPath id="gCrate"><path transform="translate(${X} ${Y}) scale(${w} ${h})" d="M0 .42 L.05 .43 L.43 .71 L.96 .285 L1 .285 V1.1 H0 Z"/></clipPath><g clip-path="url(#gCrate)">${art}</g></g>` + roomLabel(`Your ${GARDEN_FOODS[c.food][3]}`, x, y + 42);
 };
-const gardenGuide = () => { const B = gardenBoxes(), r = B.find(b => b.stage > 1); return { spots: ['boxes'], text: r ? `Your ${r.f[3]} ${/^(broccoli|corn)$/.test(r.food) ? 'is' : 'are'} ready to pick! Tap the boxes.` : 'Tap the planting boxes.', x: 1000, y: 560, noArrow: !!B.length }; };
+const gardenGuide = () => { const B = gardenBoxes(), r = B.find(b => b.stage > 1); return { spots: r ? ['boxes'] : ['garden', 'boxes'], text: r ? `Your ${r.f[3]} ${/^(broccoli|corn)$/.test(r.food) ? 'is' : 'are'} ready to pick! Tap the boxes.` : 'Pick a job.', x: 0, y: 0, noArrow: true, up: 62 }; };
 const ROOMS = {
   // The Garden Center (Mac, Jan 1, 2027): the flower shop, and the greenhouse through its glass doors. Three jobs: the flower shop (garden/flowers.html), growing food in the boxes, and the bees in the flower garden (garden/bees.html)
   garden: {
     name: 'Garden Center', view: [2000, 1116], img: GARDEN_SHOP,
     bar: { logo: 'items/logo-garden-center.webp', bg: 'linear-gradient(160deg, #fffcf3 0%, #fbf0d6 55%, #f3dfb0 100%)' },
-    guide: { spots: ['doors'], text: 'Tap the doors to see the greenhouse.', x: 0, y: 0, noArrow: true, free: true },
-    spots: [gardenSpot('flowers', 'Flower shop', { link: 'garden/flowers.html' }), gardenSpot('doors', 'Greenhouse', { room: 'gardenGreen' })],
+    guide: { spots: ['flowers', 'doors'], text: 'Make bouquets or visit the greenhouse.', x: 0, y: 0, noArrow: true, up: 62 },   // a name tag on each job, like the Waste and Recycling Center (Mac, Jan 1, 2027)
+    spots: [gardenSpot('flowers', 'Make bouquets', { link: 'garden/flowers.html', label: [205, 400] }), gardenSpot('doors', 'Greenhouse', { room: 'gardenGreen', label: [1349, 190] })],
   },
   gardenGreen: {
     home: 'garden',
     name: 'Garden Center', view: [2000, 1116], img: GARDEN_GREEN,
     bar: { logo: 'items/logo-garden-center.webp', bg: 'linear-gradient(160deg, #fffcf3 0%, #fbf0d6 55%, #f3dfb0 100%)' },
-    spots: [gardenSpot('garden', 'Flower garden', { link: 'garden/bees.html' }), gardenSpot('boxes', 'Planting boxes', { link: 'garden/garden.html' })],   // the boxes stand in front of the door; they open the Grow job (Mac, Jan 1, 2027)
+    spots: [gardenSpot('garden', 'Help the bees', { link: 'garden/bees.html', label: [1527, 233] }), gardenSpot('boxes', 'Grow food', { link: 'garden/garden.html', label: [1000, 890] })],   // the boxes stand in front of the door; they open the Grow job (Mac, Jan 1, 2027)
   },
   // The Police Station's front room (Mac, Dec 29, 2026). Three jobs (ideas/police-station-plan.md): Lost and Found opens police/police.html, Find the Way opens police/police.html#map, Safe Crossing opens police/police.html#cross
   police: {
