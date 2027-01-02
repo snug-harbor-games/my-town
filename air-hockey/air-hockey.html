@@ -2615,6 +2615,10 @@ const SAVE = {
 // Pictures are Mac's (play-center-art/air-hockey/, cut by air-hockey/cut_art.py): the table, two paddles and the puck seen from above,
 // and the scoreboard. Nothing is paid; the game saves how many games you played and won (airHockey: played, won).
 const NS = 'http://www.w3.org/2000/svg', room = document.getElementById('room'), $ = id => document.getElementById(id);
+// an upright phone: a taller picture, so the board fills the width of the screen (Mac, Jan 1, 2027)
+const UP = document.documentElement.classList.contains('phone') && innerHeight > innerWidth, VIEW = UP ? [340, 0, 985, 1090] : [0, 0, 1984, 1116];
+if (UP) { room.setAttribute('viewBox', VIEW.join(' ')); room.parentNode.style.aspectRatio = VIEW[2] + ' / ' + VIEW[3]; }
+if (document.documentElement.classList.contains('phone')) addEventListener('resize', () => { if (innerHeight > innerWidth !== UP && document.querySelector('#hello.open')) location.reload(); });   // turned before the game starts: the other layout
 const beep = (n, t) => window.tbBeep && tbBeep(n, t);
 const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -2629,7 +2633,7 @@ const HITV = 2565;                              // the fastest a paddle counts a
 // where the table and the scoreboard sit in the room (1984 x 1116); the directions go under the table
 const TS = .552, TX = 992 - TBL.h * TS / 2, TY = 4;
 const toScreen = o => ({ x: o.y, y: TBL.w - o.x });   // the table turned so your side is at the bottom
-const SB = { w: 560, x: 58, y: 300 }, SBK = SB.w / 900;   // the scoreboard picture is 900 x 501
+const SB = UP ? { w: 316, x: 342, y: 420 } : { w: 560, x: 58, y: 300 }, SBK = SB.w / 900;   // the scoreboard picture is 900 x 501
 const SB_RED = [207, 276], SB_BLUE = [688, 276], SB_MID = [450, 276];   // the middle of the board, level with the numbers
 
 let puck, me, cpu, score, state = 'hello', hit = false, freeze = 0, warm = 0, pointer = null, keys = {}, last = 0, wallT = 0, clackT = 0;
@@ -2647,12 +2651,12 @@ function drawRoom() {
   el('ellipse', { cx: 1000, cy: 1044, rx: 322, ry: 14, fill: '#b87445', opacity: .35 }, all);
   // the scoreboard on the wall: red is you, blue is the computer
   el('image', { href: ART.scoreboard, x: SB.x + 8, y: SB.y, width: SB.w, height: 501 * SBK }, room);
-  const num = (p, c) => { const t = el('text', { x: SB.x + 8 + p[0] * SBK, y: SB.y + p[1] * SBK + 36, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 100, fill: c }, room); t.textContent = '0'; return t; };
+  const num = (p, c) => { const t = el('text', { x: SB.x + 8 + p[0] * SBK, y: SB.y + p[1] * SBK + 58 * SBK, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 160 * SBK, fill: c }, room); t.textContent = '0'; return t; };
   numRed = num(SB_RED, '#ff8a80'); numBlue = num(SB_BLUE, '#7cc8f2');
   // the scoreboard rule (Mac, Dec 6, 2026): First to 3 sits in the middle of the board in a rounded box; the colors say who is who
   const bx = SB.x + 8 + SB_MID[0] * SBK, by = SB.y + SB_MID[1] * SBK;
   el('rect', { x: bx - 100 * SBK, y: by - 34 * SBK, width: 200 * SBK, height: 68 * SBK, rx: 18 * SBK, fill: '#4a3b34', stroke: '#2f2521', 'stroke-width': 6 * SBK }, room);
-  const mid = el('text', { x: bx, y: by, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 19, fill: '#fff' }, room);
+  const mid = el('text', { x: bx, y: by, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 30 * SBK, fill: '#fff' }, room);
   mid.textContent = 'First to ' + WIN;
   // the table, seen from above
   const tg = el('g', { transform: `translate(${TX + 8} ${TY}) scale(${TS})` }, all);
@@ -2666,20 +2670,20 @@ function drawRoom() {
   };
   cpuEl = piece(ART.malletBlue, RM); puckEl = piece(ART.puck, RP); meEl = piece(ART.malletRed, RM);
   room.after(layer);
-  const top = el('svg', { viewBox: '0 0 1984 1116', style: 'position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none;' }); layer.after(top);
+  const top = el('svg', { viewBox: VIEW.join(' '), style: 'position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none;' }); layer.after(top);
   flash = el('text', { x: 1000, y: 560, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 100, fill: '#5fae7a', stroke: '#fff', 'stroke-width': 14, 'paint-order': 'stroke', opacity: 0, class: 'flash' }, top);
   new ResizeObserver(sizePieces).observe(room); sizePieces();
 }
 let K = 0;   // screen pixels for one room unit
 function sizePieces() {
-  K = room.clientWidth / 1984;
+  K = room.clientWidth / VIEW[2];
   [cpuEl, puckEl, meEl].forEach(d => {
     const r = d.r * TS * K, s = d.firstChild.style; d.style.width = d.style.height = r * 2 + 'px';
     s.width = r * 1.92 + 'px'; s.height = r * 1.8 + 'px'; s.left = r * .04 + 7 * TS * K + 'px'; s.top = r * .1 + 10 * TS * K + 'px';   // a soft shadow just under it, so it sits on the ice
   });
   if (puck) draw();
 }
-function place(d, o) { const p = toScreen(o); d.style.transform = `translate3d(${(TX + (p.x - d.r) * TS) * K}px, ${(TY + (p.y - d.r) * TS) * K}px, 0)`; }
+function place(d, o) { const p = toScreen(o); d.style.transform = `translate3d(${(TX - VIEW[0] + (p.x - d.r) * TS) * K}px, ${(TY - VIEW[1] + (p.y - d.r) * TS) * K}px, 0)`; }
 function draw() {
   place(meEl, me); place(cpuEl, cpu); place(puckEl, puck);
   const v = puck.gone ? 'hidden' : ''; if (puckEl.style.visibility !== v) puckEl.style.visibility = v;
@@ -2698,8 +2702,8 @@ function say(words) { const g = $('guide'); g.classList.add('hide'); clearTimeou
 
 // ---------- moving your paddle: it follows the mouse or your finger, on your half of the table ----------
 function toTable(e) {   // e: where the mouse or finger is on the screen; worked out once a frame (tick), not on every tiny move
-  const b = room.getBoundingClientRect(), k = 1984 / b.width;
-  return { x: TBL.w - ((e.y - b.top) * k - TY) / TS, y: ((e.x - b.left) * k - TX) / TS };
+  const b = room.getBoundingClientRect(), k = VIEW[2] / b.width;
+  return { x: TBL.w - ((e.y - b.top) * k + VIEW[1] - TY) / TS, y: ((e.x - b.left) * k + VIEW[0] - TX) / TS };
 }
 const at = e => ({ x: e.clientX, y: e.clientY });
 room.addEventListener('pointerdown', e => { e.preventDefault(); pointer = at(e); try { room.setPointerCapture(e.pointerId); } catch (er) {} });
@@ -2867,8 +2871,8 @@ function fitFrame() {
   const g = $('game'), cs = getComputedStyle(g), hd = document.querySelector('header');
   const w = g.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const top = 0;   // no row above the frame: Back to town is in the toolbar
-  const h = g.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - top - document.querySelector('.taskbar').offsetHeight - tbRoom(g, fitFrame);
-  frame.style.width = Math.max(280, Math.min(w, tbW(g, frame, document.querySelector('.taskbar').offsetHeight, 1984 / 1116), h * 1984 / 1116)) + 'px';
+  const h = g.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - top - document.querySelector('.taskbar').offsetHeight - tbRoom(g, fitFrame) - (UP ? 84 : 0);   // upright: room for the directions under the picture
+  frame.style.width = Math.max(280, Math.min(w, tbW(g, frame, document.querySelector('.taskbar').offsetHeight, VIEW[2] / VIEW[3]), h * VIEW[2] / VIEW[3])) + 'px';
 }
 short.addEventListener('change', placeBack); addEventListener('resize', fitFrame);
 new ResizeObserver(fitFrame).observe(document.querySelector('.taskbar'));

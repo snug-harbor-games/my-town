@@ -3,6 +3,10 @@
 // The claw goes down, closes, and lifts the toy under it, carries it to the chute, and drops it in. It comes out of the prize door
 // and goes into your backpack. Pictures are in play-center-art/crane/ (cut from Mac's Gemini pictures).
 const NS = 'http://www.w3.org/2000/svg', room = document.getElementById('room'), $ = id => document.getElementById(id);
+// an upright phone: a taller picture, so the board fills the width of the screen (Mac, Jan 1, 2027)
+const UP = document.documentElement.classList.contains('phone') && innerHeight > innerWidth, VIEW = UP ? [512, 0, 960, 1116] : [0, 0, 1984, 1116];
+if (UP) { room.setAttribute('viewBox', VIEW.join(' ')); room.parentNode.style.aspectRatio = VIEW[2] + ' / ' + VIEW[3]; }
+if (document.documentElement.classList.contains('phone')) addEventListener('resize', () => { if (innerHeight > innerWidth !== UP && document.querySelector('#hello.open')) location.reload(); });   // turned before the game starts: the other layout
 const beep = (n, t) => window.tbBeep && tbBeep(n, t);
 const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
 // numbers are in the machine picture's own frame (2000 wide); the whole picture sits 8 to the left so it is centered in 1984

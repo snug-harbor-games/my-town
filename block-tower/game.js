@@ -3,6 +3,10 @@
 // out of the tower (drag it), then put it on top. Whoever makes the tower fall loses. A block the tower needs makes it wobble while you pull,
 // so you can push it back in. Blocks on the top layer can't be pulled (nor the one under it until the top layer is full).
 const NS = 'http://www.w3.org/2000/svg', room = document.getElementById('room'), $ = id => document.getElementById(id);
+// an upright phone: a taller picture, so the board fills the width of the screen (Mac, Jan 1, 2027)
+const UP = document.documentElement.classList.contains('phone') && innerHeight > innerWidth, VIEW = UP ? [452, 0, 1080, 1240] : [0, 0, 1984, 1116];
+if (UP) { room.setAttribute('viewBox', VIEW.join(' ')); room.parentNode.style.aspectRatio = VIEW[2] + ' / ' + VIEW[3]; }
+if (document.documentElement.classList.contains('phone')) addEventListener('resize', () => { if (innerHeight > innerWidth !== UP && document.querySelector('#hello.open')) location.reload(); });   // turned before the game starts: the other layout
 const beep = (n, t) => window.tbBeep && tbBeep(n, t), other = w => w === 'you' ? 'cpu' : 'you', wait = ms => new Promise(r => setTimeout(r, ms));
 const el = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };
 // the tower's own measures, in the pixels of Mac's picture; (0, 0) is the bottom front corner. Even layers point left (b), odd ones right (a)
@@ -18,7 +22,7 @@ let world, towerG, ghostG, topG, shade;
 function drawRoom() {
   room.innerHTML = '';
   el('defs', {}, room).innerHTML = '<filter id="blur" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="22"/></filter>';
-  el('rect', { x: 0, y: 0, width: 1984, height: 1116, fill: '#f6e6da' }, room);            // the table
+  el('rect', { x: 0, y: 0, width: 1984, height: VIEW[3], fill: '#f6e6da' }, room);            // the table
   world = el('g', {}, room);
   shade = el('polygon', { points: '0,26 590,-262 40,-560 -590,-262', fill: '#8a6a52', opacity: .3, filter: 'url(#blur)' }, world);
   towerG = el('g', {}, world); ghostG = el('g', {}, world); topG = el('g', {}, world);
@@ -108,7 +112,10 @@ async function putOn(b, s, ms = 420) {
   await tween(420, (e, k) => { if (n === gameN) { wob = Math.sin(k * 12) * .05 * (1 - k); settle(); } }); if (n !== gameN) return; wob = 0; settle();
   setTurn(other(turn));
 }
-const REST = () => ({ x: 620 / K, y: -20 / K });         // a block you let go of waits here on the table
+const REST = () => {                                     // a block you let go of waits here on the table; on an upright phone, in front of the tower at the right
+  if (!UP) return { x: 620 / K, y: -20 / K };
+  const l = slots()[0].l, k = fitK(l + 1); return { x: (1520 - OX) / k - (kind(l) === 'a' ? 162 : 525), y: (1222 - OY) / k };
+};
 const EASY = { start: 4, add: .05 };                     // after this many turns the computer starts to make mistakes, a little more often each turn (bigger is easier)
 async function computerTurn() {
   const n = gameN, stop = () => n !== gameN || over; await wait(900); if (stop()) return;
@@ -187,7 +194,7 @@ function fall(b) {
   const n = gameN, who = turn; over = busy = true; drag = held = null; glow(null); ghostG.innerHTML = ''; say(''); cancelAnimationFrame(wobT); shade.setAttribute('opacity', layers.slice(0, b.l + 1).flat().some(Boolean) ? .3 : 0);
   const loose = layers.slice(b.l + 1).flat().filter(Boolean).reverse().concat(b), side = LONG[kind(b.l)][0] > 0 ? 1 : -1;
   // every block gets its own place on the table, as far from the others as it can
-  const taken = [{ x: 0, y: -150 }], W = 900 / K;
+  const taken = [{ x: 0, y: -150 }], W = (UP ? 540 : 900) / K;
   loose.forEach(c => { let best = null; for (let k = 0; k < 40; k++) { const p = { x: (Math.random() * 2 - 1) * (W - 560), y: -(Math.random() * 420) / K + 10 / K }, d = Math.min(...taken.map(o => Math.hypot((p.x - o.x), (p.y - o.y) * 1.9))); if (!best || d > best.d) best = { ...p, d }; } taken.push(best); c.end = best; });
   const order = loose.slice().sort((x, y) => x.end.y - y.end.y);
   tween(260, e => { if (n === gameN) { wob = side * .55 * e; settle(); } }).then(() => {

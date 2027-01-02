@@ -5,9 +5,14 @@
 // how wide a label has to be: its words measured in the real letters, plus the same clear space on both sides, so no word ever sits close to the edge (Mac, Dec 29, 2026)
 const tbWide = (text, size, pad = size) => { const c = tbWide.c = tbWide.c || document.createElement('canvas').getContext('2d'); c.font = 'bold 100px Verdana, Geneva, sans-serif'; return Math.ceil(c.measureText(text).width * size / 100 + pad * 2); };
 const NS = 'http://www.w3.org/2000/svg', room = document.getElementById('room'), $ = id => document.getElementById(id);
+// an upright phone: a taller picture, so the board fills the width of the screen (Mac, Jan 1, 2027)
+const UP = document.documentElement.classList.contains('phone') && innerHeight > innerWidth, VIEW = UP ? [492, 0, 1000, 1160] : [0, 0, 1984, 1116];
+if (UP) { room.setAttribute('viewBox', VIEW.join(' ')); room.parentNode.style.aspectRatio = VIEW[2] + ' / ' + VIEW[3]; }
+if (document.documentElement.classList.contains('phone')) addEventListener('resize', () => { if (innerHeight > innerWidth !== UP && document.querySelector('#hello.open')) location.reload(); });   // turned before the game starts: the other layout
 const N = 6, BS = 950, BX = (1984 - BS) / 2, BY = 28, SQ = BS * 800 / 5100, OFF = BS * 50 / 1700;   // the board picture: a 50 px frame around squares of 266.7 px (1700 px wide)
 const at = (r, c) => ({ x: BX + OFF + (c + .5) * SQ, y: BY + OFF + (r + .5) * SQ }), PD = 124, TP = 118;   // the middle of a square; piece sizes on the board and in a tray
-const TRAY = { you: { x: 70, y: 260, w: 320, h: 470, label: 'You took', c: '#e0457b' }, cpu: { x: 1594, y: 260, w: 320, h: 470, label: 'Computer took', c: '#4a9be0' } };
+const TRAY = UP ? { you: { x: 517, y: 1030, w: 460, h: 110, label: 'You took', c: '#e0457b' }, cpu: { x: 1007, y: 1030, w: 460, h: 110, label: 'Computer took', c: '#4a9be0' } }
+  : { you: { x: 70, y: 260, w: 320, h: 470, label: 'You took', c: '#e0457b' }, cpu: { x: 1594, y: 260, w: 320, h: 470, label: 'Computer took', c: '#4a9be0' } };
 const beep = (n, t) => window.tbBeep && tbBeep(n, t);
 const el = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };
 const other = w => w === 'you' ? 'cpu' : 'you', pic = p => ART[(p.who === 'you' ? 'red' : 'black') + (p.king ? 'King' : '')];
@@ -18,7 +23,7 @@ let ghostG, piecesG;
 function drawRoom() {
   room.innerHTML = '';
   el('defs', {}, room).innerHTML = `<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#4a3b5c" flood-opacity=".16"/></filter>`;
-  el('rect', { x: 0, y: 0, width: 1984, height: 1116, fill: '#f6e6da' }, room);      // the table, seen from above
+  el('rect', { x: 0, y: 0, width: 1984, height: VIEW[3], fill: '#f6e6da' }, room);      // the table, seen from above
   el('rect', { x: BX, y: BY, width: BS, height: BS, fill: '#cd9155', filter: 'url(#soft)' }, room);
   el('image', { href: ART.board, x: BX, y: BY, width: BS, height: BS }, room);
   for (const who of ['you', 'cpu']) {                   // the trays hold the pieces each side took
@@ -134,7 +139,7 @@ async function play(m, placed) {                         // placed: you already 
   if (m.hit) {
     const h = grid[m.hit[0]][m.hit[1]], t = TRAY[p.who], i = took[p.who]++; grid[m.hit[0]][m.hit[1]] = null;
     beep(p.who === 'you' ? [[659, 0, .08], [880, .08, .14]] : [[392, 0, .1], [330, .09, .14]], 'sine');
-    await glide(h, { x: t.x + 92 + i % 2 * 136, y: t.y + 106 + Math.floor(i / 2) * 132 }, 560, .6, TP / PD); if (n !== gameN) return;
+    await glide(h, UP ? { x: t.x + 50 + i * 72, y: t.y + 66 } : { x: t.x + 92 + i % 2 * 136, y: t.y + 106 + Math.floor(i / 2) * 132 }, 560, .6, UP ? 68 / PD : TP / PD); if (n !== gameN) return;
   }
   const crowned = !p.king && p.r === lastRow(p.who);
   if (crowned) {
