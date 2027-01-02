@@ -80,7 +80,7 @@ async function visit(i) {
   s.fruit = true; draw(i, true); beep(GOOD, 'good'); starBurst(x, y); guide(`The flower grew into ${/^[aeiou]/.test(s.k) ? 'an' : 'a'} ${KINDS[s.k][0]}!`); carry = null; await wait(2000);
   if (spots.some(p => !p.fruit && !p.gave)) { busy = false; return next(); }
   ended = true; if (++round < 3) { quiet(); G('things').style.transition = 'opacity .5s'; G('things').style.opacity = 0; await wait(550); G('things').innerHTML = ''; G('things').style.opacity = 1; return start(); }
-  step = STEPS.length; drawTasks(); tbTrophy(['gd4']); payMe(10, 'Helped the bees at the Garden Center', 'Bees carry pollen from flower to flower. That is how flowers turn into fruit!', 'Fly again');
+  step = STEPS.length; drawTasks(); payMe(10, 'Helped the bees at the Garden Center', 'Bees carry pollen from flower to flower. That is how flowers turn into fruit!', 'Fly again');
 }
 // flying: smooth, and never faster than a bee you can follow
 let was = 0;

@@ -174,7 +174,7 @@ async function ready1() {
   step = STEPS.length; drawTasks(); beep(GOOD, 'good'); starBurst(CX, CT); guide(`Order ${round + 1} is ready!`, true); await wait(1700); quiet(); beep([], 'whoosh');
   await animate(800, v => G('whole').setAttribute('transform', `translate(${1100 * v * v} 0)`));   // off to the person who ordered it
   if (++round < 3) return read();
-  tbTrophy(['gd3']); payMe(10, 'Made bouquets at the Garden Center', 'You read each order and counted the right flowers. Your three bouquets are ready!', 'Make more');
+  payMe(10, 'Made bouquets at the Garden Center', 'You read each order and counted the right flowers. Your three bouquets are ready!', 'Make more');
 }
 const home = read;
 @@ICONS@@

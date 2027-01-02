@@ -314,8 +314,8 @@
   #tb .tb-bagcount[hidden] { display: none; }
   /* even spacing (Mac, Nov 26, 2026): a number badge counts as the button's edge, so the gap is measured from the badge */
   #tb .tb-btn:has(.tb-bagcount:not([hidden])) { margin-right: 7px; }
-  #tb .tb-me { --e: #f5bcd0; position: relative; width: 96px; height: 128px; margin-top: -58px; padding: 7px; border-radius: var(--br); cursor: pointer;
-    background: linear-gradient(#fff 35%, #ffcfdf); box-shadow: var(--b3d), 0 4px 0 #f5bcd0;
+  #tb .tb-me { --e: #a3c5de; position: relative; width: 96px; height: 128px; margin-top: -58px; padding: 7px; border-radius: var(--br); cursor: pointer;
+    background: linear-gradient(#fff 35%, #c9e0f1); box-shadow: var(--b3d), 0 4px 0 #a3c5de;
     transition: transform .126s, box-shadow .126s; }
   #tb .tb-me img, #tb .tb-me svg { width: 100%; height: 100%; display: block; object-fit: contain; }
   #tb .tb-me [hidden] { display: none; }
@@ -698,7 +698,7 @@
   </button>
   <button class="tb-me" id="tbMe" aria-label="My closet">
     <img id="tbMeImg" alt="" hidden>
-    <svg id="tbEmpty" viewBox="0 0 48 64"><circle cx="24" cy="17" r="9" fill="#f5d2de"/><path d="M10 58q0-28 14-28t14 28z" fill="#f5d2de"/><polygon points="38,6 39.6,10 44,10.4 40.6,13 41.8,17.4 38,15 34.2,17.4 35.4,13 32,10.4 36.4,10" fill="#ffc94d"/></svg>
+    <svg id="tbEmpty" viewBox="0 0 48 64"><circle cx="24" cy="17" r="9" fill="#c9e0f1"/><path d="M10 58q0-28 14-28t14 28z" fill="#c9e0f1"/><polygon points="38,6 39.6,10 44,10.4 40.6,13 41.8,17.4 38,15 34.2,17.4 35.4,13 32,10.4 36.4,10" fill="#ffc94d"/></svg>
   </button>
   <div class="tb-panel tb-bag" id="tbPanel" aria-label="Backpack"></div>
 </nav>
@@ -1639,7 +1639,7 @@
     { id: 'bb3', name: 'Hoops Master', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 45 points in one basketball game.', did: 'You scored 45 points in one basketball game.' },
     { id: 'sc1', name: 'Soccer Rookie', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score a goal in soccer.', did: 'You scored a goal in soccer.' },
     { id: 'sc2', name: 'Soccer Star', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 3 goals in one soccer game.', did: 'You scored 3 goals in one soccer game.' },
-    { id: 'sc3', name: 'Soccer Master', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 4 goals in one soccer game.', did: 'You scored 4 goals in one soccer game.' },
+    { id: 'sc3', name: 'Soccer Master', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 3 goals or more in 5 different soccer games.', did: 'You scored 3 goals or more in 5 different soccer games.' },
     { id: 'tt1', name: 'Ping Pong Champ', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Win a game of ping pong.', did: 'You won a game of ping pong.' },
     { id: 'tt2', name: 'Ping Pong Master', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Win a game of ping pong by 3 points or more.', did: 'You won a game of ping pong by 3 points or more.' },
     { id: 'pb1', name: 'Pickleball Rookie', game: 'Pickleball', pic: 1, thing: 'act-pickleball', at: REC, room: 'recCourts', how: 'Win a game of pickleball.', did: 'You won a game of pickleball.' },   // Mac's trophies, Dec 24, 2026
@@ -1651,20 +1651,20 @@
     { id: 'ah1', name: 'Hockey Champ', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Win a game of air hockey.', did: 'You won a game of air hockey.' },
     { id: 'ah2', name: 'Hockey Master', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Win 5 games of air hockey.', did: 'You won 5 games of air hockey.' },
     { id: 'vt2', name: 'Pet Hero', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help 10 animals at the Vet Clinic.', did: 'You helped 10 animals at the Vet Clinic.' },
-    { id: 'wr1', name: 'Recycling Star', game: 'Recycling', pic: 1, thing: 'act-recycle', at: WASTE, room: 'waste', how: 'Recycle at the Waste and Recycling Center.', did: 'You recycled at the Waste and Recycling Center.' },   // Mac's trophies, Dec 28, 2026
-    { id: 'wr2', name: 'Compost Star', game: 'Compost', pic: 1, thing: 'act-compost', at: WASTE, room: 'waste', how: 'Make compost at the Waste and Recycling Center.', did: 'You made compost at the Waste and Recycling Center.' },
-    { id: 'wr3', name: 'Trash Star', game: 'Sorting trash', pic: 1, thing: 'act-trash', at: WASTE, room: 'waste', how: 'Sort trash at the Waste and Recycling Center.', did: 'You sorted trash at the Waste and Recycling Center.' },
+    { id: 'wr1', name: 'Recycling Star', game: 'Recycling', pic: 1, thing: 'act-recycle', at: WASTE, room: 'waste', how: 'Recycle 3 times at the Waste and Recycling Center.', did: 'You recycled 3 times at the Waste and Recycling Center.' },   // Mac's trophies, Dec 28, 2026
+    { id: 'wr2', name: 'Compost Star', game: 'Compost', pic: 1, thing: 'act-compost', at: WASTE, room: 'waste', how: 'Make compost 3 times at the Waste and Recycling Center.', did: 'You made compost 3 times at the Waste and Recycling Center.' },
+    { id: 'wr3', name: 'Trash Star', game: 'Sorting trash', pic: 1, thing: 'act-trash', at: WASTE, room: 'waste', how: 'Sort trash 3 times at the Waste and Recycling Center.', did: 'You sorted trash 3 times at the Waste and Recycling Center.' },
     { id: 'wr4', name: 'Clean Town Hero', game: 'Waste and Recycling Center', pic: 1, thing: 'logo-waste-center', at: WASTE, room: 'waste', how: 'Recycle, make compost, and sort trash.', did: 'You recycled, made compost, and sorted trash.' },
     { id: 'pt1', name: 'Movement Hero', game: 'Physical therapy', pic: 1, thing: 'act-pt', at: REC, room: 'recPT', how: 'Help 10 patients with physical therapy at the Rec Center.', did: 'You helped 10 patients with physical therapy at the Rec Center.' },   // Mac's trophy, Dec 31, 2026; each job helps 2 patients
-    { id: 'fs1', name: 'Food Share Helper', game: 'Food Share', pic: 1, thing: 'logo-food-share', at: CAFE, room: 'cafe', how: 'Pack a box of food at the Community Cafe.', did: 'You packed a box of food at the Community Cafe.' },   // Mac's trophies, Dec 31, 2026
+    { id: 'fs1', name: 'Food Share Helper', game: 'Food Share', pic: 1, thing: 'logo-food-share', at: CAFE, room: 'cafe', how: 'Pack 3 boxes of food at the Community Cafe.', did: 'You packed 3 boxes of food at the Community Cafe.' },   // Mac's trophies, Dec 31, 2026
     { id: 'fs2', name: 'Food Share Hero', game: 'Food Share', pic: 1, thing: 'logo-food-share', at: CAFE, room: 'cafe', how: 'Pack 10 boxes of food at the Community Cafe.', did: 'You packed 10 boxes of food at the Community Cafe.' },
-    { id: 'rs1', name: "Chef's Helper", game: 'Restaurant', pic: 2, thing: 'logo-restaurant', at: RESTAURANT, room: 'restaurant', how: 'Help the chef make a meal at the Restaurant.', did: 'You helped the chef make a meal at the Restaurant.' },   // Mac's trophies, Dec 31, 2026
+    { id: 'rs1', name: "Chef's Helper", game: 'Restaurant', pic: 2, thing: 'logo-restaurant', at: RESTAURANT, room: 'restaurant', how: 'Help the chef and eat a meal at the Restaurant.', did: 'You helped the chef and ate a meal at the Restaurant.' },   // Mac's trophies, Dec 31, 2026
     { id: 'rs2', name: 'Master Chef', game: 'Restaurant', pic: 2, thing: 'logo-restaurant', at: RESTAURANT, room: 'restaurant', how: 'Help the chef make 10 meals at the Restaurant.', did: 'You helped the chef make 10 meals at the Restaurant.' },
-    { id: 'pd1', name: 'Police Badge', game: 'Police Station', pic: 1, thing: 'logo-police', at: POLICE, room: 'police', how: 'Finish Lost and Found, Find the Way, and Safe Crossing.', did: 'You finished Lost and Found, Find the Way, and Safe Crossing.' },   // Mac's trophy for all 3 police jobs, Dec 29, 2026
-    { id: 'gd1', name: 'Green Thumb', game: 'Garden Center', pic: 1, thing: 'logo-garden-center', at: GARDEN, room: 'gardenGreen', how: 'Grow a plant and pick its food at the Garden Center.', did: 'You grew a plant and picked its food at the Garden Center.' },   // Mac's trophy, Jan 1, 2027
+    { id: 'pd1', name: 'Police Badge', game: 'Police Station', pic: 1, thing: 'logo-police', at: POLICE, room: 'police', how: 'Help the police officer with all 3 tasks at the Police Station.', did: 'You helped the police officer with all 3 tasks at the Police Station.' },   // Mac's trophy for all 3 police jobs, Dec 29, 2026
+    { id: 'gd1', name: 'Green Thumb', game: 'Garden Center', pic: 1, thing: 'logo-garden-center', at: GARDEN, room: 'gardenGreen', how: 'Grow 3 different foods at the Garden Center.', did: 'You grew 3 different foods at the Garden Center.' },   // Mac's trophy, Jan 1, 2027
     { id: 'gd2', name: 'Master Gardener', game: 'Garden Center', pic: 1, thing: 'logo-garden-center', at: GARDEN, room: 'gardenGreen', how: 'Grow all 6 foods at the Garden Center.', did: 'You grew all 6 foods at the Garden Center.' },   // Mac's trophy, Jan 1, 2027
-    { id: 'gd3', name: 'Flower Star', game: 'Garden Center', pic: 1, thing: 'logo-garden-center', at: GARDEN, room: 'garden', how: 'Make 3 bouquets at the Garden Center.', did: 'You made 3 bouquets at the Garden Center.' },   // Mac's trophies, Jan 1, 2027
-    { id: 'gd4', name: 'Bee Hero', game: 'Garden Center', pic: 1, thing: 'logo-garden-center', at: GARDEN, room: 'gardenGreen', how: 'Help the bees grow fruit at the Garden Center.', did: 'You helped the bees grow fruit at the Garden Center.' },
+    { id: 'gd3', name: 'Flower Star', game: 'Garden Center', pic: 1, thing: 'logo-garden-center', at: GARDEN, room: 'garden', how: 'Make 9 bouquets at the Garden Center.', did: 'You made 9 bouquets at the Garden Center.' },   // Mac's trophies, Jan 1, 2027
+    { id: 'gd4', name: 'Bee Hero', game: 'Garden Center', pic: 1, thing: 'logo-garden-center', at: GARDEN, room: 'gardenGreen', how: 'Help the bees 3 times at the Garden Center.', did: 'You helped the bees 3 times at the Garden Center.' },
     { id: 'pn1', name: 'Piano Star', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play a piano song on the beat.', did: 'You played a piano song on the beat.' },   // then the piano has harder songs (school/game-parts.txt SONGS; Mac, Dec 18, 2026)
     { id: 'pn2', name: 'Master Pianist', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play all 4 piano songs on the beat.', did: 'You played all 4 piano songs on the beat.' },   // Mac, Dec 20, 2026
     { id: 'gt1', name: 'Guitar Star', game: 'Guitar', pic: 1, thing: 'trophy-thing-guitar', at: SCHOOL, room: 'schoolMusic', how: 'Play a guitar song on the beat.', did: 'You played a guitar song on the beat.' },   // Mac's trophies, Dec 22, 2026
@@ -1757,6 +1757,24 @@
     if (idle) showWon(); wiggle($('tbTroBtn'));
     return true;
   };
+  // trophies for doing a job 3 times (Mac, Jan 1, 2027: the first time already gives the career and its outfit). Each bouquet job makes 3 bouquets, so Flower Star is 9.
+  // Counted from the money card's lines; data.jobFrom[id] is how many were done when that trophy was thrown away, so it takes 3 more.
+  const JOB_TRO = { wr1: /^Recycled at/, wr2: /^Made compost/, wr3: /^Sorted trash/, fs1: /^Packed food/, gd3: /^Made bouquets at the Garden Center/, gd4: /^Helped the bees at the Garden Center/, rs1: /^Cooked .+ at the Restaurant/ };
+  const jobTimes = id => data.ledger.filter(l => l.a > 0 && JOB_TRO[id].test(l.w || '')).length, jobsDone = id => jobTimes(id) - ((data.jobFrom || {})[id] || 0);
+  window.tbJobTrophy = (...ids) => tbTrophy(ids.filter(id => jobsDone(id) >= 3));   // a game calls this after the pay
+  // Chef's Helper (Mac, Jan 1, 2027): help the chef and eat a meal from the Restaurant, in any order. Dessert is not a meal
+  const isMeal = id => { const f = ITEMS.find(x => x.id === id); return !!f && f.at === 'restaurant' && /^meal/.test(f.diet || ''); };
+  if (data.restAte === undefined) data.restAte = data.health.foods.some(isMeal) ? 1 : 0;
+  const chefReady = () => !has('rs1') && !!data.restAte && jobsDone('rs1') >= 1;
+  window.tbChefTrophy = () => chefReady() && tbTrophy('rs1');
+  function chefSoon() {   // after eating: once the eating pop-up, and My health if it is new, are closed
+    let n = 0; const tm = setInterval(() => {
+      if (!chefReady()) return clearInterval(tm);
+      n = hlStep < 0 && !hlIntroDue && !play.classList.contains('open') && !(window.tbBusy && tbBusy()) ? n + 1 : 0;
+      if (n >= 3) { clearInterval(tm); tbChefTrophy(); }
+    }, 350);
+  }
+  if (!ROOT && chefReady()) chefSoon();   // left before it popped up
   // Yay!: the trophy flies into the Trophies button (Mac, Dec 17, 2026; it used to fly into the backpack)
   function troFly() {
     const first = $('tbTroBtn'); if (first.classList.contains('tb-off')) { first.classList.remove('tb-off'); first.classList.add('tb-new'); setTimeout(() => first.classList.remove('tb-new'), 1500); }   // the first trophy: the button pops in
@@ -2139,8 +2157,9 @@
       if (t === 'vt2') data.petHeroFrom = data.ledger.filter(l => l.a > 0 && /Vet Clinic/.test(l.p || l.w)).length;   // Pet Hero: 10 more animals
       if (t === 'fs2') data.foodHeroFrom = data.ledger.filter(l => l.a > 0 && /^Packed food/.test(l.w || '')).length;   // Food Share Hero: 10 more boxes
       if (t === 'rs2') data.chefHeroFrom = data.ledger.filter(l => l.a > 0 && /^Cooked .+ at the Restaurant/.test(l.w || '')).length;   // Master Chef: 10 more meals
-      const wins = { pb3: ['tennis', 'pickleballWon'], tn3: ['tennis', 'tennisWon'], ah2: ['airHockey', 'won'] }[t];   // the Master trophies: 5 more wins
+      const wins = { pb3: ['tennis', 'pickleballWon'], tn3: ['tennis', 'tennisWon'], ah2: ['airHockey', 'won'], sc3: ['soccer', 'won'] }[t];   // the Master trophies: 5 more wins
       if (wins) data[t + 'From'] = (data[wins[0]] || {})[wins[1]] || 0;
+      if (JOB_TRO[t]) { (data.jobFrom = data.jobFrom || {})[t] = jobTimes(t); if (t === 'rs1') data.restAte = 0; }   // the 3 times trophies: 3 more; Chef's Helper: cook and eat again
       if (t === 'pt1') data.ptHeroFrom = data.ledger.filter(l => l.a > 0 && /^Helped patients move/.test(l.w || '')).length;   // Movement Hero: 10 more patients
     }
     tbSave(); closePlay(); renderBag(); if ($('tbTro').classList.contains('open')) renderTro();
@@ -2215,6 +2234,7 @@
     if (peel) new Image().src = tbItemPic(peel);
     const firstMeal = !data.healthOn;   // the first food ever: the health button comes after this pop-up closes
     ate(id);   // the health meter remembers your last 5 foods
+    if (isMeal(id)) { data.restAte = 1; tbSave(); chefSoon(); }
     if (firstMeal) { data.healthOn = true; tbSave(); hlIntroDue = true; }
     [food, doll].forEach(x => x.getAnimations().forEach(a => a.cancel()));   // a fresh start every time (no leftovers from the last treat)
     food.style.transform = 'scale(0)';

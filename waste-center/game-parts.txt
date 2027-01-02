@@ -926,13 +926,12 @@ function payMe(amount, words, say, again) {
     setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); setTimeout(wonTrophy, 900); }, 6 * 110 + 760);
   }, 1400);
 }
-// trophies (Mac, Dec 28, 2026): one for each job the first time you finish it, and the big one for all three
+// trophies: one for doing each job 3 times, and the big one for trying all three at least once (Mac, Jan 1, 2027)
 function wonTrophy() {
   if (!window.tbTrophy) return;
-  const D = window.tbData || {}, JOBS = { wr1: /^Recycled at/, wr2: /^Made compost/, wr3: /^Sorted trash/ }, ids = [{ recycle: 'wr1', compost: 'wr2', trash: 'wr3' }[MODE]];
-  if (!SAVE.get('trophies')) { SAVE.set('trophies', 1); for (const k in JOBS) if (!ids.includes(k) && (D.ledger || []).some(l => l.a > 0 && JOBS[k].test(l.w))) ids.push(k); }   // jobs finished before the trophies came count too
-  if (Object.keys(JOBS).every(k => ids.includes(k) || (D.trophies || []).includes(k))) ids.push('wr4');
-  tbTrophy(ids);
+  const L = (window.tbData || {}).ledger || [];
+  tbJobTrophy('wr1', 'wr2', 'wr3');
+  if ([/^Recycled at/, /^Made compost/, /^Sorted trash/].every(r => L.some(l => l.a > 0 && r.test(l.w || '')))) tbTrophy('wr4');
 }
 document.getElementById('adAgain').addEventListener('click', () => toRoom());
 document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });

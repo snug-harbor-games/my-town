@@ -1396,9 +1396,9 @@ function payMe(amount, words, say, again) {
       setTimeout(() => { coin.remove(); beep([[1319 + i * 60, 0, .08]]); }, 760);
     }, i * 110);
     setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid');
-      if (MODE === 'pack' && window.tbTrophy) setTimeout(() => {   // Food Share trophies (Mac, Dec 31, 2026): the first box, then 10 boxes
+      if (MODE === 'pack' && window.tbTrophy) setTimeout(() => {   // Food Share trophies (Mac, Dec 31, 2026): 3 boxes, then 10 boxes
         const D = window.tbData || {}, n = (D.ledger || []).filter(l => l.a > 0 && /^Packed food/.test(l.w || '')).length - (D.foodHeroFrom || 0);
-        tbTrophy(['fs1', n >= 10 && 'fs2'].filter(Boolean));
+        tbJobTrophy('fs1'); if (n >= 10) tbTrophy('fs2');
       }, 900);
     }, 6 * 110 + 760);
   }, 1400);

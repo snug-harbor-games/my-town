@@ -254,7 +254,8 @@ function finish() {
   state = 'done'; setTasks(); say('');
   if (window.tbActivity) tbActivity('soccer');   // the health meter (Mac, Dec 16, 2026)
   SAVE.set('played', SAVE.get('played', 0) + 1); if (goals > SAVE.get('best', 0)) SAVE.set('best', goals);
-  setTimeout(() => window.tbTrophy && tbTrophy([goals >= 1 && 'sc1', goals >= 3 && 'sc2', goals >= 4 && 'sc3'].filter(Boolean)), 1300);   // trophies (Mac, Dec 6, 2026)
+  if (goals >= 3) SAVE.set('won', SAVE.get('won', 0) + 1);   // there is no other team, so 3 goals or more is a win
+  setTimeout(() => window.tbTrophy && tbTrophy([goals >= 1 && 'sc1', goals >= 3 && 'sc2', goals >= 3 && SAVE.get('won', 0) - ((window.tbData || {}).sc3From || 0) >= 5 && 'sc3'].filter(Boolean)), 1300);   // trophies (Mac, Dec 6, 2026); Master: 5 games won in all (Mac, Jan 1, 2027)
   $('adPic').src = ART.ball;
   $('adTitle').textContent = goals >= 3 ? 'Great kicking!' : goals ? 'Nice kicking!' : 'Good try!';
   $('adText').textContent = `You scored ${goals} ${goals === 1 ? 'goal' : 'goals'} in ${KICKS} kicks.`;
