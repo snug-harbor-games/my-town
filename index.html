@@ -253,7 +253,7 @@
   @keyframes hPaySpin { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-3px); } }
   #hDone .ok { margin-top: 6px; min-width: 140px; height: 54px; padding: 0 30px; border: none; border-radius: var(--br); background: var(--shine), #2f8f86; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; box-shadow: var(--b3d), 0 4px 0 #22706a; cursor: pointer; }
   #hDone .ok:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #22706a; }
-  #hAgain { display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin-top: 0 !important; min-height: 64px; visibility: hidden; opacity: 0; transform: scale(.9); transition: opacity .3s .15s, transform .3s .15s, visibility 0s .45s; }
+  #hAgain { margin-top: 0 !important; min-height: 64px; visibility: hidden; opacity: 0; transform: scale(.9); transition: opacity .3s .15s, transform .3s .15s, visibility 0s .45s; }
   #hDone.paid #hAgain { visibility: visible; opacity: 1; transform: none; transition: opacity .3s .15s, transform .3s .15s; }
   #hDone .ad-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
   #hDone.paid .ad-btns { visibility: visible; opacity: 1; transform: none; transition: opacity .35s .5s, transform .35s .5s; }
@@ -3363,7 +3363,7 @@ document.addEventListener('click', function (e) {
       <div class="ad-body">
         <div class="ad-career" id="hDoneCareer">Doctor</div>
         <h3 id="hDoneTitle">Thanks for your help!</h3>
-        <div class="ad-slot"><div class="ad-money" id="hMoney"></div><button class="ok" id="hAgain"><img class="bl-logo" src="items/logo-hospital.webp?v=2" alt=""><span>Back to Hospital</span></button></div>
+        <div class="ad-slot"><div class="ad-money" id="hMoney"></div><button class="ok" id="hAgain">See another patient</button></div>
         <div class="ad-btns"><button class="ok ad-town" id="hTown">Back to town</button></div>
       </div></div></div>
     </div>
@@ -4610,7 +4610,7 @@ const H_BILL = '<svg viewBox="0 0 64 36"><rect x="1" y="3" width="62" height="32
   '<circle cx="12" cy="17" r="3" fill="#5fae7a"/><circle cx="52" cy="17" r="3" fill="#5fae7a"/>' +
   '<text x="32" y="23.5" text-anchor="middle" font-family="Verdana, Geneva, sans-serif" font-size="17" font-weight="bold" fill="#3e6e4b">$</text></svg>';
 function hospPay(amount, note = 'Gave a patient a checkup at the Hospital') {
-  { const b = document.getElementById('hAgain'), rec = roomId === 'recPT'; b.querySelector('img').src = `items/logo-${rec ? 'rec-center' : 'hospital'}.webp?v=2`; b.querySelector('span').textContent = rec ? 'Back to Rec Center' : 'Back to Hospital'; }
+  document.getElementById('hAgain').textContent = { hospitalOR: 'Help another patient', hospitalRad: 'Scan another patient', recPT: 'Help another patient' }[roomId] || 'See another patient';
   const ad = document.getElementById('hDone'), m = document.getElementById('hMoney');
   const surg = roomId === 'hospitalOR';   // the surgeon thanks and pays you in the operating room (Mac, Dec 4, 2026)
   const radi = roomId === 'hospitalRad';   // and the radiologist in radiology (Mac, Dec 31, 2026)
@@ -4640,7 +4640,13 @@ function hospPay(amount, note = 'Gave a patient a checkup at the Hospital') {
   }, 1400);
 }
 function hospCloseDone() { roomSvg.classList.remove('hthanks'); const ad = document.getElementById('hDone'); ad.classList.remove('open', 'paid'); ad.setAttribute('aria-hidden', 'true'); }
-document.getElementById('hAgain').addEventListener('click', () => document.getElementById('rbLogo').closest('.rb-logo').click());   // back to the building's main room to pick what to do next, never the same job again (Mac, Jan 1, 2027)
+document.getElementById('hAgain').addEventListener('click', () => {   // a new checkup from the start
+  hospCloseDone();
+  if (roomId === 'hospitalOR') { orReset(); drawRoom('hospitalOR'); hospTasks(true); return; }
+  if (roomId === 'recPT') { ptReset(); drawRoom('recPT'); hospTasks(true); return; }
+  if (roomId === 'hospitalRad') { radReset(); drawRoom('hospitalRad'); hospTasks(true); return; }
+  hospReset(); drawRoom('hospitalExam'); hospTasks(true);
+});
 document.getElementById('hTown').addEventListener('click', () => { hospCloseDone(); document.getElementById('backMap').click(); });
 
 // The x-ray pop-up (Mac's pictures, Nov 29, 2026): the patient's arm lies on the table under an x-ray tube that hangs from a track.
